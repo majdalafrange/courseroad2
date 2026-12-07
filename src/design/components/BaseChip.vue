@@ -3,7 +3,11 @@
        nested inside a role="button" chip is flattened out of reach by
        screen readers. A click on the label bubbles to this root, so a
        caller's @click still lands. -->
-  <span class="base-chip" :class="{ interactive, selected }" :style="deptStyle">
+  <span
+    class="base-chip"
+    :class="{ interactive, selected, mono: mono || dept !== undefined }"
+    :style="deptStyle"
+  >
     <button
       v-if="interactive"
       type="button"
@@ -41,9 +45,13 @@ const {
   interactive = false,
   selected = undefined,
   removeLabel = "Remove",
+  mono = false,
 } = defineProps<{
-  /** Department color key, e.g. "course-6"; colors the chip. */
+  /** Department color key, e.g. "course-6"; colors the chip. A department
+   *  chip is a course chip, so it also sets its label in the id face. */
   dept?: string;
+  /** Label is a subject id; sets it in the id face. */
+  mono?: boolean;
   closable?: boolean;
   /** The close button's name; name the thing, e.g. "Remove 6-3 Major". */
   removeLabel?: string;
@@ -84,6 +92,9 @@ const deptStyle = computed(() =>
   transition:
     background-color var(--motion-quick) var(--ease-out),
     box-shadow var(--motion-quick) var(--ease-out);
+}
+.base-chip.mono {
+  font: var(--text-id-small);
 }
 .base-chip.interactive {
   cursor: pointer;

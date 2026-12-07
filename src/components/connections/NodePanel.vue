@@ -40,6 +40,7 @@
           v-for="id in headMissing"
           :key="id"
           interactive
+          mono
           :title="`Show ${id} on the graph`"
           @click="store.revealMissingPrereq(subject.subject_id, id)"
         >
@@ -254,6 +255,7 @@
                 v-for="id in n.readiness.missing.slice(0, 4)"
                 :key="id"
                 interactive
+                mono
                 :title="`Show ${id} on the graph`"
                 @click="store.revealMissingPrereq(n.id, id)"
               >
@@ -574,7 +576,8 @@ function toggleExpand() {
   gap: var(--space-2);
   font: var(--text-small);
   color: var(--base-ink-3);
-  padding: var(--space-3) var(--space-3) var(--space-2);
+  /* matches the rows' inset, aligning with their rails */
+  padding: var(--space-3) var(--space-2) var(--space-2);
 }
 .section-count {
   color: var(--base-ink-2);
@@ -582,7 +585,7 @@ function toggleExpand() {
 .panel-note {
   font: var(--text-small);
   color: var(--base-ink-3);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
 }
 
 .neighbor-list {

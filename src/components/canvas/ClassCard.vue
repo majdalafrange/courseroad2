@@ -483,6 +483,8 @@ function onHoverEnd() {
 .card-old-id {
   font: var(--text-id-micro);
   line-height: 0;
+  /* optical gap: the bracket otherwise butts the id's last glyph */
+  margin-left: var(--space-05);
   color: var(--dept-on-3);
 }
 .card-title {

@@ -52,7 +52,7 @@
         data-cy="connectionsReseed"
         @click="store.reseedFromRoad()"
       >
-        Full Reset
+        Full reset
       </BaseButton>
     </div>
   </div>
@@ -99,15 +99,17 @@ const seedParts = computed((): string[] => {
 </script>
 
 <style scoped>
+/* equal outer tracks keep the filters on the center line */
 .toolbar {
-  display: flex;
+  display: grid;
+  /* plain 1fr keeps each outer track's min-content floor: on a narrow
+     window the actions push the filters off center rather than overlap */
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--base-line);
   background: var(--base-surface);
-  flex-wrap: wrap;
 }
 /* The mode switch in the header already names the surface; the left slot
    states what the graph was seeded from. */
@@ -184,12 +186,15 @@ const seedParts = computed((): string[] => {
 .toolbar-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
 }
 
 /* One scrollable row on small screens; nothing hides, nothing wraps. */
 @media (max-width: 859px) {
   .toolbar {
+    display: flex;
+    justify-content: space-between;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;

@@ -244,6 +244,11 @@ function onKeydown(event: KeyboardEvent) {
   border-color: var(--dept-color, var(--base-line-strong));
   box-shadow: var(--shadow-2);
 }
+/* not offered. Must precede .dimmed (same specificity) so dimming wins. */
+.node.stale {
+  border-style: dashed;
+  opacity: 0.82;
+}
 /* outside the emphasized neighborhood: recede, never move */
 .node.dimmed {
   opacity: 0.38;
@@ -265,10 +270,6 @@ function onKeydown(event: KeyboardEvent) {
     0 0 0 1.5px var(--base-bg),
     0 0 0 3.5px var(--base-accent),
     var(--shadow-2);
-}
-.node.stale {
-  border-style: dashed;
-  opacity: 0.82;
 }
 
 .node-body {

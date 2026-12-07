@@ -13,7 +13,8 @@
         </BaseButton>
         <RouterLink v-slot="{ href, navigate }" to="/road" custom>
           <BaseLink :href="href" tone="quiet" @click="navigate">
-            <BaseIcon name="back" :size="12" /> Back to the app
+            <BaseIcon name="back" :size="12" class="sg-back-icon" />Back to the
+            app
           </BaseLink>
         </RouterLink>
       </div>
@@ -128,7 +129,7 @@
         <div class="sg-type-row">
           <code class="sg-type-token">--text-id-small</code>
           <span style="font: var(--text-id-small); color: var(--base-ink-3)"
-            >Fall '26</span
+            >Fall ’26</span
           >
         </div>
       </BaseCard>
@@ -142,7 +143,7 @@
           <h3 class="sg-h3">Spacing on a 4px grid</h3>
           <div class="sg-space-ramp">
             <div
-              v-for="s in [1, 2, 3, 4, 6, 8, 12]"
+              v-for="s in [1, 2, 3, 4, 5, 6, 8, 10, 12, 16]"
               :key="s"
               class="sg-space-row"
             >
@@ -198,23 +199,27 @@
             Play
           </BaseButton>
           <div class="sg-motion-track">
-            <div
-              class="sg-motion-dot quick"
-              :class="{ go: motionPlaying }"
-            ></div>
-            <div
-              class="sg-motion-dot standard"
-              :class="{ go: motionPlaying }"
-            ></div>
-            <div
-              class="sg-motion-dot deliberate"
-              :class="{ go: motionPlaying }"
-            ></div>
-          </div>
-          <div class="sg-motion-labels">
-            <code>quick 140ms</code>
-            <code>standard 220ms</code>
-            <code>deliberate 340ms</code>
+            <div class="sg-motion-lane">
+              <code class="sg-motion-label">quick 140ms</code>
+              <div
+                class="sg-motion-dot quick"
+                :class="{ go: motionPlaying }"
+              ></div>
+            </div>
+            <div class="sg-motion-lane">
+              <code class="sg-motion-label">standard 220ms</code>
+              <div
+                class="sg-motion-dot standard"
+                :class="{ go: motionPlaying }"
+              ></div>
+            </div>
+            <div class="sg-motion-lane">
+              <code class="sg-motion-label">deliberate 340ms</code>
+              <div
+                class="sg-motion-dot deliberate"
+                :class="{ go: motionPlaying }"
+              ></div>
+            </div>
           </div>
         </div>
       </BaseCard>
@@ -289,7 +294,7 @@
           />
           <BaseInput
             v-model="demoInputInvalid"
-            label="Subject number"
+            label="New road name"
             invalid
             error="There's already a road with this name."
             style="width: 260px"
@@ -839,7 +844,8 @@ const deptSwatches = [
 }
 .sg-h3 {
   font: var(--text-heading);
-  margin-bottom: var(--space-3);
+  /* no top margin: the card's padding alone sets the inset */
+  margin: 0 0 var(--space-3);
 }
 .sg-body {
   font: var(--text-body);
@@ -1029,11 +1035,20 @@ const deptSwatches = [
   transition: transform var(--motion-deliberate) var(--ease-settle);
   transform: translateX(220px);
 }
-.sg-motion-labels {
+.sg-motion-lane {
   display: flex;
-  gap: var(--space-5);
+  align-items: center;
+  gap: var(--space-4);
+}
+.sg-motion-label {
+  flex: none;
+  width: 18ch;
   font: var(--text-id-small);
   color: var(--base-ink-3);
+}
+/* the back arrow leads the link's text; flex layout drops the space */
+.sg-back-icon {
+  margin-right: var(--space-1);
 }
 
 .sg-component-block {
