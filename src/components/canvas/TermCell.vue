@@ -40,8 +40,8 @@
         >
           <template v-if="index === 0">Prior credit</template>
           <template v-else>
-            {{ termSeason }}<span class="term-year">’{{ termYearShort }}</span
-            ><span v-if="isCurrentTerm" class="now-flag" aria-hidden="true"
+            {{ termSeason }}<span class="term-year">’{{ termYearShort }}</span>
+            <span v-if="isCurrentTerm" class="now-flag" aria-hidden="true"
               >Now</span
             >
           </template>
