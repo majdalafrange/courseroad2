@@ -211,6 +211,7 @@ import {
   TOKEN_DEFS,
   type TokenDef,
 } from "../../lib/paletteTokens";
+import { semesterType } from "../../lib/offering";
 import { SearchIndex } from "../../lib/search";
 import { sortCoursesList } from "../../lib/audit";
 import { openAttributeGaps } from "../../lib/suggestions";
@@ -471,7 +472,8 @@ const auditSuggestions = computed<AuditSuggestion[]>(() => {
     return [];
   }
   const suggestions: AuditSuggestion[] = [];
-  const nextSeason = store.currentSemester % 3 === 1 ? "spring" : "fall";
+  const nextSeason =
+    semesterType(store.currentSemester) === "Spring" ? "fall" : "spring";
   for (const req of openAttributeGaps(
     Object.values(auditStore.reqTrees),
   ).keys()) {

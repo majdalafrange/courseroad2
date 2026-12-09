@@ -77,15 +77,23 @@ describe("semester math", () => {
     expect(isSameYear(4, 1)).toBe(false);
   });
 
-  it("advances the scheduled semester in May", () => {
+  it("advances the scheduled semester when pre-registration opens", () => {
+    // Spring: Fall pre-registration opens in May.
     expect(scheduledSemester(3, new Date(2026, 4, 1))).toBe(4);
     expect(scheduledSemester(3, new Date(2026, 3, 1))).toBe(3);
+    // Fall: Spring pre-registration opens Dec 1, skipping over IAP.
+    expect(scheduledSemester(4, new Date(2026, 11, 1))).toBe(6);
+    expect(scheduledSemester(4, new Date(2026, 10, 1))).toBe(4);
+    // IAP
+    expect(scheduledSemester(5, new Date(2027, 0, 10))).toBe(6);
   });
 
   it("defaults the current semester by month", () => {
     expect(defaultCurrentSemester(new Date(2026, 6, 1))).toBe(1); // July → Fall
-    expect(defaultCurrentSemester(new Date(2026, 0, 1))).toBe(3); // Jan → Spring
-    expect(defaultCurrentSemester(new Date(2026, 11, 1))).toBe(3); // Dec → Spring
+    expect(defaultCurrentSemester(new Date(2026, 11, 1))).toBe(1); // Dec → Fall
+    expect(defaultCurrentSemester(new Date(2026, 0, 1))).toBe(2); // Jan → IAP
+    expect(defaultCurrentSemester(new Date(2026, 1, 1))).toBe(3); // Feb → Spring
+    expect(defaultCurrentSemester(new Date(2026, 4, 31))).toBe(3); // May → Spring
   });
 });
 

@@ -92,21 +92,40 @@ export function termYearLabel(index: number, baseYearValue: number): string {
 }
 
 /**
- * The bucket students are registering for next, the one that gets
- * "no schedule published yet" warnings. In May (month 4) registration has
- * moved one semester ahead.
+ * The bucket being registered for next, which gets "no schedule" warnings.
+ *
+ * Moves ahead when MIT pre-registration opens: Dec 1 for Spring (skipping IAP),
+ * early May for Fall.
  */
 export function scheduledSemester(
   currentSemester: number,
   today: Date = new Date(),
 ): number {
-  return today.getMonth() === 4 ? currentSemester + 1 : currentSemester;
+  const month = today.getMonth();
+  switch (semesterType(currentSemester)) {
+    case "Fall":
+      return month === 11 ? currentSemester + 2 : currentSemester;
+    case "IAP":
+      return currentSemester + 1;
+    case "Spring":
+      return month === 4 ? currentSemester + 1 : currentSemester;
+    default:
+      return currentSemester;
+  }
 }
 
-/** Default current semester when logged out: Fall (1) May–Nov, Spring (3) otherwise. */
+/**
+ * Default current semester when logged out: Fall (1) Jun–Dec,
+ * IAP (2) in Jan, Spring (3) Feb–May.
+ *
+ * Rolls over in June, like `baseYear`.
+ */
 export function defaultCurrentSemester(today: Date = new Date()): number {
   const month = today.getMonth();
-  return month >= 4 && month <= 10 ? 1 : 3;
+  if (month === 0) {
+    return 2;
+  }
+  return month <= 4 ? 3 : 1;
 }
 
 /**
