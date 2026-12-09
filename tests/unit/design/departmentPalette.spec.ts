@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
-  CUSTOM_COLORS,
-  CUSTOM_ON_DARK,
   CUSTOM_SWATCHES,
   DEPARTMENT_COLORS,
-  DEPT_ON,
   contrastRatio,
 } from "../../../src/design/departmentPalette";
+import {
+  CUSTOM_COLORS,
+  CUSTOM_ON_DARK,
+  DEPT_ON,
+} from "../../../src/design/paletteConstants";
 
 const THEMES = ["light", "dark"] as const;
 

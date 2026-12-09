@@ -5,7 +5,7 @@
  */
 
 import type { Subject, SelectedSubject } from "./types";
-import { CUSTOM_COLORS } from "../design/departmentPalette";
+import { CUSTOM_COLORS } from "../design/paletteConstants";
 
 export const VALID_COURSES = [
   "1",

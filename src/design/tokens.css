@@ -13,8 +13,8 @@
  * Light is paper, garnet-led; dark is blueprint, blue-black rather than
  * neutral charcoal, where MIT silver carries every interactive state and
  * cardinal (--base-brand) is reserved for identity, so red never reads as
- * an alert. Department colors live in departmentPalette.ts (fixed OKLCH
- * bands guarantee contrast).
+ * an alert. Department colors live in departmentPalette.ts (the legacy
+ * CourseRoad colors, fitted per theme so their text holds 4.5:1).
  *
  * INTERACTION-STATE STANDARD (every component complies; transitions always
  * list explicit properties, never `transition: all`):

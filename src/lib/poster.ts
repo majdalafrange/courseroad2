@@ -7,7 +7,7 @@
 
 import type { CatalogView, Road } from "./types";
 import { courseColorStyle, resolveCssColor } from "./colors";
-import { DEPT_ON } from "../design/departmentPalette";
+import { DEPT_ON } from "../design/paletteConstants";
 import { semesterInformation } from "./hours";
 import {
   NUM_SEMESTERS,

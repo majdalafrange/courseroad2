@@ -1,38 +1,60 @@
 /**
  * The department and custom-activity palette, served as CSS by vite.config.ts.
- *
- * Each department sits in one fixed OKLCH lightness/chroma band per theme,
- * so text contrast holds by construction; only hue and a "deep" tier differ.
- * The bands leave headroom for --dept-on-2/-3, which departmentPalette.spec.ts
- * holds to 4.5:1.
+ * Build-time only: the app imports paletteConstants.ts, never this file.
+ * departmentPalette.spec.ts holds every fill in both themes to 4.5:1.
  */
 
+import { CUSTOM_COLORS, CUSTOM_ON_DARK, DEPT_ON } from "./paletteConstants.ts";
+
 type Rgb = [number, number, number];
-interface Band {
-  L: number;
-  C: number;
-}
 export interface ThemedColor {
   light: string;
   dark: string;
 }
 
-function oklchToRgb(L: number, C: number, hueDegrees: number): Rgb {
+function oklchToLinear(L: number, C: number, hueDegrees: number): Rgb {
   const h = (hueDegrees * Math.PI) / 180;
   const a = C * Math.cos(h);
   const b = C * Math.sin(h);
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const linear = [
+  return [
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
   ];
-  return linear.map((c) => {
+}
+
+function inGamut(L: number, C: number, hueDegrees: number): boolean {
+  return oklchToLinear(L, C, hueDegrees).every(
+    (c) => c >= -1e-4 && c <= 1 + 1e-4,
+  );
+}
+
+function oklchToRgb(L: number, C: number, hueDegrees: number): Rgb {
+  return oklchToLinear(L, C, hueDegrees).map((c) => {
     const v = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
     return Math.min(1, Math.max(0, v));
   }) as Rgb;
+}
+
+function toLinear(v: number): number {
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+}
+
+function rgbToOklch(rgb: Rgb): { L: number; C: number; h: number } {
+  const [r, g, b] = rgb.map(toLinear);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return {
+    L: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    C: Math.hypot(A, B),
+    h: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360,
+  };
 }
 
 function hex([r, g, b]: Rgb): string {
@@ -49,9 +71,7 @@ function fromHex(value: string): Rgb {
 }
 
 function relativeLuminance(rgb: Rgb): number {
-  const [r, g, b] = rgb.map((v) =>
-    v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
-  );
+  const [r, g, b] = rgb.map(toLinear);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -63,73 +83,81 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const LIGHT: Band = { L: 0.46, C: 0.115 };
-const LIGHT_DEEP: Band = { L: 0.45, C: 0.105 };
-/* Deep fills with light text in both themes; dark L stays under 0.5 so
-   --dept-on-3 keeps 4.5:1 at every hue (worst 4.82). */
-const DARK: Band = { L: 0.48, C: 0.09 };
-const DARK_DEEP: Band = { L: 0.46, C: 0.085 };
-
-/** Text on a department fill, primary first. The lower-emphasis greys are
- *  opaque: a faded --dept-on picks up the fill's hue and loses contrast. */
-export const DEPT_ON = {
-  light: ["#ffffff", "#f0f0f0", "#eaeaea"],
-  dark: ["#f6f7f9", "#e8eaed", "#e2e4e8"],
-} as const;
+/* Light caps chroma at 0.16 so neon legacy colors don't read as highlighters.
+   Dark can't get much lighter and still carry light text, so it keeps 85% of
+   the old chroma (capped at 0.14) to tell departments apart. */
+interface ThemeFit {
+  maxL: number;
+  chromaScale: number;
+  maxC: number;
+}
+const THEME_FIT: Record<"light" | "dark", ThemeFit> = {
+  light: { maxL: 1, chromaScale: 1, maxC: 0.16 },
+  dark: { maxL: 0.49, chromaScale: 0.85, maxC: 0.14 },
+};
 
 /**
- * [hue, tier] per department: the HSL hue of the legacy app's color, so
- * returning students recognize it, and tier 1 if that color was muted.
- * A few hues are nudged 1° to keep every hex distinct.
+ * The legacy app's color per department, so returning students recognize
+ * it. THEME_FIT says how each theme renders it.
  */
-const DEPARTMENTS: Record<string, [number, 0 | 1]> = {
+const DEPARTMENTS: Record<string, string> = {
   // Engineering
-  1: [0, 0], // Civil & Environmental
-  2: [20, 0], // Mechanical
-  3: [225, 0], // Materials
-  6: [210, 0], // EECS
-  10: [0, 1], // Chemical
-  16: [197, 0], // AeroAstro
-  20: [135, 1], // Biological Eng
-  22: [1, 1], // Nuclear
+  1: "#de4343", // Civil & Environmental
+  2: "#de7643", // Mechanical
+  3: "#4369de", // Materials
+  6: "#4390de", // EECS
+  10: "#b55757", // Chemical
+  16: "#43b2de", // AeroAstro
+  20: "#57b56e", // Biological Eng
+  22: "#b55757", // Nuclear
   // Sciences
-  5: [162, 0], // Chemistry
-  7: [218, 1], // Biology
-  8: [267, 1], // Physics
-  9: [264, 0], // Brain & Cog
-  12: [125, 0], // EAPS
-  18: [236, 1], // Math
+  5: "#43deaf", // Chemistry
+  7: "#5779b5", // Biology
+  8: "#8157b5", // Physics
+  9: "#8143de", // Brain & Cog
+  12: "#43de4f", // EAPS
+  18: "#575db5", // Math
   // HASS
-  4: [128, 1], // Architecture
-  11: [342, 1], // Urban Studies
-  14: [30, 0], // Economics
-  15: [3, 1], // Management
-  17: [315, 0], // Political Science
-  24: [260, 1], // Linguistics & Philosophy
+  4: "#57b563", // Architecture
+  11: "#b55773", // Urban Studies
+  14: "#de9043", // Economics
+  15: "#b55c57", // Management
+  17: "#de43b7", // Political Science
+  24: "#7657b5", // Linguistics & Philosophy
   // Course 21 family
-  21: [138, 1],
-  "21A": [139, 1], // Anthropology
-  "21G": [162, 1], // Global Languages
-  "21H": [170, 1], // History
-  "21L": [178, 1], // Literature
-  "21M": [186, 1], // Music
-  "21T": [188, 1], // Theater Arts
-  "21W": [146, 1], // Writing
+  21: "#57b573",
+  "21A": "#57b573", // Anthropology
+  "21G": "#57b599", // Global Languages
+  "21H": "#57b5a5", // History
+  "21L": "#57b5b2", // Literature
+  "21M": "#57acb5", // Music
+  "21T": "#5e9da6", // Theater Arts
+  "21W": "#57b580", // Writing
   // Interdisciplinary & misc
-  CC: [115, 0], // Concourse
-  CMS: [154, 1], // Comparative Media
-  CSB: [197, 1], // Computational & Systems Bio
-  EC: [100, 1], // Edgerton
-  EM: [225, 1], // Engineering and Management
-  ES: [242, 1], // ESG
-  HST: [216, 1], // Health Sciences
-  IDS: [150, 1], // IDSS
-  MAS: [122, 1], // Media Arts
-  SCM: [137, 1], // Supply Chain
-  STS: [276, 1], // Science, Technology & Society
-  WGS: [194, 1], // Women's & Gender Studies
-  SP: [240, 0], // Special Programs (Interphase, Terrascope, ...)
-  SWE: [13, 1], // Engineering School-Wide
+  CC: "#4fde43", // Concourse
+  CMS: "#57b58c", // Comparative Media
+  CSB: "#579ab5", // Computational & Systems Bio
+  EC: "#76b557", // Edgerton
+  EM: "#576eb5", // Engineering and Management
+  ES: "#5a57b5", // ESG
+  HST: "#5779b5", // Health Sciences
+  IDS: "#57b586", // IDSS
+  MAS: "#57b55a", // Media Arts
+  SCM: "#57b573", // Supply Chain
+  STS: "#8f57b5", // Science, Technology & Society
+  WGS: "#579fb5", // Women's & Gender Studies
+  SP: "#4343de", // Special Programs (Interphase, Terrascope, ...)
+  SWE: "#b56b57", // Engineering School-Wide
+};
+
+/** OKLCH hue offsets (degrees) for classes that would otherwise land on the
+ *  same hex in either theme. */
+const HUE_NUDGE: Record<string, number> = {
+  "course-22": -3,
+  "course-HST": 3,
+  "course-21A": 2,
+  "course-SCM": 4,
+  "generic-HASS-S": 3,
 };
 
 /** ROTC: the legacy app painted all three the same grey; each gets a
@@ -143,36 +171,54 @@ const ROTC: Record<string, [number, number]> = {
 const NEUTRAL_LIGHT_L = 0.51;
 const NEUTRAL_DARK_L = 0.48;
 
-/** Generic categories, by the same legacy-hue rule as departments. */
-const GENERICS: Record<string, [number, 0 | 1]> = {
-  GIR: [18, 0],
-  "HASS-A": [198, 0],
-  "HASS-H": [234, 0],
-  "HASS-S": [270, 0],
-  "HASS-E": [163, 0], // nudged 1° off course-5
-  "CI-H": [306, 0],
-  "CI-HW": [342, 0],
+/** Generic categories, by the same legacy-color rule as departments. */
+const GENERICS: Record<string, string> = {
+  GIR: "#bf6139",
+  "HASS-A": "#3997bf",
+  "HASS-H": "#3946bf",
+  "HASS-S": "#7c39bf",
+  "HASS-E": "#39bf97",
+  "CI-H": "#bf39b1",
+  "CI-HW": "#bf3961",
 };
 
 /* "No department": a full-card fill like any department, so it needs the
    same 4.5:1 with the on-colors in both themes. */
 const NEUTRAL: ThemedColor = { light: "#666666", dark: "#5c6168" };
 
-function banded([hue, tier]: [number, 0 | 1]): ThemedColor {
-  const light = tier === 1 ? LIGHT_DEEP : LIGHT;
-  const dark = tier === 1 ? DARK_DEEP : DARK;
-  return {
-    light: hex(oklchToRgb(light.L, light.C, hue)),
-    dark: hex(oklchToRgb(dark.L, dark.C, hue)),
+/* The lightest shade at this hue and chroma (gamut allowing) that every
+   on-color reads on. */
+function fit(L: number, C: number, hue: number, on: readonly string[]): string {
+  for (let l = L; l > 0; l -= 0.002) {
+    let c = C;
+    while (c > 0 && !inGamut(l, c, hue)) c -= 0.002;
+    const fill = hex(oklchToRgb(l, Math.max(c, 0), hue));
+    if (on.every((o) => contrastRatio(o, fill) >= 4.5)) return fill;
+  }
+  throw new Error(`no readable shade at hue ${hue}`);
+}
+
+function fromLegacy(legacy: string, nudge = 0): ThemedColor {
+  const { L, C, h } = rgbToOklch(fromHex(legacy));
+  const hue = (h + nudge + 360) % 360;
+  const themed = (theme: "light" | "dark") => {
+    const { maxL, chromaScale, maxC } = THEME_FIT[theme];
+    return fit(
+      Math.min(L, maxL),
+      Math.min(C * chromaScale, maxC),
+      hue,
+      DEPT_ON[theme],
+    );
   };
+  return { light: themed("light"), dark: themed("dark") };
 }
 
 /** Keyed by colors.ts's color classes. */
 export const DEPARTMENT_COLORS: Record<string, ThemedColor> = {
   ...Object.fromEntries(
-    Object.entries(DEPARTMENTS).map(([dept, a]) => [
+    Object.entries(DEPARTMENTS).map(([dept, legacy]) => [
       `course-${dept}`,
-      banded(a),
+      fromLegacy(legacy, HUE_NUDGE[`course-${dept}`]),
     ]),
   ),
   ...Object.fromEntries(
@@ -185,25 +231,13 @@ export const DEPARTMENT_COLORS: Record<string, ThemedColor> = {
     ]),
   ),
   ...Object.fromEntries(
-    Object.entries(GENERICS).map(([key, a]) => [`generic-${key}`, banded(a)]),
+    Object.entries(GENERICS).map(([key, legacy]) => [
+      `generic-${key}`,
+      fromLegacy(legacy, HUE_NUDGE[`generic-${key}`]),
+    ]),
   ),
   "course-none": NEUTRAL,
 };
-
-/** The legacy app's hexes, indexed by the "@N" custom_color roads save.
- *  They render through CUSTOM_SWATCHES. */
-export const CUSTOM_COLORS = [
-  "#b55757", "#b58657", "#b5b557", "#86b557", "#57b557", "#57b586",
-  "#de4343", "#de9043", "#dede43", "#90de43", "#43de43", "#43de90",
-  "#b51616", "#b56516", "#b5b516", "#65b516", "#16b516", "#16b565",
-  "#57b5b5", "#5786b5", "#5757b5", "#8657b5", "#b557b5", "#b55786",
-  "#43dede", "#4390de", "#4343de", "#9043de", "#de43de", "#de4390",
-  "#16b5b5", "#1665b5", "#1616b5", "#6516b5", "#b516b5", "#b51665",
-  "#000000", "#262626", "#4d4d4d", "#737373", "#999999", "#bfbfbf",
-]; // prettier-ignore
-
-/** Dark text for the light custom presets, primary first. */
-export const CUSTOM_ON_DARK = ["#111111", "#222222", "#2c2c2c"] as const;
 
 export interface CustomSwatch {
   fill: string;
