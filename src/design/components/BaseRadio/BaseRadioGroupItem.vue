@@ -59,10 +59,12 @@ const { disabled = false, choice = false } = defineProps<{
   outline: none;
   box-shadow: var(--base-focus-ring);
 }
+/* Checked is a plain ink edge on the raised surface: a choice is not an
+   alert or a brand moment, so it takes neither the cardinal nor a tint. */
 .base-choice[data-state="checked"] {
-  border-color: var(--base-accent);
+  border-color: var(--base-ink);
   color: var(--base-ink);
-  background: var(--base-accent-tint);
+  background: var(--base-surface);
 }
 /* Forced colors flatten every border and fill, so the choice would
    vanish. A thick Highlight border marks it; the outline is focus's. */

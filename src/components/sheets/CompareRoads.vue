@@ -92,7 +92,7 @@
                 v-for="s in classDiff.onlyInA"
                 :key="s.subject_id"
                 class="diff-chip add-a"
-                :style="{ '--dept-color': courseColor(s) }"
+                :style="courseColorStyle(s)"
                 >{{ s.subject_id }}</span
               >
               <span v-if="!classDiff.onlyInA.length" class="diff-none"
@@ -105,7 +105,7 @@
                 v-for="s in classDiff.onlyInB"
                 :key="s.subject_id"
                 class="diff-chip add-b"
-                :style="{ '--dept-color': courseColor(s) }"
+                :style="courseColorStyle(s)"
                 >{{ s.subject_id }}</span
               >
               <span v-if="!classDiff.onlyInB.length" class="diff-none"
@@ -168,7 +168,7 @@ import { computed, ref, watch } from "vue";
 import BaseSelect from "../../design/components/BaseSelect.vue";
 import BaseCheckbox from "../../design/components/BaseCheckbox.vue";
 import BaseSheet from "../../design/components/BaseSheet.vue";
-import { courseColor } from "../../lib/colors";
+import { courseColorStyle } from "../../lib/colors";
 import {
   diffClasses,
   diffPrograms,
@@ -396,7 +396,6 @@ function titleFor(key: string): string {
 .diff-none {
   font: var(--text-small);
   color: var(--base-ink-3);
-  font-style: italic;
 }
 
 .load-chart {

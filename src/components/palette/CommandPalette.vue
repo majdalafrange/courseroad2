@@ -835,9 +835,9 @@ defineExpose({
   color: var(--base-ink-3);
   padding: var(--space-2) var(--space-3) var(--space-1);
 }
-/* The count aside is secondary; italic marks it. */
+/* The count aside is secondary: lighter weight than the head it follows. */
 .palette .section-note {
-  font-style: italic;
+  font-weight: 400;
 }
 
 .palette .palette-row {

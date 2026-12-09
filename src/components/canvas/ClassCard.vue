@@ -8,9 +8,11 @@
       'is-audit-lit': auditLit,
       'is-dragging': isDragSource,
       'is-move-selected': moveSelected,
+      'is-settling': settling,
       'has-warnings': warnings.length > 0 && !subject.overrideWarnings,
+      'has-warning-mark': warnings.length > 0,
     }"
-    :style="{ '--dept-color': cardColor }"
+    :style="cardColor"
     :data-cy="
       'classInSemester' +
       semesterIndex +
@@ -161,8 +163,9 @@ import BaseCheckbox from "../../design/components/BaseCheckbox.vue";
 import BaseIcon from "../../design/components/BaseIcon.vue";
 import BasePopover from "../../design/components/BasePopover.vue";
 import BaseTextarea from "../../design/components/BaseTextarea.vue";
-import { courseColor } from "../../lib/colors";
+import { courseColorStyle } from "../../lib/colors";
 import { placedKey } from "../../lib/consequences";
+import { takePlaced } from "../../lib/placement";
 import type { SelectedSubject, Subject } from "../../lib/types";
 import { getSubject } from "../../lib/types";
 import { dragState, pointerDown } from "../../stores/dragdrop";
@@ -196,7 +199,7 @@ const hintId = `card-hint-${useId()}`;
 const warningsOpen = ref(false);
 const hovering = ref(false);
 
-const cardColor = computed(() => courseColor(props.subject));
+const cardColor = computed(() => courseColorStyle(props.subject));
 
 const oldID = computed(() => {
   if (props.subject.public === false) {
@@ -209,6 +212,9 @@ const oldID = computed(() => {
 });
 
 const myKey = computed(() => placedKey(props.semesterIndex, props.classIndex));
+/* Only a placement settles in; a card that mounts with the page or a road
+   switch is already where it was. */
+const settling = takePlaced(props.subject.subject_id, props.semesterIndex);
 
 type Relation = "none" | "ancestor" | "dependent" | "dimmed";
 
@@ -386,11 +392,8 @@ function onHoverEnd() {
   user-select: none;
   overflow: visible;
   min-height: 44px;
-  /* Settle into place when a card mounts (drop, move, or first paint). */
-  animation: card-settle var(--motion-standard) var(--ease-settle);
   transition:
     box-shadow var(--motion-quick) var(--ease-out),
-    transform var(--motion-quick) var(--ease-out),
     opacity var(--motion-quick) var(--ease-out);
 }
 @keyframes card-settle {
@@ -403,14 +406,19 @@ function onHoverEnd() {
     transform: translateY(0) scale(1);
   }
 }
+/* Settle into place after an add, a drop or a move (lib/placement.ts),
+   never on first paint. */
+.class-card.is-settling {
+  animation: card-settle var(--motion-standard) var(--ease-settle);
+}
 @media (prefers-reduced-motion: reduce) {
-  .class-card {
+  .class-card.is-settling {
     animation: none;
   }
 }
+/* Hover deepens the shadow in place; the card doesn't lift. */
 .class-card:hover {
   box-shadow: var(--shadow-15);
-  transform: translateY(-1px);
 }
 .class-card:has(.card-body:focus-visible) {
   box-shadow: var(--base-focus-ring);
@@ -475,7 +483,7 @@ function onHoverEnd() {
   font-weight: 700; /* the id is the atomic unit; it leads by weight */
   color: var(--dept-on);
   white-space: nowrap;
-  text-overflow: clip;
+  text-overflow: ellipsis;
   overflow: hidden;
 }
 /* A lowered <sub> grows the id's line and drops the title below its
@@ -510,13 +518,13 @@ function onHoverEnd() {
   line-clamp: 2;
 }
 
-/* The card's corner badges. Each button is a 24px target (WCAG 2.5.8);
-   the disc drawn in it (::after) stays 20px, and the offsets keep the
-   disc where it sat when the button was the disc. */
-.card-remove,
-.card-warning {
+/* The remove badge hangs off the card's top-left corner on hover. Its
+   button is a 24px target (WCAG 2.5.8); the disc drawn in it (::after)
+   stays 20px. */
+.card-remove {
   position: absolute;
   top: -9px;
+  left: -9px;
   width: 24px;
   height: 24px;
   display: inline-flex;
@@ -528,9 +536,13 @@ function onHoverEnd() {
   background: transparent;
   cursor: pointer;
   z-index: 3;
+  --badge-fill: var(--base-ink);
+  color: var(--base-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-quick) var(--ease-out);
 }
-.card-remove::after,
-.card-warning::after {
+.card-remove::after {
   content: "";
   position: absolute;
   inset: 2px;
@@ -540,18 +552,9 @@ function onHoverEnd() {
   transition: background-color var(--motion-quick) var(--ease-out);
 }
 /* the icon paints over the disc */
-.card-remove > *,
-.card-warning > * {
+.card-remove > * {
   position: relative;
   z-index: 1;
-}
-.card-remove {
-  left: -9px;
-  --badge-fill: var(--base-ink);
-  color: var(--base-bg);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--motion-quick) var(--ease-out);
 }
 .class-card:hover .card-remove,
 .class-card:has(.card-body:focus-visible) .card-remove {
@@ -573,11 +576,34 @@ function onHoverEnd() {
   color: var(--base-surface);
 }
 
+/* Warning mark in the card's own ink; the triangle carries the meaning.
+   24px target (WCAG 2.5.8). */
 .card-warning {
-  right: -9px;
-  --badge-fill: var(--base-warn);
-  color: var(--base-surface); /* see .card-remove:hover; themed on-color */
-  transition: opacity var(--motion-quick) var(--ease-out);
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-xs);
+  padding: 0;
+  background: transparent;
+  color: var(--dept-on);
+  cursor: pointer;
+  z-index: 3;
+  transition:
+    opacity var(--motion-quick) var(--ease-out),
+    background-color var(--motion-quick) var(--ease-out);
+}
+.card-warning:hover {
+  background: color-mix(in srgb, var(--dept-on) 16%, transparent);
+}
+/* keep the id clear of the mark */
+.has-warning-mark .card-body {
+  padding-right: var(--space-6);
 }
 .card-warning.is-quiet:not(:focus-visible) {
   opacity: 0;
@@ -588,8 +614,8 @@ function onHoverEnd() {
   box-shadow: var(--base-focus-ring);
 }
 
-/* Touch tier (tokens.css): a 44px corner disc would cover the card body
-   and the card above, so on a phone the badges become end zones. */
+/* Touch tier (tokens.css): a 44px corner badge would cover the card body
+   and the card above, so on a phone both become end zones. */
 @media (max-width: 859px) and (pointer: coarse) {
   .card-remove,
   .card-warning {
@@ -601,13 +627,12 @@ function onHoverEnd() {
     height: auto;
     align-self: stretch;
     flex-shrink: 0;
+  }
+  .card-remove {
+    order: 2;
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
-  .card-warning {
-    border-radius: 0;
-  }
-  .card-remove::after,
-  .card-warning::after {
+  .card-remove::after {
     inset: auto;
     top: 50%;
     left: 50%;
@@ -615,8 +640,11 @@ function onHoverEnd() {
     height: 22px;
     transform: translate(-50%, -50%);
   }
-  .card-remove {
-    order: 2;
+  .card-warning {
+    border-radius: 0;
+  }
+  .has-warning-mark .card-body {
+    padding-right: var(--space-4);
   }
   .class-card > :deep(.card-warning-anchor) {
     order: 1;

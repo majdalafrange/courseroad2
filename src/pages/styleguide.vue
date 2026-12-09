@@ -87,7 +87,7 @@
         subject ids and numeric data. The fixed advance keeps ids made of
         letters and ids made of digits aligned down a list.
       </p>
-      <BaseCard class="sg-type-ramp">
+      <div class="sg-type-ramp sg-block">
         <div class="sg-type-row">
           <code class="sg-type-token">--text-display</code>
           <span style="font: var(--text-display)">Plan all four years</span>
@@ -129,17 +129,17 @@
         <div class="sg-type-row">
           <code class="sg-type-token">--text-id-small</code>
           <span style="font: var(--text-id-small); color: var(--base-ink-3)"
-            >Fall ’26</span
+            >GIR:REST · 6.1210</span
           >
         </div>
-      </BaseCard>
+      </div>
     </section>
 
     <!-- space & shape -->
     <section class="sg-section">
       <h2 class="sg-h2">Space &amp; shape</h2>
       <div class="sg-row">
-        <BaseCard class="sg-half">
+        <div class="sg-half sg-block">
           <h3 class="sg-h3">Spacing on a 4px grid</h3>
           <div class="sg-space-ramp">
             <div
@@ -154,8 +154,8 @@
               />
             </div>
           </div>
-        </BaseCard>
-        <BaseCard class="sg-half">
+        </div>
+        <div class="sg-half sg-block">
           <h3 class="sg-h3">Radius &amp; elevation</h3>
           <div class="sg-shape-row">
             <div
@@ -177,7 +177,7 @@
               shadow-{{ e }}
             </div>
           </div>
-        </BaseCard>
+        </div>
       </div>
     </section>
 
@@ -189,7 +189,7 @@
         distances get longer durations. With reduced motion enabled, transitions
         are skipped.
       </p>
-      <BaseCard>
+      <div class="sg-block">
         <div class="sg-motion-row">
           <BaseButton
             class="sg-motion-play"
@@ -222,14 +222,14 @@
             </div>
           </div>
         </div>
-      </BaseCard>
+      </div>
     </section>
 
     <!-- components -->
     <section class="sg-section">
       <h2 class="sg-h2">Components</h2>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Buttons</h3>
         <div class="sg-row-wrap">
           <BaseButton variant="primary">Add to plan</BaseButton>
@@ -256,9 +256,9 @@
           holds: the header's class search and road switcher. It takes the
           field's rings, with a button's focus ring.
         </p>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Links</h3>
         <p class="sg-body sg-note">
           Inline, in a sentence: confirm with the
@@ -272,17 +272,17 @@
             >Degree charts</BaseLink
           >
         </p>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Checkbox</h3>
         <div class="sg-row-wrap">
           <BaseCheckbox v-model="demoCheck">Show a fifth year</BaseCheckbox>
           <BaseCheckbox :model-value="false" disabled>Disabled</BaseCheckbox>
         </div>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Inputs</h3>
         <div class="sg-row-wrap" style="align-items: flex-start">
           <BaseInput
@@ -312,9 +312,9 @@
           number field, select and text area all rest, hover, focus and fail the
           same way.
         </p>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Number field &amp; select</h3>
         <div class="sg-row-wrap" style="align-items: flex-start">
           <BaseNumberField
@@ -338,9 +338,9 @@
             style="width: 200px"
           />
         </div>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Text area</h3>
         <BaseTextarea
           v-model="demoNote"
@@ -350,9 +350,9 @@
           :maxlength="280"
           style="max-width: 420px"
         />
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Progress</h3>
         <div class="sg-row-wrap" style="align-items: flex-start">
           <BaseProgress
@@ -361,9 +361,9 @@
             :value="68"
           />
         </div>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Chips</h3>
         <div class="sg-row-wrap">
           <BaseChip>Fall</BaseChip>
@@ -374,9 +374,9 @@
           <BaseChip dept="course-21M">21M.301</BaseChip>
           <BaseChip dept="course-8">8.01</BaseChip>
         </div>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Drawer</h3>
         <div class="sg-row-wrap">
           <BaseButton variant="subtle" @click="demoDrawer = true">
@@ -393,9 +393,9 @@
             </div>
           </BaseDrawer>
         </div>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Popover &amp; tooltip</h3>
         <div class="sg-row-wrap">
           <BasePopover v-model="demoPopover" label="Demo popover">
@@ -425,9 +425,9 @@
             <BaseButton variant="ghost">Hover for tooltip</BaseButton>
           </BaseTooltip>
         </div>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Menu</h3>
         <p class="sg-body sg-note">
           Actions on a road. A destructive item turns red only while
@@ -445,9 +445,9 @@
           <BaseMenuSeparator />
           <BaseMenuItem danger>Delete road</BaseMenuItem>
         </BaseMenu>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Sheet</h3>
         <p class="sg-body sg-note">
           For tasks with no in-place alternative, such as importing a file.
@@ -474,9 +474,9 @@
             </div>
           </div>
         </BaseSheet>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Inline dialog</h3>
         <p class="sg-body sg-note">
           A step that takes over part of a panel instead of floating over it.
@@ -517,9 +517,9 @@
             </div>
           </BaseInlineDialog>
         </div>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Keyboard keys</h3>
         <p class="sg-body sg-note">
           Press
@@ -527,9 +527,9 @@
           classes, <BaseKbd :keys="['Enter']" /> to place one, and
           <BaseKbd :keys="['Esc']" /> to cancel.
         </p>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Toasts with undo as the confirmation</h3>
         <div class="sg-row-wrap">
           <BaseButton variant="subtle" @click="demoUndoToast">
@@ -550,9 +550,9 @@
             Warning
           </BaseButton>
         </div>
-      </BaseCard>
+      </div>
 
-      <BaseCard class="sg-component-block">
+      <div class="sg-component-block sg-block">
         <h3 class="sg-h3">Behavior primitives</h3>
         <p class="sg-body sg-note">
           These carry keyboard and screen-reader behavior. Most leave their look
@@ -577,7 +577,7 @@
             </tr>
           </tbody>
         </table>
-      </BaseCard>
+      </div>
     </section>
 
     <footer class="sg-footer">
@@ -594,7 +594,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import BaseButton from "../design/components/BaseButton.vue";
-import BaseCard from "../design/components/BaseCard.vue";
 import BaseCheckbox from "../design/components/BaseCheckbox.vue";
 import BaseChip from "../design/components/BaseChip.vue";
 import BaseDrawer from "../design/components/BaseDrawer.vue";
@@ -1140,5 +1139,17 @@ const deptSwatches = [
 .sg-footer {
   border-top: 1px solid var(--base-line);
   padding-top: var(--space-5);
+}
+
+/* Sections divide by a hairline, not a box. After the block rules above,
+   so it drops only their horizontal padding. */
+.sg-block {
+  border-top: 1px solid var(--base-line);
+  padding-inline: 0;
+}
+/* the heading's own rule already divides it */
+.sg-h2 + .sg-block {
+  border-top: none;
+  padding-top: 0;
 }
 </style>

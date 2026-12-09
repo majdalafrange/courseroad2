@@ -478,7 +478,7 @@ const saveState = computed<SaveState>(() => {
   background: var(--base-surface);
   color: var(--base-ink);
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--base-line);
+  box-shadow: inset 0 0 0 1px var(--base-line-control);
 }
 .mode-btn:focus-visible {
   outline: none;

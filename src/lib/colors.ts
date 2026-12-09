@@ -144,10 +144,36 @@ export function courseColorClass(
 export function courseColor(
   subject: Parameters<typeof courseColorClass>[0],
 ): string {
+  return courseColorStyle(subject)["--dept-color"];
+}
+
+/** Custom properties for an element filled with a subject's color. */
+// a type alias, not an interface, so it fits Vue's StyleValue index signature
+export type CourseColorStyle = {
+  "--dept-color": string;
+  "--dept-on"?: string;
+  "--dept-on-2"?: string;
+  "--dept-on-3"?: string;
+};
+
+/**
+ * Inline style for an element filled with a subject's color. A custom
+ * preset also brings the text greys that read on it; departments inherit
+ * the theme's --dept-on.
+ */
+export function courseColorStyle(
+  subject: Parameters<typeof courseColorClass>[0],
+): CourseColorStyle {
   const colorClass = courseColorClass(subject);
-  return colorClass.startsWith("custom-color-")
-    ? `var(--${colorClass})`
-    : `var(--dept-${colorClass})`;
+  if (!colorClass.startsWith("custom-color-")) {
+    return { "--dept-color": `var(--dept-${colorClass})` };
+  }
+  return {
+    "--dept-color": `var(--${colorClass})`,
+    "--dept-on": `var(--${colorClass}-on)`,
+    "--dept-on-2": `var(--${colorClass}-on-2)`,
+    "--dept-on-3": `var(--${colorClass}-on-3)`,
+  };
 }
 
 /**

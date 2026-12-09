@@ -75,10 +75,7 @@
       data-cy="classInfoBody"
     >
       <!-- identity -->
-      <div
-        class="detail-ident"
-        :style="{ '--dept-color': courseColor(subject) }"
-      >
+      <div class="detail-ident" :style="courseColorStyle(subject)">
         <h2 id="classInfoTitle" class="detail-id">
           {{ subject.subject_id
           }}<sub v-if="subject.old_id" class="detail-old-id"
@@ -241,6 +238,9 @@
             onRoadBucket < store.currentSemester ? "taken" : "planned"
           }}). This adds a repeat.
         </p>
+        <!-- One line says which terms are normal, so the grid can mute the
+             rest instead of flagging each one. -->
+        <p v-if="offeredNote" class="offered-note">{{ offeredNote }}</p>
         <div
           class="term-fit-grid"
           :class="{ 'no-iap': store.hideIAP }"
@@ -256,10 +256,10 @@
             :aria-label="`${fit.label}: ${fit.hint}`"
             @click="placeInTerm(fit.index)"
           >
-            <!-- The tint marks an uncertain term; the icon says it without
-                 relying on color. -->
+            <!-- Uncertain terms are muted; an unavailable one also takes
+                 the icon, so it doesn't rest on color. -->
             <BaseIcon
-              v-if="fit.kind !== 'ok'"
+              v-if="fit.kind === 'unavailable'"
               name="notice"
               :size="11"
               class="term-fit-mark"
@@ -352,7 +352,7 @@
             v-for="unlocked in visibleUnlocks"
             :key="unlocked.subject_id"
             class="subject-chip"
-            :style="{ '--dept-color': courseColor(unlocked) }"
+            :style="courseColorStyle(unlocked)"
             :title="unlocked.title"
             @click="store.pushClassStack(unlocked.subject_id)"
             @pointerdown="dragSubject($event, unlocked)"
@@ -382,7 +382,7 @@
             v-for="related in group.subjects"
             :key="related.subject_id"
             class="subject-chip"
-            :style="{ '--dept-color': courseColor(related) }"
+            :style="courseColorStyle(related)"
             :title="related.title"
             @click="store.pushClassStack(related.subject_id)"
             @pointerdown="dragSubject($event, related)"
@@ -414,7 +414,7 @@ import BaseTooltip from "../../design/components/BaseTooltip.vue";
 import { prefersReducedMotion } from "../../design/tokens";
 import PrereqTree from "./PrereqTree.vue";
 import { useIsMobile } from "../../composables/useIsMobile";
-import { courseColor } from "../../lib/colors";
+import { courseColorStyle } from "../../lib/colors";
 import { safeHref } from "../../lib/courseLinks";
 import {
   firstAppearance,
@@ -741,6 +741,28 @@ const offeredParts = computed(() => {
     s.offered_summer ? "Summer" : null,
   ].filter((t): t is string => t !== null);
   return terms.length ? terms : ["no scheduled terms"];
+});
+
+/** "Offered in Fall only." above the term grid, shown when some terms in
+ *  it are off-terms; the full hint stays in each button's name. */
+const offeredNote = computed(() => {
+  if (termFits.value.every((fit) => fit.kind === "ok")) {
+    return "";
+  }
+  const s = subject.value;
+  const terms = [
+    s?.offered_fall ? "Fall" : null,
+    s?.offered_IAP ? "IAP" : null,
+    s?.offered_spring ? "Spring" : null,
+    s?.offered_summer ? "Summer" : null,
+  ].filter((t): t is string => t !== null);
+  if (terms.length === 0) {
+    return "No scheduled terms.";
+  }
+  if (terms.length === 1) {
+    return `Offered in ${terms[0]} only.`;
+  }
+  return `Offered in ${terms.slice(0, -1).join(", ")} and ${terms.at(-1)}.`;
 });
 
 // Subject ids are encoded: a custom activity's id is user-typed and an
@@ -1128,6 +1150,11 @@ watch(
   color: var(--base-ink-3);
   margin: 0 0 var(--space-2);
 }
+.offered-note {
+  font: var(--text-small);
+  color: var(--base-ink-2);
+  margin: 0 0 var(--space-2);
+}
 
 /* ---------- sections ---------- */
 .explore-link,
@@ -1149,7 +1176,6 @@ watch(
 }
 .either-note {
   font: var(--text-small);
-  font-style: italic;
   color: var(--base-ink-3);
   margin: var(--space-2) 0;
   text-align: center;
@@ -1171,22 +1197,25 @@ watch(
   font: var(--text-small);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  border: 1px solid var(--base-line-strong);
+  /* transparent, so the exceptions below can draw one on hover */
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   padding: var(--space-1) var(--space-2);
   cursor: pointer;
-  background: var(--base-surface);
+  /* the default button's tonal fill (tokens.css, Buttons) */
+  background: var(--base-control);
   color: var(--base-ink-2);
   transition:
     background-color var(--motion-quick) var(--ease-out),
     border-color var(--motion-quick) var(--ease-out);
 }
 .term-fit:hover {
-  border-color: var(--base-ink-3);
+  background: var(--base-control-hover);
+  color: var(--base-ink);
 }
 .term-fit-mark {
   margin-right: 3px;
-  color: var(--base-warn);
+  color: var(--base-danger);
 }
 .term-fit:focus-visible {
   outline: none;
@@ -1194,23 +1223,16 @@ watch(
 }
 /* Offered is the normal case and carries no color; only the exceptions
    are marked, once. */
+/* An uncertain term keeps the tonal fill with muted ink: the note above
+   the grid names the usual terms, so ten amber buttons don't have to. */
 .term-fit.maybe,
 .term-fit.no-longer-offered,
 .term-fit.not-this-year {
-  background: var(--base-warn-tint);
-  border-color: transparent;
-}
-.term-fit.maybe:hover,
-.term-fit.no-longer-offered:hover,
-.term-fit.not-this-year:hover {
-  border-color: var(--base-warn);
+  color: var(--base-ink-3);
 }
 .term-fit.unavailable {
   background: var(--base-danger-tint);
   border-color: transparent;
-}
-.term-fit.unavailable .term-fit-mark {
-  color: var(--base-danger);
 }
 .term-fit.unavailable:hover {
   border-color: var(--base-danger);
@@ -1228,7 +1250,7 @@ watch(
   align-items: center;
   font: var(--text-id-small);
   color: var(--dept-on);
-  height: 22px;
+  height: 24px;
   background: var(--dept-color, var(--base-line-strong));
   border: none;
   border-radius: var(--radius-sm);
@@ -1247,6 +1269,12 @@ watch(
 .subject-chip.more:hover {
   box-shadow: none;
   background: var(--base-surface-sunken);
+}
+@media (max-width: 859px) and (pointer: coarse) {
+  .subject-chip {
+    height: auto;
+    min-height: 44px;
+  }
 }
 
 .facts {

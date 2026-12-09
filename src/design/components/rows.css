@@ -18,10 +18,11 @@
   background: var(--base-accent-tint);
   color: var(--base-ink);
 }
-/* A row that never takes focus (a combobox's) gets no focus ring, and the
-   tint alone is under 3:1, so an accent ring marks it. */
+/* A combobox row never takes focus and a tint is under 3:1, so a neutral
+   control ring marks it; cardinal would flicker with every arrow key. */
 .base-row.is-ringed[data-highlighted] {
-  box-shadow: inset 0 0 0 1.5px var(--base-accent);
+  background: var(--base-surface-2);
+  box-shadow: inset 0 0 0 1px var(--base-line-control);
 }
 /* Where Reka moves real focus onto the row (menus), keyboard focus adds
    the inset ring so the tint alone never carries it. */

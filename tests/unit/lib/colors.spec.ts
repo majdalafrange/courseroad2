@@ -4,6 +4,7 @@ import {
   CUSTOM_COLOR_COUNT,
   courseColor,
   courseColorClass,
+  courseColorStyle,
   courseColorClassFromId,
   isCustomColor,
   resolveCssColor,
@@ -49,12 +50,29 @@ describe("course colors", () => {
     );
   });
 
+  it("gives custom colors their own text greys", () => {
+    expect(
+      courseColorStyle({ subject_id: "UROP", custom_color: "@5" }),
+    ).toEqual({
+      "--dept-color": "var(--custom-color-5)",
+      "--dept-on": "var(--custom-color-5-on)",
+      "--dept-on-2": "var(--custom-color-5-on-2)",
+      "--dept-on-3": "var(--custom-color-5-on-3)",
+    });
+    expect(courseColorStyle({ subject_id: "6.006" })).toEqual({
+      "--dept-color": "var(--dept-course-6)",
+    });
+  });
+
   it("finds every palette entry in the palette stylesheet", () => {
     // The light (:root) block; the palette does not change with the theme.
     const root = css.split('[data-theme="dark"]')[0];
     for (let i = 0; i < CUSTOM_COLOR_COUNT; i++) {
       expect(root, `--custom-color-${i}`).toMatch(
         new RegExp(`--custom-color-${i}: #[0-9a-f]{6};`),
+      );
+      expect(root).toMatch(
+        new RegExp(`--custom-color-${i}-on-3: #[0-9a-f]{6};`),
       );
     }
     expect(root).not.toContain(`--custom-color-${CUSTOM_COLOR_COUNT}:`);

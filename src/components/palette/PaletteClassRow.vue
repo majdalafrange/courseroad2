@@ -7,7 +7,7 @@
     class="palette-row class-row"
     @select="emit('select')"
   >
-    <span class="row-dept" :style="{ '--dept-color': courseColor(subject) }" />
+    <span class="row-dept" :style="courseColorStyle(subject)" />
     <span class="row-id">{{ subject.subject_id }}</span>
     <span class="row-main">
       <span class="row-title">{{ subject.title }}</span>
@@ -49,7 +49,7 @@ import { computed } from "vue";
 import { BaseComboboxItem } from "../../design/components/BaseCombobox";
 import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseKbd from "../../design/components/BaseKbd.vue";
-import { courseColor } from "../../lib/colors";
+import { courseColorStyle } from "../../lib/colors";
 import { subjectHoursLabel } from "../../lib/hours";
 import { offeredSeasonLetters } from "../../lib/offering";
 import type { Subject } from "../../lib/types";

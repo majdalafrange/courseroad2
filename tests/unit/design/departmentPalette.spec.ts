@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  CUSTOM_COLORS,
+  CUSTOM_ON_DARK,
+  CUSTOM_SWATCHES,
   DEPARTMENT_COLORS,
   DEPT_ON,
   contrastRatio,
@@ -24,5 +27,33 @@ describe("department palette", () => {
         ).toBeGreaterThanOrEqual(4.5);
       }
     }
+  });
+
+  it("keeps every custom preset's text at 4.5:1", () => {
+    for (const { fill, on } of CUSTOM_SWATCHES) {
+      for (const color of on) {
+        expect(
+          contrastRatio(color, fill),
+          `${color} on ${fill}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("keeps the custom presets distinct", () => {
+    const fills = CUSTOM_SWATCHES.map((s) => s.fill);
+    expect(new Set(fills).size).toBe(CUSTOM_COLORS.length);
+  });
+
+  it("renders a preset that already reads at its saved hex", () => {
+    const reads = (fill: string) =>
+      [DEPT_ON.light, CUSTOM_ON_DARK].some((on) =>
+        on.every((o) => contrastRatio(o, fill) >= 4.5),
+      );
+    CUSTOM_COLORS.forEach((legacy, i) => {
+      if (reads(legacy)) {
+        expect(CUSTOM_SWATCHES[i].fill, legacy).toBe(legacy);
+      }
+    });
   });
 });

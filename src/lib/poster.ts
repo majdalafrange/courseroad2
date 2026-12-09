@@ -6,7 +6,7 @@
  */
 
 import type { CatalogView, Road } from "./types";
-import { courseColor, resolveCssColor } from "./colors";
+import { courseColorStyle, resolveCssColor } from "./colors";
 import { DEPT_ON } from "../design/departmentPalette";
 import { semesterInformation } from "./hours";
 import {
@@ -64,8 +64,8 @@ export interface PosterTheme {
   ink: string;
   ink2: string;
   ink3: string;
-  /* the Now flag, the poster's one cardinal mark besides the wordmark */
-  brandFlag: string;
+  /* the Now label, the poster's one cardinal mark besides the wordmark */
+  brandInk: string;
   /* used for text contrast */
   deptOn: string;
   deptOn2: string;
@@ -82,7 +82,7 @@ const LIGHT_THEME: PosterTheme = {
   ink: "#191c20",
   ink2: "#484d54",
   ink3: "#62676f",
-  brandFlag: "#a31f34",
+  brandInk: "#a31f34",
   deptOn: DEPT_ON.light[0],
   deptOn2: DEPT_ON.light[1],
 };
@@ -100,7 +100,7 @@ const DARK_THEME: PosterTheme = {
   ink: "#ececee",
   ink2: "#b6b7bc",
   ink3: "#999ba1",
-  brandFlag: "#c04057",
+  brandInk: "#e06c7e",
   deptOn: DEPT_ON.dark[0],
   deptOn2: DEPT_ON.dark[1],
 };
@@ -257,7 +257,8 @@ export function buildRoadPoster(
       <line x1="12" y1="5" x2="12" y2="3" stroke="${MARK_TILE}" stroke-width="1.7" stroke-linecap="round"/>
     </g>
     <text x="${padding + 34}" y="${padding + 10}" font-family="'Overpass Variable',sans-serif" font-size="22" font-weight="600" fill="${theme.ink}">${esc(truncateTitle(road.name))}</text>
-    <text x="${padding + 34}" y="${padding + 32}" font-family="'Overpass Variable',sans-serif" font-size="13" fill="${theme.ink3}">${totalUnits} units · planned in CourseRoad</text>
+    <text x="${padding + 34}" y="${padding + 32}" font-family="'Overpass Variable',sans-serif" font-size="13" fill="${theme.ink3}">${totalUnits} units</text>
+    <text x="${width - padding}" y="${padding + 32}" text-anchor="end" font-family="'Overpass Variable',sans-serif" font-size="13" fill="${theme.ink3}">Planned in CourseRoad</text>
   `;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
@@ -280,7 +281,7 @@ function truncateTitle(name: string): string {
 interface TermBlockFlags {
   /** Prior credit: sentence-case label, transparent dashed box, never "now". */
   isPrior: boolean;
-  /** TermCell.is-current: line-strong border, ink label, a "Now" flag. */
+  /** TermCell.is-current: line-strong border, ink label, a "Now" label. */
   isCurrent: boolean;
 }
 
@@ -313,35 +314,32 @@ function termBlock(
       `<text x="${x + 14}" y="${y + 24}" font-family="'Overpass Variable',sans-serif" font-size="12.5" fill="${theme.ink3}">${esc(season)}</text>`,
     );
   } else {
-    // Season label: the body face, medium weight, ink while current
-    // (TermCell's .term-name); the year at full ink-3 (.term-year), since
-    // any fade takes it under 4.5:1.
+    // TermCell's .term-name: ink while current, the year at full ink-3
+    // (any fade takes it under 4.5:1), then the inline Now label.
     parts.push(
       `<text x="${x + 14}" y="${y + 24}" font-family="'Overpass Variable',sans-serif" font-size="12.5" font-weight="500" fill="${isCurrent ? theme.ink : theme.ink3}">` +
-        `<tspan>${esc(season)}</tspan><tspan dx="3" fill="${theme.ink3}">${esc(yearLabel)}</tspan></text>`,
-    );
-  }
-  if (isCurrent) {
-    // TermCell's "Now" flag: a pinned tab clipped onto the box, tilted,
-    // sitting right-of-center on the top edge.
-    const flagW = 40;
-    const flagH = 15;
-    const flagX = x + w - 40 - flagW;
-    const flagY = y - 1;
-    const cx = flagX + flagW / 2;
-    const cy = flagY + flagH / 2;
-    parts.push(
-      `<g transform="rotate(-1.5 ${cx} ${cy})">` +
-        `<rect x="${flagX}" y="${flagY}" width="${flagW}" height="${flagH}" rx="3" fill="${theme.brandFlag}"/>` +
-        `<text x="${cx}" y="${flagY + flagH - 4.5}" text-anchor="middle" font-family="'Overpass Variable',sans-serif" font-size="9" font-weight="600" fill="#ffffff">Now</text>` +
-        `</g>`,
+        `<tspan>${esc(season)}</tspan><tspan dx="3" fill="${theme.ink3}">${esc(yearLabel)}</tspan>` +
+        (isCurrent
+          ? `<tspan dx="8" font-size="11" font-weight="700" fill="${theme.brandInk}">Now</tspan>`
+          : "") +
+        `</text>`,
     );
   }
   let cy = y + headerH;
   for (const subj of subjects) {
     // The subject's color fills the whole card (tokens.css, "Course chips
     // and cards").
-    const color = resolveColor(courseColor(subj));
+    const style = courseColorStyle(subj);
+    const color = resolveColor(style["--dept-color"]);
+    // custom presets carry their own text greys (departmentPalette.ts)
+    const on =
+      style["--dept-on"] !== undefined
+        ? resolveColor(style["--dept-on"])
+        : theme.deptOn;
+    const on2 =
+      style["--dept-on-2"] !== undefined
+        ? resolveColor(style["--dept-on-2"])
+        : theme.deptOn2;
     parts.push(
       `<rect x="${x + 10}" y="${cy}" width="${w - 20}" height="${cardH}" rx="4" fill="${color}"/>`,
     );
@@ -349,13 +347,13 @@ function termBlock(
     // malformed import) must not take down the whole poster.
     const subjectId = subj.subject_id ?? "?";
     parts.push(
-      `<text x="${x + 14}" y="${cy + 13}" font-family="'Overpass Mono Variable',monospace" font-size="11" font-weight="600" fill="${theme.deptOn}">${esc(subjectId)}</text>`,
+      `<text x="${x + 14}" y="${cy + 13}" font-family="'Overpass Mono Variable',monospace" font-size="11" font-weight="600" fill="${on}">${esc(subjectId)}</text>`,
     );
     const rawTitle = subj.title ?? "";
     const title =
       rawTitle.length > 38 ? rawTitle.slice(0, 35) + "..." : rawTitle;
     parts.push(
-      `<text x="${x + 14}" y="${cy + 24}" font-family="'Overpass Variable',sans-serif" font-size="10" fill="${theme.deptOn2}">${esc(title)}</text>`,
+      `<text x="${x + 14}" y="${cy + 24}" font-family="'Overpass Variable',sans-serif" font-size="10" fill="${on2}">${esc(title)}</text>`,
     );
     cy += cardH + cardGap;
   }

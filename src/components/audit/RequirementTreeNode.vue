@@ -5,16 +5,24 @@
     :open="isBranch && open"
     @update:open="(value: boolean) => (open = value)"
   >
-    <div v-if="isBranch" class="branch-line">
+    <div
+      v-if="isBranch"
+      class="branch-line"
+      :class="{ 'is-info-open': infoOpen }"
+    >
       <BaseCollapsibleTrigger
         class="branch-row"
         :data-cy="'auditItem' + (node['list-id'] ?? '')"
       >
         <BaseIcon name="chevronRight" :size="12" class="branch-chevron" />
-        <span class="branch-title">{{ branchTitle }}</span>
-        <span v-if="node['threshold-desc']" class="branch-threshold">{{
-          node["threshold-desc"]
-        }}</span>
+        <!-- The threshold sits under the title, so every row's metadata
+             starts on the same edge however long the title runs. -->
+        <span class="branch-text">
+          <span class="branch-title">{{ branchTitle }}</span>
+          <span v-if="node['threshold-desc']" class="branch-threshold">{{
+            node["threshold-desc"]
+          }}</span>
+        </span>
         <span
           v-if="showPercent"
           class="branch-percent"
@@ -35,6 +43,7 @@
             variant="ghost"
             size="xs"
             icon-only
+            class="branch-info"
             :data-cy="'auditInfoButton' + (node['list-id'] ?? '')"
             :aria-label="`Details for ${branchTitle}`"
             v-bind="triggerProps"
@@ -664,17 +673,50 @@ const crossLit = computed(
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+.branch-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
 .branch-threshold {
   font: var(--text-small);
   color: var(--base-ink-3);
-  font-style: italic;
   white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 .branch-percent {
   font: var(--text-id-small);
   margin-left: auto;
   flex-shrink: 0;
+}
+/* Percent and info reveal on hover, focus within, or an open popover; the
+   box stays reserved so the row never reflows. */
+.branch-percent,
+.branch-line :deep(.branch-info) {
+  opacity: 0;
+  transition: opacity var(--motion-quick) var(--ease-out);
+}
+.branch-line :deep(.branch-info) {
+  pointer-events: none;
+}
+.branch-line:hover .branch-percent,
+.branch-line:focus-within .branch-percent,
+.branch-line.is-info-open .branch-percent,
+.branch-line:hover :deep(.branch-info),
+.branch-line:focus-within :deep(.branch-info),
+.branch-line.is-info-open :deep(.branch-info) {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Touch has no hover to reveal them, so they stay. */
+@media (hover: none) {
+  .branch-percent,
+  .branch-line :deep(.branch-info) {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 /* fulfilled earns the progress green; mid and low are one gray (a 1.4:1
    text distinction reads as none) */
@@ -804,7 +846,6 @@ const crossLit = computed(
 }
 .leaf-threshold {
   font: var(--text-small);
-  font-style: italic;
   color: var(--base-ink-3);
 }
 .leaf-flag {

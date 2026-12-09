@@ -53,18 +53,13 @@
           :data-cy="
             'suggestionClass_' + candidate.subject.subject_id.replace('.', '_')
           "
-          :style="{ '--dept-color': courseColor(candidate.subject) }"
-          :title="candidate.subject.title"
+          :style="courseColorStyle(candidate.subject)"
+          :title="suggestionLabel(candidate)"
           :aria-label="suggestionLabel(candidate)"
           @pointerdown="dragClass($event, candidate.subject)"
           @click="openClass(candidate.subject, $event)"
         >
           <span class="sc-id">{{ candidate.subject.subject_id }}</span>
-          <span v-if="candidate.rating" class="sc-rating"
-            ><BaseIcon name="star" :size="10" />{{
-              candidate.rating.toFixed(1)
-            }}</span
-          >
         </button>
         <BaseButton
           variant="link"
@@ -84,7 +79,7 @@ import { computed, ref } from "vue";
 import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseButton from "../../design/components/BaseButton.vue";
 import BasePopover from "../../design/components/BasePopover.vue";
-import { courseColor } from "../../lib/colors";
+import { courseColorStyle } from "../../lib/colors";
 import { buildSuggestions } from "../../lib/suggestions";
 import type { Subject } from "../../lib/types";
 import { useAuditStore } from "../../stores/audit";
@@ -124,8 +119,8 @@ function openClass(subject: Subject, event: MouseEvent) {
   store.pushClassStack(subject.subject_id);
 }
 
-/** The chip shows the id and a star rating; the star is an icon, so the
- *  name spells both out, with the title the chip only shows on hover. */
+/** The chip shows only the id; its name and hover title add the subject
+ *  title and the evaluation rating that ranked it. */
 function suggestionLabel(candidate: {
   subject: Subject;
   rating?: number | null;
@@ -191,6 +186,7 @@ function dismiss() {
 .suggestion-classes {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1);
 }
 /* the shared course-chip anatomy (see tokens.css) */
@@ -200,7 +196,7 @@ function dismiss() {
   gap: var(--space-1);
   font: var(--text-id-small);
   color: var(--dept-on);
-  height: 22px;
+  height: 24px;
   background: var(--dept-color, var(--base-line-strong));
   border: none;
   border-radius: var(--radius-sm);
@@ -216,11 +212,13 @@ function dismiss() {
   outline: none;
   box-shadow: var(--base-focus-ring);
 }
-.sc-rating {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-05);
-  font: var(--text-micro);
-  color: var(--dept-on-2);
+.suggestion-classes > :last-child {
+  margin-left: var(--space-1);
+}
+@media (max-width: 859px) and (pointer: coarse) {
+  .suggestion-class {
+    height: auto;
+    min-height: 44px;
+  }
 }
 </style>

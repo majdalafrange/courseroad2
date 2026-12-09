@@ -218,12 +218,16 @@ const previewTreeWithIds = computed(() => {
   padding: var(--space-4);
 }
 
+/* two equal actions, one per row, at the panel's full width */
 .picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin-bottom: var(--space-3);
+}
+.picker > *,
+.picker :deep(.base-button) {
+  width: 100%;
 }
 .picker-pop {
   display: flex;

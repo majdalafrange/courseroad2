@@ -184,35 +184,30 @@ const classes = computed(() => [
 .v-primary:active:not(:disabled) {
   background: var(--base-accent-fill-active);
 }
+/* disabled is a hairline, as for the default */
 .v-primary:disabled:not(.is-loading) {
-  background: var(--base-surface-sunken);
+  background: transparent;
   color: var(--base-ink-disabled);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px var(--base-line);
 }
 
-/* The Inputs rest ring (tokens.css): a shadow alone left no visible edge. */
+/* The default: a tonal fill, no ring (tokens.css, Buttons). */
 .v-subtle {
-  background: var(--base-surface);
+  background: var(--base-control);
   color: var(--base-ink);
-  box-shadow: inset 0 0 0 1px var(--base-line-control);
 }
 .v-subtle:hover:not(:disabled) {
-  background: var(--base-surface-2);
-  box-shadow: inset 0 0 0 1px var(--base-ink-3);
+  background: var(--base-control-hover);
 }
 .v-subtle:active:not(:disabled) {
-  background: var(--base-surface-sunken);
-  box-shadow: inset 0 0 0 1px var(--base-ink-3);
+  background: var(--base-control-active);
 }
-/* Matches the hover rule's weight, so focus keeps its ring under the
-   pointer too. */
 .v-subtle:focus-visible:not(:disabled) {
-  box-shadow:
-    inset 0 0 0 1px var(--base-line-control),
-    var(--base-focus-ring);
+  box-shadow: var(--base-focus-ring);
 }
+/* disabled drops the fill for a hairline */
 .v-subtle:disabled:not(.is-loading) {
-  background: var(--base-surface-sunken);
+  background: transparent;
   color: var(--base-ink-disabled);
   box-shadow: inset 0 0 0 1px var(--base-line);
 }
@@ -261,16 +256,16 @@ const classes = computed(() => [
   color: var(--base-ink-disabled);
 }
 
+/* The default's shape in danger ink; hover takes the danger tint. */
 .v-danger {
-  background: transparent;
+  background: var(--base-control);
   color: var(--base-danger);
-  box-shadow: inset 0 0 0 1px var(--base-line-strong);
 }
 .v-danger:hover:not(:disabled) {
   background: var(--base-danger-tint);
-  box-shadow: inset 0 0 0 1px var(--base-danger);
 }
 .v-danger:disabled:not(.is-loading) {
+  background: transparent;
   color: var(--base-ink-disabled);
   box-shadow: inset 0 0 0 1px var(--base-line);
 }

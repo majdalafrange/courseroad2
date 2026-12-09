@@ -42,6 +42,7 @@ import { systemPrefersDark } from "../design/tokens";
 import { isTouchDevice } from "../lib/platform";
 import { bucketName, userYearFromSemester } from "../lib/offering";
 import { history, setHistoryRoadFocus } from "./history";
+import { markPlaced } from "../lib/placement";
 
 export interface RoadChangeEvent {
   /** "all" | "none" | a specific program key. */
@@ -237,6 +238,7 @@ export const useCourseDataStore = defineStore("courseData", {
         return;
       }
       moved.semester = toSemester;
+      markPlaced(moved.subject_id, toSemester);
       road.contents.selectedSubjects[toSemester].push(moved);
       road.changed = formatFireroadDate();
       this.notifyRoadChange({ fulfillment: "all", save: true, roadID });
@@ -249,6 +251,7 @@ export const useCourseDataStore = defineStore("courseData", {
         return;
       }
       const semester = newClass.semester;
+      markPlaced(newClass.subject_id, semester);
       this.roads[roadID].contents.selectedSubjects[semester].push(newClass);
       this.roads[roadID].changed = formatFireroadDate();
       this.notifyRoadChange({ fulfillment: "all", save: true, roadID });
@@ -488,6 +491,7 @@ export const useCourseDataStore = defineStore("courseData", {
         return;
       }
       moved.semester = toSemester;
+      markPlaced(moved.subject_id, toSemester);
       road.contents.selectedSubjects[toSemester].splice(toIndex, 0, moved);
       road.changed = formatFireroadDate();
       this.notifyRoadChange({ fulfillment: "all", save: true, roadID });

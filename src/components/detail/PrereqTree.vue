@@ -14,7 +14,7 @@
           v-else
           class="prereq-chip"
           :class="{ known: isKnown(child) }"
-          :style="{ '--dept-color': courseColor(child) }"
+          :style="courseColorStyle(child)"
           :title="child.title || undefined"
           @click="openLeaf(child)"
           @pointerdown="dragLeaf($event, child)"
@@ -40,7 +40,7 @@ import {
   type ParsedLeaf,
   type ParsedRequirement,
 } from "../../lib/prereqTree";
-import { courseColor } from "../../lib/colors";
+import { courseColorStyle } from "../../lib/colors";
 import { getSubject } from "../../lib/types";
 import { useCourseDataStore } from "../../stores/courseData";
 import { pointerDown } from "../../stores/dragdrop";
@@ -182,7 +182,7 @@ export default { name: "PrereqTree" };
   gap: 3px;
   font: var(--text-id-small);
   color: var(--dept-on);
-  height: 22px;
+  height: 24px;
   background: var(--dept-color, var(--base-line-strong));
   border: none;
   border-radius: var(--radius-sm);
@@ -199,5 +199,11 @@ export default { name: "PrereqTree" };
 }
 .chip-check {
   flex-shrink: 0;
+}
+@media (max-width: 859px) and (pointer: coarse) {
+  .prereq-chip {
+    height: auto;
+    min-height: 44px;
+  }
 }
 </style>

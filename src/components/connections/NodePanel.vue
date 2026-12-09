@@ -177,7 +177,7 @@
               >
                 <span
                   class="neighbor-bar"
-                  :style="{ '--dept-color': courseColor(n.subject) }"
+                  :style="courseColorStyle(n.subject)"
                 />
                 <span class="neighbor-text">
                   <span class="neighbor-id-row">
@@ -280,7 +280,7 @@ import BaseButton from "../../design/components/BaseButton.vue";
 import BaseChip from "../../design/components/BaseChip.vue";
 import BaseIcon from "../../design/components/BaseIcon.vue";
 import TermPicker from "./TermPicker.vue";
-import { courseColor } from "../../lib/colors";
+import { courseColor, courseColorStyle } from "../../lib/colors";
 import { useConnectionsStore, type NodeView } from "../../stores/connections";
 import { useCourseDataStore } from "../../stores/courseData";
 import type { RankedNeighbor } from "../../lib/connections/rank";

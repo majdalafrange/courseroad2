@@ -93,8 +93,12 @@ const deptStyle = computed(() =>
     background-color var(--motion-quick) var(--ease-out),
     box-shadow var(--motion-quick) var(--ease-out);
 }
+/* A chip holding a subject id (mono, or a department fill) is a course
+   chip, cut like the class cards (tokens.css, course chips); pills are for
+   filters and tags. It keeps 24px of height, the target minimum. */
 .base-chip.mono {
   font: var(--text-id-small);
+  border-radius: var(--radius-sm);
 }
 .base-chip.interactive {
   cursor: pointer;

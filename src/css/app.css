@@ -107,7 +107,7 @@ body {
   flex-direction: column;
   gap: 1px;
   /* Matches the card it was picked up from. */
-  background: var(--ghost-color, var(--base-ink-3));
+  background: var(--dept-color, var(--base-ink-3));
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-3);
   padding: 6px 10px;

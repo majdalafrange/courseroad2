@@ -227,10 +227,15 @@ const settings = computed<Setting[]>(() => [
   color: var(--base-ink-3);
   margin: 0;
 }
+/* Each setting is a mode, so it reads as the same segmented control as
+   the header's Plan/Explore: a sunken track, the checked option raised. */
 .option-list {
   display: grid;
   grid-template-columns: repeat(var(--option-count), minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-05);
+  padding: var(--space-05);
+  background: var(--base-surface-sunken);
+  border-radius: var(--radius-sm);
 }
 /* :deep(): BaseRadioGroupItem forwards this class to Reka's own item, a
    grandchild. Its surface and states come from the `choice` prop. */
@@ -242,8 +247,20 @@ const settings = computed<Setting[]>(() => [
   min-width: 0;
   --choice-min-height: 36px;
   font: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   padding: var(--space-2);
+  background: transparent;
+  border-color: transparent;
+  border-radius: var(--radius-xs);
+}
+:deep(.option-row:hover) {
+  border-color: transparent;
+}
+/* the control ring clears 3:1, so the choice doesn't rest on the fill */
+:deep(.option-row[data-state="checked"]) {
+  font-weight: 600;
+  background: var(--base-surface);
+  border-color: var(--base-line-control);
 }
 .option-label {
   min-width: 0;

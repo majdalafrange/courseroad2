@@ -8,7 +8,7 @@
  */
 
 import { reactive } from "vue";
-import { courseColor } from "../lib/colors";
+import { courseColorStyle } from "../lib/colors";
 import type { Subject } from "../lib/types";
 import { NUM_SEMESTERS, type PlacementStatus } from "../lib/offering";
 
@@ -146,7 +146,11 @@ function createGhost(subject: Subject): void {
   title.textContent = subject.title ?? "";
   ghostEl.appendChild(id);
   ghostEl.appendChild(title);
-  ghostEl.style.setProperty("--ghost-color", courseColor(subject));
+  for (const [prop, value] of Object.entries(courseColorStyle(subject))) {
+    if (value !== undefined) {
+      ghostEl.style.setProperty(prop, value);
+    }
+  }
   document.body.appendChild(ghostEl);
 }
 

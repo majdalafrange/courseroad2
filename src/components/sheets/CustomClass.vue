@@ -62,9 +62,10 @@
             <BaseIcon name="check" :size="14" />
           </BaseColorSwatchPickerItem>
           <BaseColorSwatchPickerItem
-            v-for="hex in SWATCH_HEXES"
+            v-for="(hex, i) in SWATCH_HEXES"
             :key="hex"
             :value="hex"
+            :style="{ '--dept-on': `var(--custom-color-${i}-on)` }"
             class="cc-swatch"
             fill-class="cc-swatch-fill"
             check-class="cc-swatch-check"
@@ -279,7 +280,7 @@ defineExpose({ openNewClass });
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* The palette guarantees contrast against --dept-on per theme. */
+  /* presets set their own --dept-on; the default swatch uses the theme's */
   color: var(--dept-on);
   padding: 0;
   overflow: hidden;

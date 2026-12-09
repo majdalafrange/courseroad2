@@ -17,14 +17,6 @@
     :data-cy="'road_' + roadID + '__semester_' + index"
     :aria-label="isCurrentTerm ? `${termLabel}, current term` : termLabel"
   >
-    <!-- The Now flag: clipped onto the current term the way you'd tab the
-         current page of a lab notebook. -->
-    <span
-      v-if="isCurrentTerm && !collapsedPrior"
-      class="now-flag"
-      aria-hidden="true"
-      >Now</span
-    >
     <!-- Empty prior credit stays out of the way: one slim line that opens
          search, and grows back into a real cell whenever it can receive. -->
     <button
@@ -48,7 +40,10 @@
         >
           <template v-if="index === 0">Prior credit</template>
           <template v-else>
-            {{ termSeason }}<span class="term-year">’{{ termYearShort }}</span>
+            {{ termSeason }}<span class="term-year">’{{ termYearShort }}</span
+            ><span v-if="isCurrentTerm" class="now-flag" aria-hidden="true"
+              >Now</span
+            >
           </template>
         </component>
         <BaseTooltip
@@ -431,32 +426,13 @@ const placementAriaLabel = computed(() => {
 .term-cell.is-current {
   border-color: var(--base-line-strong);
 }
-/* Rotation and clipped bottom corners read as attached, not a floating
-   badge. */
+/* The current term's mark: one cardinal word beside the season, the only
+   place the brand color appears on the canvas. */
 .now-flag {
-  position: absolute;
-  top: -1px;
-  right: 72px;
-  transform: rotate(-1.5deg);
-  transform-origin: top center;
-  background: var(--base-brand-flag);
-  color: #ffffff;
+  margin-left: var(--space-2);
+  color: var(--base-brand-ink);
   font: var(--text-micro);
-  font-weight: 600;
-  padding: 2px var(--space-2) 3px;
-  border-radius: 0 0 var(--radius-xs) var(--radius-xs);
-  box-shadow: var(--shadow-1);
-  pointer-events: none;
-  z-index: 1;
-}
-/* In RoadCanvas's narrow year rows a term is ~150px; at 72px the flag
-   lands on the season label. */
-@media (min-width: 860px) {
-  @container road (max-width: 660px) {
-    .now-flag {
-      right: 32px;
-    }
-  }
+  font-weight: 700;
 }
 .term-cell.is-empty {
   background: var(--base-bg);
@@ -709,10 +685,6 @@ const placementAriaLabel = computed(() => {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     padding-top: var(--space-2);
     padding-left: 0;
-  }
-  /* The flag hangs over the class area; this keeps a full row clear of it. */
-  .is-classic .term-cell.is-current .term-classes {
-    padding-top: var(--space-5);
   }
 }
 

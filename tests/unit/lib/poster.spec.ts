@@ -151,7 +151,7 @@ describe("buildRoadPoster escaping", () => {
 });
 
 describe("the current term matches TermCell", () => {
-  // TermCell marks the current term with the Now flag alone: a neutral
+  // TermCell marks the current term with the Now label alone: a neutral
   // --base-line-strong border, ink season label, ink-3 year at full strength.
   afterEach(() => {
     vi.useRealTimers();
@@ -185,7 +185,9 @@ describe("the current term matches TermCell", () => {
         { userYear: 0, dark: mode === "dark", hideIAP: false },
       );
 
-      expect(svg).toContain(">Now</text>");
+      expect(svg).toContain(
+        `font-weight="700" fill="${theme.brandInk}">Now</tspan>`,
+      );
       expect(svg).toContain(`stroke="${theme.lineStrong}" stroke-width="1"`);
       expect(svg).not.toMatch(/stroke-width="1\.5"/);
       expect(svg).toContain(
@@ -219,7 +221,7 @@ describe("theme mirrors of tokens.css", () => {
     ink2: "--base-ink-2",
     ink3: "--base-ink-3",
     lineStrong: "--base-line-strong",
-    brandFlag: "--base-brand-flag",
+    brandInk: "--base-brand-ink",
   };
 
   it("light theme matches the :root tokens", () => {

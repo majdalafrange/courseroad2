@@ -65,14 +65,16 @@ export function contrastRatio(a: string, b: string): number {
 
 const LIGHT: Band = { L: 0.46, C: 0.115 };
 const LIGHT_DEEP: Band = { L: 0.45, C: 0.105 };
-const DARK: Band = { L: 0.76, C: 0.095 };
-const DARK_DEEP: Band = { L: 0.72, C: 0.1 };
+/* Deep fills with light text in both themes; dark L stays under 0.5 so
+   --dept-on-3 keeps 4.5:1 at every hue (worst 4.82). */
+const DARK: Band = { L: 0.48, C: 0.09 };
+const DARK_DEEP: Band = { L: 0.46, C: 0.085 };
 
 /** Text on a department fill, primary first. The lower-emphasis greys are
  *  opaque: a faded --dept-on picks up the fill's hue and loses contrast. */
 export const DEPT_ON = {
   light: ["#ffffff", "#f0f0f0", "#eaeaea"],
-  dark: ["#16191d", "#2a2a2a", "#323232"],
+  dark: ["#f6f7f9", "#e8eaed", "#e2e4e8"],
 } as const;
 
 /**
@@ -120,7 +122,7 @@ const DEPARTMENTS: Record<string, [number, 0 | 1]> = {
   EC: [100, 1], // Edgerton
   EM: [225, 1], // Engineering and Management
   ES: [242, 1], // ESG
-  HST: [217, 1], // Health Sciences
+  HST: [216, 1], // Health Sciences
   IDS: [150, 1], // IDSS
   MAS: [122, 1], // Media Arts
   SCM: [137, 1], // Supply Chain
@@ -139,7 +141,7 @@ const ROTC: Record<string, [number, number]> = {
 };
 /* The neutral grey's lightness at C≈0, so ROTC tints weigh the same. */
 const NEUTRAL_LIGHT_L = 0.51;
-const NEUTRAL_DARK_L = 0.708;
+const NEUTRAL_DARK_L = 0.48;
 
 /** Generic categories, by the same legacy-hue rule as departments. */
 const GENERICS: Record<string, [number, 0 | 1]> = {
@@ -153,8 +155,8 @@ const GENERICS: Record<string, [number, 0 | 1]> = {
 };
 
 /* "No department": a full-card fill like any department, so it needs the
-   same 4.5:1 with white text. */
-const NEUTRAL: ThemedColor = { light: "#666666", dark: "#9aa0a8" };
+   same 4.5:1 with the on-colors in both themes. */
+const NEUTRAL: ThemedColor = { light: "#666666", dark: "#5c6168" };
 
 function banded([hue, tier]: [number, 0 | 1]): ThemedColor {
   const light = tier === 1 ? LIGHT_DEEP : LIGHT;
@@ -188,8 +190,8 @@ export const DEPARTMENT_COLORS: Record<string, ThemedColor> = {
   "course-none": NEUTRAL,
 };
 
-/** Indexed by the "@N" custom_color saved roads carry, so these keep the
- *  legacy app's hexes in both themes. */
+/** The legacy app's hexes, indexed by the "@N" custom_color roads save.
+ *  They render through CUSTOM_SWATCHES. */
 export const CUSTOM_COLORS = [
   "#b55757", "#b58657", "#b5b557", "#86b557", "#57b557", "#57b586",
   "#de4343", "#de9043", "#dede43", "#90de43", "#43de43", "#43de90",
@@ -199,6 +201,40 @@ export const CUSTOM_COLORS = [
   "#16b5b5", "#1665b5", "#1616b5", "#6516b5", "#b516b5", "#b51665",
   "#000000", "#262626", "#4d4d4d", "#737373", "#999999", "#bfbfbf",
 ]; // prettier-ignore
+
+/** Dark text for the light custom presets, primary first. */
+export const CUSTOM_ON_DARK = ["#111111", "#222222", "#2c2c2c"] as const;
+
+export interface CustomSwatch {
+  fill: string;
+  on: readonly [string, string, string];
+}
+
+function mix(rgb: Rgb, toward: number, t: number): Rgb {
+  return rgb.map((v) => v + (toward - v) * t) as Rgb;
+}
+
+/* Same in both themes, so each takes whichever text reads on it; a
+   mid-tone neither clears is shaded until one does. */
+function readableSwatch(legacy: string): CustomSwatch {
+  const sets = [
+    { on: DEPT_ON.light, toward: 0 },
+    { on: CUSTOM_ON_DARK, toward: 1 },
+  ];
+  for (let step = 0; step <= 50; step++) {
+    for (const { on, toward } of sets) {
+      const fill = hex(mix(fromHex(legacy), toward, step / 100));
+      if (on.every((o) => contrastRatio(o, fill) >= 4.5)) {
+        return { fill, on };
+      }
+    }
+  }
+  throw new Error(`no readable text for ${legacy}`);
+}
+
+/** What each custom preset renders as: CUSTOM_COLORS is what roads save. */
+export const CUSTOM_SWATCHES: CustomSwatch[] =
+  CUSTOM_COLORS.map(readableSwatch);
 
 export function departmentColorsCss(): string {
   const block = (theme: "light" | "dark") => [
@@ -212,7 +248,12 @@ export function departmentColorsCss(): string {
   return [
     ":root {",
     ...block("light"),
-    ...CUSTOM_COLORS.map((color, i) => `  --custom-color-${i}: ${color};`),
+    ...CUSTOM_SWATCHES.flatMap(({ fill, on }, i) => [
+      `  --custom-color-${i}: ${fill};`,
+      `  --custom-color-${i}-on: ${on[0]};`,
+      `  --custom-color-${i}-on-2: ${on[1]};`,
+      `  --custom-color-${i}-on-3: ${on[2]};`,
+    ]),
     "}",
     "",
     '[data-theme="dark"] {',
