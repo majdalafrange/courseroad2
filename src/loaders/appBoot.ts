@@ -13,9 +13,10 @@ import {
   readValue,
   writeValue,
 } from "../lib/appStorage";
-import { defaultCurrentSemester } from "../lib/offering";
+import { advanceSavedSemester, defaultCurrentSemester } from "../lib/offering";
 import {
   loadPersistedStore,
+  persistCurrentSemester,
   persistedCurrentSemester,
 } from "../lib/persistedStore";
 import { DEFAULT_ROAD_ID } from "../lib/roads";
@@ -63,11 +64,19 @@ export const useAppBootLoader = defineBasicLoader(async (to) => {
     writeValue(STORAGE_KEYS.versionNumber, store.versionNumber);
   }
 
-  // The stored choice wins over the clock-derived default; logged in, a
-  // later verify() replaces it with the server's value.
-  store.setCurrentSemester(
-    persistedCurrentSemester() ?? defaultCurrentSemester(),
-  );
+  // The stored choice, moved up to today's term, wins over the clock-derived
+  // default; logged in, a later verify() replaces it with the server's value.
+  const savedSemester = persistedCurrentSemester();
+  if (savedSemester === undefined) {
+    store.setCurrentSemester(defaultCurrentSemester());
+  } else {
+    // Save the advanced value so the next advance starts from this term.
+    const advanced = advanceSavedSemester(savedSemester);
+    store.setCurrentSemester(advanced);
+    if (advanced !== savedSemester && store.cookiesAllowed) {
+      persistCurrentSemester(advanced);
+    }
+  }
 
   // store.loggedIn isn't set until auth.restoreFromStorage() runs below,
   // so accessInfo stands in as the synchronous "is this a returning

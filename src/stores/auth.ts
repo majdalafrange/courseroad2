@@ -22,6 +22,12 @@ import {
 } from "../lib/appStorage";
 import { getAgent, claimTabID, randomTabID } from "../lib/agent";
 import {
+  advanceSavedSemester,
+  semesterForYear,
+  serverToSavedSemester,
+  toServerSemester,
+} from "../lib/offering";
+import {
   DEFAULT_ROAD_ID,
   emptySelectedSubjects,
   formatRoadContents,
@@ -149,7 +155,6 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async verify() {
-      const currentMonth = new Date().getMonth();
       let verifyResponse;
       try {
         verifyResponse = await fireroad.verify();
@@ -162,9 +167,21 @@ export const useAuthStore = defineStore("auth", {
         return Promise.reject(err);
       }
       if (verifyResponse.data.success) {
-        useCourseDataStore().setCurrentSemester(
-          verifyResponse.data.current_semester - (currentMonth === 4 ? 1 : 0),
+        const saved = serverToSavedSemester(
+          verifyResponse.data.current_semester,
         );
+        const sem = advanceSavedSemester(saved);
+        const courseData = useCourseDataStore();
+        courseData.setCurrentSemester(sem);
+        if (courseData.cookiesAllowed) {
+          persistCurrentSemester(sem);
+        }
+        // Write back only a stale value that moved; an ambiguous read stays local.
+        if (sem !== saved) {
+          fireroad.setSemester(toServerSemester(sem)).catch((err: unknown) => {
+            console.warn("Semester write-back failed:", err);
+          });
+        }
         return verifyResponse.data;
       }
       // The server answered and refused the token.
@@ -673,11 +690,9 @@ export const useAuthStore = defineStore("auth", {
 
     changeSemester(year: number) {
       const store = useCourseDataStore();
-      const currentMonth = new Date().getMonth();
-      const sem =
-        currentMonth >= 5 && currentMonth <= 10 ? 1 + year * 3 : 3 + year * 3;
+      const sem = semesterForYear(year);
       fireroad
-        .setSemester(sem + (currentMonth === 4 ? 1 : 0))
+        .setSemester(toServerSemester(sem))
         .then((res) => {
           if (res.status === 200 && res.data.success) {
             store.setCurrentSemester(sem);

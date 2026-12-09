@@ -12,7 +12,7 @@ import { semesterInformation } from "./hours";
 import {
   NUM_SEMESTERS,
   baseYear,
-  defaultCurrentSemester,
+  semesterForYear,
   semesterCalendarYearShort,
   semesterType,
 } from "./offering";
@@ -155,7 +155,7 @@ export function buildRoadPoster(
   const theme = POSTER_THEMES[options.dark ? "dark" : "light"];
   const base = baseYear(options.userYear);
   const selected = road.contents.selectedSubjects;
-  const currentSemester = defaultCurrentSemester() + options.userYear * 3;
+  const currentSemester = semesterForYear(options.userYear);
 
   // Which terms to draw: Prior Credit (if used) + 4 or 5 years × 3.
   const usesFifth = selected.slice(13, NUM_SEMESTERS).some((b) => b.length > 0);

@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from "pinia";
 const mocks = vi.hoisted(() => ({
   fetchToken: vi.fn(),
   verify: vi.fn(),
+  setSemester: vi.fn(),
   getRoads: vi.fn(),
   setFireroadToken: vi.fn(),
   replace: vi.fn(),
@@ -15,6 +16,7 @@ vi.mock("../../../src/stores/fireroadClient", () => ({
   fireroad: {
     fetchToken: mocks.fetchToken,
     verify: mocks.verify,
+    setSemester: mocks.setSemester,
     getRoads: mocks.getRoads,
   },
 }));
@@ -27,6 +29,7 @@ vi.mock("vue-router", async (importOriginal) => {
 
 import { toast } from "../../../src/design/toast";
 import { STORAGE_KEYS, readValue } from "../../../src/lib/appStorage";
+import { persistedCurrentSemester } from "../../../src/lib/persistedStore";
 import { useAuthStore } from "../../../src/stores/auth";
 import { useCourseDataStore } from "../../../src/stores/courseData";
 
@@ -37,6 +40,11 @@ describe("auth.attemptLogin (OAuth callback)", () => {
     localStorage.clear();
     mocks.fetchToken.mockReset();
     mocks.verify.mockReset();
+    mocks.setSemester.mockReset();
+    mocks.setSemester.mockResolvedValue({
+      status: 200,
+      data: { success: true },
+    });
     mocks.getRoads.mockReset();
     mocks.setFireroadToken.mockReset();
     mocks.replace.mockReset();
@@ -185,5 +193,41 @@ describe("auth.attemptLogin (OAuth callback)", () => {
     expect(mocks.fetchToken).not.toHaveBeenCalled();
     expect(mocks.replace).not.toHaveBeenCalled();
     expect(auth.loggedIn).toBe(false);
+  });
+
+  it("writes an advanced semester back to FireRoad", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      useCourseDataStore().allowCookies();
+      const auth = useAuthStore();
+      // Sophomore Fall, saved last October, read in March.
+      vi.setSystemTime(new Date(2027, 2, 10));
+      mocks.verify.mockResolvedValue({
+        data: { success: true, current_semester: 4 },
+      });
+      await auth.verify();
+      expect(useCourseDataStore().currentSemester).toBe(6);
+      expect(mocks.setSemester).toHaveBeenCalledWith(6);
+      expect(persistedCurrentSemester()).toBe(6);
+
+      // Already today's value: no write.
+      mocks.setSemester.mockClear();
+      mocks.verify.mockResolvedValue({
+        data: { success: true, current_semester: 6 },
+      });
+      await auth.verify();
+      expect(mocks.setSemester).not.toHaveBeenCalled();
+
+      // An IAP value another client wrote in January is current: no write.
+      vi.setSystemTime(new Date(2027, 0, 10));
+      mocks.verify.mockResolvedValue({
+        data: { success: true, current_semester: 5 },
+      });
+      await auth.verify();
+      expect(useCourseDataStore().currentSemester).toBe(5);
+      expect(mocks.setSemester).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

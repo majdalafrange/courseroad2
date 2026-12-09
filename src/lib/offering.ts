@@ -1,8 +1,8 @@
 /**
  * Semester arithmetic and subject-offering rules. The road has 16
  * buckets: index 0 is Prior Credit, then 5 years of (Fall, IAP, Spring).
- * `currentSemester` (1-based, FireRoad's set_semester) anchors "now";
- * `userYear` derives from it.
+ * `currentSemester` (1-based; FireRoad stores it in scheduled form, see
+ * `toServerSemester`) anchors "now"; `userYear` derives from it.
  */
 
 import type { Subject } from "./types";
@@ -126,6 +126,68 @@ export function defaultCurrentSemester(today: Date = new Date()): number {
     return 2;
   }
   return month <= 4 ? 3 : 1;
+}
+
+/** The bucket for `userYear` in today's term. */
+export function semesterForYear(
+  userYear: number,
+  today: Date = new Date(),
+): number {
+  return defaultCurrentSemester(today) + userYear * 3;
+}
+
+/**
+ * Moves a saved semester up to today's term, adding a year if the saved term is later in the year than today's.
+ * Assumes it was saved under a year ago.
+ */
+export function advanceSavedSemester(
+  saved: number,
+  today: Date = new Date(),
+): number {
+  const season = defaultCurrentSemester(today);
+  const savedSeason = ((saved - 1) % 3) + 1;
+  const year = userYearFromSemester(saved) + (savedSeason > season ? 1 : 0);
+  // Cap at the fifth year's bucket for today's term, keeping the season right.
+  return season + Math.min(year, YEAR_NAMES.length - 1) * 3;
+}
+
+/**
+ * FireRoad's set_semester value, shared with the old CourseRoad, is the
+ * scheduled semester rather than the current one.
+ */
+export function toServerSemester(
+  currentSemester: number,
+  today: Date = new Date(),
+): number {
+  return scheduledSemester(currentSemester, today);
+}
+
+/**
+ * Inverse of `toServerSemester`, without advancing: the current semester as of
+ * when the value was saved.
+ */
+export function serverToSavedSemester(
+  serverSemester: number,
+  today: Date = new Date(),
+): number {
+  const season = defaultCurrentSemester(today);
+  const bump = scheduledSemester(season, today) - season;
+  // Only undo the bump when the value has the season it would have been
+  // bumped to; anything else was saved in another month.
+  const bumped =
+    bump > 0 && semesterType(serverSemester) === semesterType(season + bump);
+  return bumped ? serverSemester - bump : serverSemester;
+}
+
+/** Inverse of `toServerSemester`, then advanced to today's term. */
+export function fromServerSemester(
+  serverSemester: number,
+  today: Date = new Date(),
+): number {
+  return advanceSavedSemester(
+    serverToSavedSemester(serverSemester, today),
+    today,
+  );
 }
 
 /**

@@ -9,6 +9,10 @@ import {
   offeredInSemesterType,
   placementStatus,
   scheduledSemester,
+  advanceSavedSemester,
+  fromServerSemester,
+  semesterForYear,
+  toServerSemester,
   semesterCalendarYear,
   semesterType,
   semesterTypeShort,
@@ -86,6 +90,40 @@ describe("semester math", () => {
     expect(scheduledSemester(4, new Date(2026, 10, 1))).toBe(4);
     // IAP
     expect(scheduledSemester(5, new Date(2027, 0, 10))).toBe(6);
+  });
+
+  it("picks today's term for a year", () => {
+    expect(semesterForYear(1, new Date(2026, 9, 1))).toBe(4); // Oct
+    expect(semesterForYear(1, new Date(2027, 0, 5))).toBe(5); // Jan
+    expect(semesterForYear(1, new Date(2027, 2, 1))).toBe(6); // Mar
+  });
+
+  it("advances a saved semester to today's term", () => {
+    expect(advanceSavedSemester(1, new Date(2027, 2, 1))).toBe(3); // Fall to Spring
+    expect(advanceSavedSemester(2, new Date(2027, 1, 1))).toBe(3); // IAP to Spring
+    expect(advanceSavedSemester(3, new Date(2027, 8, 1))).toBe(4); // past June
+    expect(advanceSavedSemester(4, new Date(2026, 9, 1))).toBe(4); // unchanged
+    expect(advanceSavedSemester(15, new Date(2027, 8, 1))).toBe(13); // capped
+  });
+
+  it("round-trips the FireRoad semester", () => {
+    for (const month of [0, 2, 4, 6, 11]) {
+      const today = new Date(2026, month, 10);
+      const sem = semesterForYear(1, today);
+      expect(fromServerSemester(toServerSemester(sem, today), today)).toBe(sem);
+    }
+    // Values the old CourseRoad wrote: May bumps Spring to Fall, Dec bumps Fall to Spring.
+    expect(toServerSemester(6, new Date(2027, 4, 1))).toBe(7);
+    expect(toServerSemester(4, new Date(2026, 11, 1))).toBe(6);
+  });
+
+  it("reads a FireRoad semester saved in another month", () => {
+    // Set in October as sophomore Fall.
+    expect(fromServerSemester(4, new Date(2026, 11, 10))).toBe(4);
+    // In May a Fall value reads as bumped, like the old CourseRoad reads it.
+    expect(fromServerSemester(4, new Date(2027, 4, 10))).toBe(3);
+    // Set in December (Spring), read the next October.
+    expect(fromServerSemester(6, new Date(2027, 9, 10))).toBe(7);
   });
 
   it("defaults the current semester by month", () => {
