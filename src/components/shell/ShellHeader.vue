@@ -104,23 +104,23 @@
       </BaseButton>
 
       <nav class="mode-switch" aria-label="Mode">
-        <button
+        <RouterLink
+          :to="homeLink"
           class="mode-btn"
           :class="{ active: !isExplore }"
           :aria-current="!isExplore ? 'page' : undefined"
-          @click="emit('navigate-mode', 'plan')"
         >
           Plan
-        </button>
-        <button
+        </RouterLink>
+        <RouterLink
+          :to="exploreLink"
           class="mode-btn"
           :class="{ active: isExplore }"
           :aria-current="isExplore ? 'page' : undefined"
           data-cy="exploreButton"
-          @click="emit('navigate-mode', 'explore')"
         >
           Explore
-        </button>
+        </RouterLink>
       </nav>
 
       <BaseTooltip
@@ -183,6 +183,14 @@
           <BaseMenuItem @select="emit('open-about')">
             <BaseIcon name="info" :size="14" /> About CourseRoad
           </BaseMenuItem>
+          <!-- No API reports a keyboard; a touch-primary pointer is the best proxy. -->
+          <BaseMenuItem
+            v-if="!isTouch"
+            data-cy="shortcutsButton"
+            @select="emit('open-shortcuts')"
+          >
+            <BaseIcon name="keyboard" :size="14" /> Keyboard shortcuts
+          </BaseMenuItem>
           <BaseMenuItem class="mobile-only" @select="emit('open-settings')">
             <BaseIcon name="settings" :size="14" /> Settings
           </BaseMenuItem>
@@ -220,6 +228,7 @@ import { useRoute } from "vue-router";
 import BaseButton from "../../design/components/BaseButton.vue";
 import BaseIcon, { type IconName } from "../../design/components/BaseIcon.vue";
 import BaseKbd from "../../design/components/BaseKbd.vue";
+import { useTouchDevice } from "../../composables/useIsMobile";
 import {
   BaseMenu,
   BaseMenuItem,
@@ -251,17 +260,22 @@ const emit = defineEmits<{
   (e: "open-compare"): void;
   (e: "open-share"): void;
   (e: "open-about"): void;
+  (e: "open-shortcuts"): void;
   (e: "open-settings"): void;
-  (e: "navigate-mode", mode: "plan" | "explore"): void;
 }>();
 
 const store = useCourseDataStore();
+const isTouch = useTouchDevice();
 const auth = useAuthStore();
 const route = useRoute();
 
 const isExplore = computed(() => route.meta.mode === "explore");
 const homeLink = computed(() => ({
   name: "/(app)/road/[[road]]" as const,
+  params: { road: store.activeRoad || undefined },
+}));
+const exploreLink = computed(() => ({
+  name: "/(app)/explore/[[road]]" as const,
   params: { road: store.activeRoad || undefined },
 }));
 const moreOpen = ref(false);
@@ -456,6 +470,9 @@ const saveState = computed<SaveState>(() => {
   padding: var(--space-05);
 }
 .mode-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   font: var(--text-small);
   font-weight: 500;
   color: var(--base-ink-2);
@@ -561,16 +578,8 @@ const saveState = computed<SaveState>(() => {
     /* level with the search field beside it */
     height: 44px;
   }
+  /* The bottom bar's Add is the one way in on a phone, in thumb reach. */
   .header-right .search-trigger {
-    width: auto;
-    /* Icon-only here (text/kbd hidden below): a 44px touch target, not
-       the icon's own size. */
-    min-width: 44px;
-    height: 44px;
-    justify-content: center;
-  }
-  .search-trigger-text,
-  .search-trigger-kbd {
     display: none;
   }
   /* Same 44px target; parent-prefixed to outrank BaseButton's sizes. */

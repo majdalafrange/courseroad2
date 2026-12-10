@@ -7,6 +7,7 @@
         {{ fit.title }}
         <span v-if="fit.onRoad" class="row-tag">On your road</span>
       </span>
+      <span v-if="fit.subtitle" class="row-sub">{{ fit.subtitle }}</span>
       <span class="row-meta">
         <template v-if="fit.complete">Complete</template>
         <template v-else>
@@ -41,7 +42,7 @@
       <BaseButton
         :disabled="fit.onRoad"
         size="sm"
-        variant="primary"
+        :variant="primary ? 'primary' : 'subtle'"
         :aria-label="
           fit.onRoad ? `${fit.title} is on your road` : `Add ${fit.title}`
         "
@@ -61,6 +62,8 @@ import type { ProgramFit } from "../../lib/degreeFit";
 defineProps<{
   fit: ProgramFit;
   rank: number;
+  /** The list's one cardinal Add; the parent picks the row. */
+  primary: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -99,6 +102,13 @@ const emit = defineEmits<{
   font: var(--text-small);
   color: var(--base-ink-3);
   margin-left: var(--space-2);
+}
+.row-sub {
+  font: var(--text-small);
+  color: var(--base-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .row-meta {
   font: var(--text-small);

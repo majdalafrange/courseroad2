@@ -9,7 +9,11 @@ test("palette search places a class; undo takes it back", async ({ page }) => {
   // A palette click starts click-to-place; the term click completes it.
   await page.locator("#searchInputTF").click();
   await page.locator(".palette-input").fill("8.01");
-  await page.getByText("Classical Mechanics").first().click();
+  await page
+    .locator(".palette")
+    .getByText("Classical Mechanics")
+    .first()
+    .click();
   const fall = page.locator('[data-cy$="__semester_1"]');
   await expect(fall.getByText("Choose a term below")).toHaveCount(0);
   await fall.click();
@@ -60,7 +64,11 @@ test("each season's add control scopes to that season", async ({ page }) => {
 test("the detail card names a repeat before adding one", async ({ page }) => {
   await page.locator("#searchInputTF").click();
   await page.locator(".palette-input").fill("8.01");
-  await page.getByText("Classical Mechanics").first().click();
+  await page
+    .locator(".palette")
+    .getByText("Classical Mechanics")
+    .first()
+    .click();
   const fall = page.locator('[data-cy$="__semester_1"]');
   await fall.click();
   await expect(
@@ -83,7 +91,11 @@ test.describe("the click after a drag", () => {
   async function placeAndDrag(page: import("@playwright/test").Page) {
     await page.locator("#searchInputTF").click();
     await page.locator(".palette-input").fill("8.01");
-    await page.getByText("Classical Mechanics").first().click();
+    await page
+      .locator(".palette")
+      .getByText("Classical Mechanics")
+      .first()
+      .click();
     const fall = page.locator('[data-cy$="__semester_1"]');
     await fall.click();
     await expect(
@@ -137,7 +149,11 @@ test.describe("a term the class is not offered in", () => {
   async function pickFromPalette(page: import("@playwright/test").Page) {
     await page.locator("#searchInputTF").click();
     await page.locator(".palette-input").fill("8.01");
-    await page.getByText("Classical Mechanics").first().click();
+    await page
+      .locator(".palette")
+      .getByText("Classical Mechanics")
+      .first()
+      .click();
   }
 
   test("takes a click-to-place, with a warning", async ({ page }) => {

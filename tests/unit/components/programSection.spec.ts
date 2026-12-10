@@ -115,10 +115,9 @@ describe("ProgramSection sub-label", () => {
   it("draws no arc for a percent it does not state", () => {
     // A NaN dash array is invalid and would draw the full ring.
     subLabel({ percent_fulfilled: "unknown" as unknown as number, reqs: [] });
-    const dash = wrapper
-      ?.find(".program-ring circle[stroke-dasharray]")
-      .attributes("stroke-dasharray");
-    expect(Number(dash?.split(" ")[0])).toBe(0);
+    // Only the track is drawn: no fill circle, so no round-cap dot either.
+    expect(wrapper?.find(".program-ring .ring-fill").exists()).toBe(false);
+    expect(wrapper?.find(".program-ring .ring-track").exists()).toBe(true);
   });
 });
 

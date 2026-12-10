@@ -11,6 +11,7 @@ import { DEPT_ON } from "../design/paletteConstants";
 import { semesterInformation } from "./hours";
 import {
   NUM_SEMESTERS,
+  YEAR_NAMES,
   baseYear,
   semesterForYear,
   semesterCalendarYearShort,
@@ -209,11 +210,10 @@ export function buildRoadPoster(
   }
 
   // Year rows
-  const yearNames = ["Freshman", "Sophomore", "Junior", "Senior", "Fifth year"];
   for (let y = 0; y < years; y++) {
     const rowH = termHeaderH + maxCardsByYear[y] * (cardH + cardGap) + 16;
     parts.push(
-      `<text x="${padding}" y="${cursorY - 8}" font-family="'Overpass Variable',sans-serif" font-size="16" font-weight="600" fill="${theme.ink}">${esc(yearNames[y])}</text>`,
+      `<text x="${padding}" y="${cursorY - 8}" font-family="'Overpass Variable',sans-serif" font-size="16" font-weight="600" fill="${theme.ink}">${esc(YEAR_NAMES[y])}</text>`,
     );
     for (let c = 0; c < 3; c++) {
       const index = 1 + y * 3 + c;

@@ -208,8 +208,7 @@
                   >
                   <span class="neighbor-meta">
                     <template v-if="n.rating">
-                      <BaseIcon name="star" :size="10" class="rating-icon" />
-                      {{ n.rating.toFixed(1) }}
+                      rated {{ n.rating.toFixed(1) }}/7
                     </template>
                     <template v-if="n.hours">
                       <span class="sep spaced">·</span>
@@ -388,7 +387,7 @@ const headMetaParts = computed(() => {
     parts.push({ text: `${s.total_units} units` });
   }
   if (s.rating) {
-    parts.push({ icon: "star", text: s.rating.toFixed(1) });
+    parts.push({ text: `rated ${s.rating.toFixed(1)}/7` });
   }
   const hours = (s.in_class_hours ?? 0) + (s.out_of_class_hours ?? 0);
   if (hours > 0) {

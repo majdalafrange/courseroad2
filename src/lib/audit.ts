@@ -188,16 +188,19 @@ export function programTitle(reqList: ReqListEntry[], key: string): string {
   return reqList.find((e) => e.key === key)?.["medium-title"] ?? key;
 }
 
-/** A program's title without the degree ("Computer Science" for 6-3),
- *  unless it is empty or the medium title already says it ("Finance"
- *  under "15 Minor (Finance)"). */
+/** The degree-free name ("Computer Science") for a list entry, unless it
+ *  is empty or the medium title already says it. */
+export function entrySubtitle(entry: ReqListEntry): string | undefined {
+  const name = entry["title-no-degree"].trim();
+  return name && !entry["medium-title"].trim().includes(name)
+    ? name
+    : undefined;
+}
+
 export function programSubtitle(
   reqList: ReqListEntry[],
   key: string,
 ): string | undefined {
   const entry = reqList.find((e) => e.key === key);
-  const name = entry?.["title-no-degree"].trim();
-  return name && !entry?.["medium-title"].trim().includes(name)
-    ? name
-    : undefined;
+  return entry && entrySubtitle(entry);
 }

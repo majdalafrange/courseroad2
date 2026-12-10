@@ -26,10 +26,13 @@ export interface ShortcutKeys {
 
 /** Same shortcut, split into parts a <BaseKbd> can nest one <kbd> per key
  *  around (the HTML spec's own convention for a combination). */
-export function shortcutKeys(key: string): ShortcutKeys {
+export function shortcutKeys(key: string, shiftKey = false): ShortcutKeys {
   return isMac()
-    ? { keys: ["⌘", key], joiner: "" }
-    : { keys: ["Ctrl", key], joiner: "+" };
+    ? { keys: [...(shiftKey ? ["⇧"] : []), "⌘", key], joiner: "" }
+    : {
+        keys: ["Ctrl", ...(shiftKey ? ["Shift"] : []), key],
+        joiner: "+",
+      };
 }
 
 /** The touch-pointer media query; useTouchDevice is its reactive form. */

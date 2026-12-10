@@ -28,12 +28,23 @@
             @keydown.esc.stop="pickerOpen = false"
           />
           <div class="picker-list">
+            <!-- One cardinal Add at a time: the row under the pointer or
+                 focus, else the first result. -->
             <div
               v-for="entry in pickerResults"
               :key="entry.key"
               class="picker-row"
+              @pointerenter="activePickerRow = entry.key"
+              @pointerleave="activePickerRow = undefined"
+              @focusin="activePickerRow = entry.key"
+              @focusout="activePickerRow = undefined"
             >
-              <span class="picker-name">{{ entry["medium-title"] }}</span>
+              <span class="picker-name">
+                <span class="picker-title">{{ entry["medium-title"] }}</span>
+                <span v-if="entrySubtitle(entry)" class="picker-sub">{{
+                  entrySubtitle(entry)
+                }}</span>
+              </span>
               <BaseButton
                 size="sm"
                 variant="ghost"
@@ -44,7 +55,11 @@
               </BaseButton>
               <BaseButton
                 size="sm"
-                variant="primary"
+                :variant="
+                  (activePickerRow ?? pickerResults[0]?.key) === entry.key
+                    ? 'primary'
+                    : 'subtle'
+                "
                 :data-cy="'addProgram' + entry.key"
                 :aria-label="`Add ${entry['medium-title']}`"
                 @click="addProgram(entry.key)"
@@ -78,6 +93,12 @@
       :tree="previewTreeWithIds"
       preview
     />
+
+    <!-- Past terms left empty would read as 0% done, not as unplanned. -->
+    <p v-if="missingPastClasses" class="audit-note" role="note">
+      Progress counts only classes on your road. Add the ones you've already
+      taken to your earlier terms.
+    </p>
 
     <!-- committed programs -->
     <ProgramSection
@@ -124,7 +145,12 @@ import BasePopover from "../../design/components/BasePopover.vue";
 import DegreeFitSheet from "./DegreeFitSheet.vue";
 import ProgramSection from "./ProgramSection.vue";
 import SuggestionStrip from "./SuggestionStrip.vue";
-import { assignListIDs, programTitle, sortCoursesList } from "../../lib/audit";
+import {
+  assignListIDs,
+  entrySubtitle,
+  programTitle,
+  sortCoursesList,
+} from "../../lib/audit";
 import { getCourseLinks } from "../../lib/courseLinks";
 import { toast } from "../../design/toast";
 import type { RequirementNode } from "../../lib/types";
@@ -138,11 +164,21 @@ const auditStore = useAuditStore();
 const pickerOpen = ref(false);
 const fitOpen = ref(false);
 const pickerQuery = ref("");
+const activePickerRow = ref<string>();
 const pickerInput = useTemplateRef("pickerInput");
 
 const selectedReqs = computed(
   () => store.roads[store.activeRoad]?.contents.coursesOfStudy ?? [],
 );
+
+const missingPastClasses = computed(() => {
+  const terms = store.roads[store.activeRoad]?.contents.selectedSubjects ?? [];
+  return (
+    selectedReqs.value.length > 0 &&
+    store.currentSemester > 1 &&
+    terms.slice(0, store.currentSemester).every((term) => term.length === 0)
+  );
+});
 
 const courseLinks = computed(() => getCourseLinks(selectedReqs.value));
 
@@ -156,6 +192,7 @@ const pickerResults = computed(() => {
       (entry) =>
         query === "" ||
         entry["medium-title"].toLowerCase().includes(query) ||
+        entry["title-no-degree"].toLowerCase().includes(query) ||
         entry.key.toLowerCase().includes(query),
     );
 });
@@ -248,18 +285,39 @@ const previewTreeWithIds = computed(() => {
   padding: var(--space-1) 0;
 }
 .picker-name {
-  font: var(--text-small);
-  color: var(--base-ink);
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.picker-title,
+.picker-sub {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.picker-title {
+  font: var(--text-small);
+  color: var(--base-ink);
+}
+.picker-sub {
+  font: var(--text-micro);
+  font-weight: 400;
+  color: var(--base-ink-3);
 }
 .picker-empty {
   font: var(--text-small);
   color: var(--base-ink-3);
   padding: var(--space-2);
+}
+
+.audit-note {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font: var(--text-small);
+  color: var(--base-ink-2);
+  background: var(--base-surface-2);
+  border-radius: var(--radius-sm);
 }
 
 .audit-empty {

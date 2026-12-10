@@ -37,6 +37,7 @@ function mountCell(
       placementStatusKind,
       moveSource: null,
       moveTarget: false,
+      moveEligible: false,
     },
     attachTo: document.body,
   });

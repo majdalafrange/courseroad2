@@ -28,7 +28,7 @@
  *               no transform.
  *     active    background steps again + translateY(0.5px) scale(0.99)
  *               over var(--motion-instant).
- *     focus     outline: none; box-shadow: var(--base-focus-ring), or
+ *     focus     outline: none; box-shadow: var(--base-focus-ring) (ink), or
  *               --base-focus-ring-inset where an edge would clip it.
  *     disabled  authored, never opacity: color → --base-ink-disabled,
  *               background → transparent, edge → a --base-line hairline.
@@ -285,11 +285,21 @@
   --base-danger-tint: rgba(179, 38, 30, 0.1);
   --base-info: #19647f;
   --base-info-tint: rgba(25, 100, 127, 0.12);
+  --base-info-2: #6b4fa0;
+  --base-info-2-tint: rgba(107, 79, 160, 0.12);
 
-  --base-focus-ring: 0 0 0 2px var(--base-bg), 0 0 0 4px var(--base-accent);
+  /* Focus is ink, not cardinal: cardinal already marks the primary action,
+     and a red ring next to a relation outline read as an error. */
+  --base-focus: var(--base-ink);
+  --base-focus-ring: 0 0 0 2px var(--base-bg), 0 0 0 4px var(--base-focus);
   /* For a focus target flush with an edge that clips, where the outer
      ring would be cut off. */
-  --base-focus-ring-inset: inset 0 0 0 2px var(--base-accent);
+  --base-focus-ring-inset: inset 0 0 0 2px var(--base-focus);
+
+  /* Prereq relations on the plan. Requires is info's blue; unlocks needs a
+     hue no status or action uses, so it is the palette's only purple. */
+  --relation-requires: var(--base-info);
+  --relation-unlocks: var(--base-info-2);
 
   --shadow-1:
     0 1px 2px rgba(26, 28, 31, 0.08), 0 0 0 1px rgba(26, 28, 31, 0.045);
@@ -385,9 +395,15 @@
   --base-danger-tint: rgba(238, 120, 120, 0.14);
   --base-info: #5db3d4;
   --base-info-tint: rgba(93, 179, 212, 0.14);
+  --base-info-2: #b79ce6;
+  --base-info-2-tint: rgba(183, 156, 230, 0.14);
 
-  --base-focus-ring: 0 0 0 2px var(--base-bg), 0 0 0 4px var(--base-accent);
-  --base-focus-ring-inset: inset 0 0 0 2px var(--base-accent);
+  --base-focus: var(--base-ink);
+  --base-focus-ring: 0 0 0 2px var(--base-bg), 0 0 0 4px var(--base-focus);
+  --base-focus-ring-inset: inset 0 0 0 2px var(--base-focus);
+
+  --relation-requires: var(--base-info);
+  --relation-unlocks: var(--base-info-2);
 
   --shadow-1:
     0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.045);

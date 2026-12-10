@@ -90,11 +90,18 @@
               class="fit-section"
               :value="option"
             >
+              <!-- One cardinal Add per list: the row under the pointer or
+                   focus, else the top row not yet on the road. -->
               <FitRow
                 v-for="(row, i) in visible(groups[option], option)"
                 :key="row.key"
                 :fit="row"
                 :rank="i + 1"
+                :primary="(activeRow ?? restingRow(option)) === row.key"
+                @pointerenter="activeRow = row.key"
+                @pointerleave="activeRow = undefined"
+                @focusin="activeRow = row.key"
+                @focusout="activeRow = undefined"
                 @preview="preview(row.key)"
                 @add="add(row.key)"
               />
@@ -226,6 +233,11 @@ watch(
 
 function visible(rows: ProgramFit[], group: Tab): ProgramFit[] {
   return rows.slice(0, shown[group]);
+}
+
+const activeRow = ref<string>();
+function restingRow(group: Tab): string | undefined {
+  return groups.value[group].find((row) => !row.onRoad)?.key;
 }
 
 function remainingCount(rows: ProgramFit[], group: Tab): number {

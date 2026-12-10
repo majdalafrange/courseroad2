@@ -17,8 +17,8 @@
       @open-compare="compareOpen = true"
       @open-share="shareOpen = true"
       @open-about="aboutOpen = true"
+      @open-shortcuts="shortcutsOpen = true"
       @open-settings="settingsOpen = true"
-      @navigate-mode="navigateMode"
     />
 
     <div class="shell-body">
@@ -36,6 +36,7 @@
     <ConflictDialog />
     <ImportDialog v-model="importOpen" @add-road="addRoad" />
     <AboutSheet v-model="aboutOpen" />
+    <ShortcutsSheet v-model="shortcutsOpen" />
     <SettingsSheet v-model="settingsOpen" />
     <ShareSheet v-model="shareOpen" />
     <CompareRoads v-model="compareOpen" />
@@ -74,6 +75,9 @@ import { BaseToastHost } from "../design/components/BaseToast";
 // the palette answers a shortcut.
 const AboutSheet = defineAsyncComponent(
   () => import("../components/sheets/AboutSheet.vue"),
+);
+const ShortcutsSheet = defineAsyncComponent(
+  () => import("../components/sheets/ShortcutsSheet.vue"),
 );
 const CompareRoads = defineAsyncComponent(
   () => import("../components/sheets/CompareRoads.vue"),
@@ -145,6 +149,7 @@ const route = useRoute();
 const router = useRouter();
 
 const aboutOpen = ref(false);
+const shortcutsOpen = ref(false);
 const settingsOpen = ref(false);
 const importOpen = ref(false);
 const shareOpen = ref(false);
@@ -411,7 +416,7 @@ function seedFromOnboarding(payload: {
   toast.ok(
     payload.year === 0 ? "Starting plan added" : "Road set up",
     payload.year === 0
-      ? "First-year GIRs are in place. Move or swap them as you like."
+      ? "Freshman GIRs are in place. Move or swap them as you like."
       : `Terms start empty. Press ${shortcutLabel("K")} to add classes.`,
   );
 }
@@ -474,16 +479,20 @@ onMounted(() => {
     import.meta.env.DEV &&
     new URLSearchParams(window.location.search).has("demo")
   ) {
-    const stopWatchingSubjects = watch(
-      () => store.subjectsLoaded,
-      (loaded) => {
-        if (loaded) {
-          seedDemoRoad();
-          stopWatchingSubjects();
-        }
-      },
-      { immediate: true },
-    );
+    // Not immediate: an immediate callback runs before the stop handle exists.
+    if (store.subjectsLoaded) {
+      seedDemoRoad();
+    } else {
+      const stopWatchingSubjects = watch(
+        () => store.subjectsLoaded,
+        (loaded) => {
+          if (loaded) {
+            seedDemoRoad();
+            stopWatchingSubjects();
+          }
+        },
+      );
+    }
   }
 });
 

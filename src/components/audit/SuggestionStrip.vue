@@ -127,7 +127,7 @@ function suggestionLabel(candidate: {
 }): string {
   const rating =
     typeof candidate.rating === "number"
-      ? `, rated ${candidate.rating.toFixed(1)} of 7`
+      ? `, rated ${candidate.rating.toFixed(1)}/7`
       : "";
   return `${candidate.subject.subject_id} ${candidate.subject.title}${rating}`;
 }

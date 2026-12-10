@@ -36,9 +36,17 @@ async function hitTestable(page: Page, selector: string): Promise<boolean> {
 }
 
 async function placeClass(page: Page) {
-  await page.locator("#searchInputTF").click();
+  // A phone opens search from the bottom bar; a desktop from the header.
+  await page
+    .locator(".mobile-tab.search-tab:visible, #searchInputTF:visible")
+    .first()
+    .click();
   await page.locator(".palette-input").fill("8.01");
-  await page.getByText("Classical Mechanics").first().click();
+  await page
+    .locator(".palette")
+    .getByText("Classical Mechanics")
+    .first()
+    .click();
   const fall = page.locator('[data-cy$="__semester_1"]');
   await fall.click();
   await expect(
@@ -88,8 +96,24 @@ test("audit row and program actions are reachable", async ({
   }
 });
 
+test("keyboard shortcuts are not offered without a keyboard", async ({
+  context,
+  page,
+}) => {
+  await openApp(context, page);
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: "About" })).toBeVisible();
+  await expect(cy(page, "shortcutsButton")).toHaveCount(0);
+});
+
 test.describe("with a fine pointer", () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false });
+
+  test("keyboard shortcuts are offered", async ({ context, page }) => {
+    await openApp(context, page);
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await expect(cy(page, "shortcutsButton")).toBeVisible();
+  });
 
   test("the same controls still rest hidden until hover", async ({
     context,

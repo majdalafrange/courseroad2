@@ -41,7 +41,7 @@
           class="card-body"
           :aria-label="cardAriaLabel"
           :aria-describedby="hintId"
-          aria-keyshortcuts="M N Delete"
+          aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight M N Delete"
           @keydown.m.exact.prevent="emit('keyboard-move')"
           @keydown.n.exact.prevent="noteOpen = true"
           @keydown.delete.prevent="removeSelf"
@@ -89,7 +89,7 @@
       </div>
     </BasePopover>
     <span :id="hintId" hidden>
-      Press M to move it to another term, N to
+      Arrow keys go to the next class. Press M to move it to another term, N to
       {{ note !== undefined ? "edit its note" : "add a note" }}, Delete to
       remove it.
     </span>
@@ -134,6 +134,14 @@
         <!-- warning strings embed only FireRoad catalog data -->
         <!-- eslint-disable-next-line vue/no-v-html -->
         <p v-for="warning in warnings" :key="warning" v-html="warning" />
+        <div class="warning-fixes">
+          <BaseButton size="sm" variant="subtle" @click="fixByMoving">
+            Move to another term
+          </BaseButton>
+          <BaseButton size="sm" variant="ghost" @click="fixByOpening">
+            See requirements
+          </BaseButton>
+        </div>
         <BaseCheckbox
           class="warning-mute"
           :model-value="subject.overrideWarnings"
@@ -309,6 +317,17 @@ function onClick(event: MouseEvent) {
 }
 onBeforeUnmount(() => clearTimeout(clickTimer));
 
+// Most warnings are a term problem (prereqs not met yet, not offered
+// then), so the fixes are a move, or the class's own requirements.
+function fixByMoving() {
+  warningsOpen.value = false;
+  emit("keyboard-move");
+}
+function fixByOpening() {
+  warningsOpen.value = false;
+  openClass();
+}
+
 /* ---- the note: a draft while open, saved when it closes (Done, Enter,
    Escape, or a click away), since it is a jotting, not a form ---- */
 const notesStore = useNotesStore();
@@ -432,15 +451,17 @@ function onHoverEnd() {
 .class-card.is-dimmed {
   opacity: 0.45;
 }
+/* Relation rings sit past a cell-colored gap, like the audit ring below,
+   so they read on every department fill. */
 .class-card.is-ancestor {
   box-shadow:
-    0 0 0 2px var(--base-ok),
-    var(--shadow-1);
+    0 0 0 2px var(--base-cell),
+    0 0 0 4px var(--relation-requires);
 }
 .class-card.is-dependent {
   box-shadow:
-    0 0 0 2px var(--base-accent),
-    var(--shadow-1);
+    0 0 0 2px var(--base-cell),
+    0 0 0 4px var(--relation-unlocks);
 }
 .class-card.is-move-selected {
   box-shadow:
@@ -646,6 +667,15 @@ function onHoverEnd() {
   .has-warning-mark .card-body {
     padding-right: var(--space-4);
   }
+  /* Quiet on the card's own color: one per card reads as clutter in black,
+     and removing has an Undo toast. */
+  .card-remove {
+    --badge-fill: transparent;
+    color: var(--dept-on-2);
+  }
+  .card-remove::after {
+    box-shadow: none;
+  }
   .class-card > :deep(.card-warning-anchor) {
     order: 1;
     display: flex;
@@ -688,6 +718,11 @@ function onHoverEnd() {
 }
 .warning-pop p {
   margin: 0;
+}
+.warning-fixes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 .warning-mute {
   font: var(--text-small);

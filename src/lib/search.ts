@@ -104,9 +104,15 @@ export class SearchIndex {
           textFilter.compareByVariants(toAttributeBag(subject)),
         );
       }
+      // At equal rank, a match on the current number beats one on an old
+      // number: "6.1" should lead with 6.100A, not a renumbered class.
+      const query = nameInput.toLowerCase();
+      const onCurrentId = (subject: Subject) =>
+        subject.subject_id.toLowerCase().startsWith(query) ? 1 : 0;
       return [...filteredSubjects].sort(
         (subject1, subject2) =>
-          (ranks.get(subject2) as number) - (ranks.get(subject1) as number),
+          (ranks.get(subject2) as number) - (ranks.get(subject1) as number) ||
+          onCurrentId(subject2) - onCurrentId(subject1),
       );
     }
     return filteredSubjects;

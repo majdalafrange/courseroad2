@@ -20,7 +20,11 @@ test("click selects a node; double-click expands it", async ({ page }) => {
   // Seed the road with a class that has dependents in the catalog.
   await page.locator("#searchInputTF").click();
   await page.locator(".palette-input").fill("18.01");
-  await page.getByText("Calculus", { exact: true }).first().click();
+  await page
+    .locator(".palette")
+    .getByText("Calculus", { exact: true })
+    .first()
+    .click();
   await page.locator('[data-cy$="__semester_1"]').click();
   await expect(
     page
@@ -50,7 +54,11 @@ test("the Explore panel sits on the side the plan panel does", async ({
   // Seed a class so selecting a node gives the panel something to show.
   await page.locator("#searchInputTF").click();
   await page.locator(".palette-input").fill("18.01");
-  await page.getByText("Calculus", { exact: true }).first().click();
+  await page
+    .locator(".palette")
+    .getByText("Calculus", { exact: true })
+    .first()
+    .click();
   await page.locator('[data-cy$="__semester_1"]').click();
 
   await openSettings(page);
@@ -74,7 +82,11 @@ test("switching roads while exploring stays on Explore and re-seeds", async ({
   // Seed the first road with a class and open Explore from it.
   await page.locator("#searchInputTF").click();
   await page.locator(".palette-input").fill("18.01");
-  await page.getByText("Calculus", { exact: true }).first().click();
+  await page
+    .locator(".palette")
+    .getByText("Calculus", { exact: true })
+    .first()
+    .click();
   await page.locator('[data-cy$="__semester_1"]').click();
 
   await cy(page, "exploreButton").click();

@@ -38,6 +38,7 @@ import copy from "@iconify-icons/lucide/copy";
 import sun from "@iconify-icons/lucide/sun";
 import moon from "@iconify-icons/lucide/moon";
 import info from "@iconify-icons/lucide/info";
+import keyboard from "@iconify-icons/lucide/keyboard";
 import alertCircle from "@iconify-icons/lucide/alert-circle";
 import download from "@iconify-icons/lucide/download";
 import importIcon from "@iconify-icons/lucide/import";
@@ -102,6 +103,7 @@ const NAME_TO_LUCIDE = {
   sun,
   moon,
   info,
+  keyboard,
   notice: alertCircle,
   download,
   import: importIcon,

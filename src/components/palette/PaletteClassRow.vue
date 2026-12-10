@@ -12,6 +12,9 @@
     <span class="row-main">
       <span class="row-title">{{ subject.title }}</span>
       <span class="row-sub">
+        <template v-if="subject.old_id"
+          >was {{ subject.old_id }}<span class="sep spaced">·</span></template
+        >
         <template v-if="subject.total_units !== undefined"
           ><span aria-hidden="true">{{ subject.total_units }}u</span
           ><span class="sr-only"
@@ -22,12 +25,8 @@
           <span class="sep spaced">·</span>{{ termBadges }}
         </template>
         <template v-if="subject.rating">
-          <span class="sep spaced">·</span
-          ><BaseIcon name="star" :size="10" class="rating-icon" /><span
-            class="sr-only"
-            >rated</span
-          >
-          {{ subject.rating.toFixed(1) }}
+          <span class="sep spaced">·</span>rated
+          {{ subject.rating.toFixed(1) }}/7
         </template>
         <template v-if="hoursLabel">
           <span class="sep spaced">·</span
@@ -47,7 +46,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { BaseComboboxItem } from "../../design/components/BaseCombobox";
-import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseKbd from "../../design/components/BaseKbd.vue";
 import { courseColorStyle } from "../../lib/colors";
 import { subjectHoursLabel } from "../../lib/hours";

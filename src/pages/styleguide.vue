@@ -756,6 +756,7 @@ const semanticSwatches = [
   { name: "Warn", varName: "--base-warn" },
   { name: "Danger", varName: "--base-danger" },
   { name: "Info", varName: "--base-info" },
+  { name: "Info 2", varName: "--base-info-2" },
 ];
 
 const deptSwatches = [

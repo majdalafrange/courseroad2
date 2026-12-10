@@ -13,22 +13,32 @@
         <!-- The header toggles too; stop the trigger's click there. -->
         <BaseCollapsibleTrigger as-child>
           <button type="button" class="program-toggle" @click.stop>
-            <svg
-              class="program-ring"
-              :class="{ celebrate: celebrating }"
-              viewBox="0 0 36 36"
-              aria-hidden="true"
-            >
-              <circle class="ring-track" cx="18" cy="18" r="15.5" />
-              <circle
-                class="ring-fill"
-                :class="ringTone"
-                cx="18"
-                cy="18"
-                r="15.5"
-                :stroke-dasharray="`${ringLength} ${circumference}`"
+            <!-- Complete carries a check, so a full ring never reads as a
+                 near-full one; at 0% only the track shows. -->
+            <span class="program-ring-wrap" aria-hidden="true">
+              <svg
+                class="program-ring"
+                :class="{ celebrate: celebrating }"
+                viewBox="0 0 36 36"
+              >
+                <circle class="ring-track" cx="18" cy="18" r="15.5" />
+                <circle
+                  v-if="ringLength > 0"
+                  class="ring-fill"
+                  :class="ringTone"
+                  cx="18"
+                  cy="18"
+                  r="15.5"
+                  :stroke-dasharray="`${ringLength} ${circumference}`"
+                />
+              </svg>
+              <BaseIcon
+                v-if="tree?.fulfilled"
+                name="check"
+                :size="15"
+                class="ring-check"
               />
-            </svg>
+            </span>
             <span class="program-title-block">
               <span class="program-title">{{ title }}</span>
               <span v-if="subtitle" class="program-name">{{ subtitle }}</span>
@@ -361,6 +371,18 @@ watch(
   box-shadow: var(--base-focus-ring);
 }
 
+.program-ring-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.ring-check {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--base-progress);
+}
 .program-ring {
   width: 34px;
   height: 34px;
@@ -369,7 +391,7 @@ watch(
 }
 .ring-track {
   fill: none;
-  stroke: var(--base-line);
+  stroke: var(--base-line-strong);
   stroke-width: 3.5;
 }
 .ring-fill {

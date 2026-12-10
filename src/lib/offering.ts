@@ -11,7 +11,14 @@ export const NUM_SEMESTERS = 16;
 
 export type SemesterKind = "Prior Credit" | "Fall" | "IAP" | "Spring";
 
-const YEAR_NAMES = ["Freshman", "Sophomore", "Junior", "Senior", "Fifth Year"];
+/** Title-case year names for row headings and terms; selects keep their own. */
+export const YEAR_NAMES = [
+  "Freshman",
+  "Sophomore",
+  "Junior",
+  "Senior",
+  "Fifth Year",
+] as const;
 
 /** "Prior Credit", "Fall", "IAP", or "Spring" for a bucket index. */
 export function semesterType(index: number): SemesterKind {

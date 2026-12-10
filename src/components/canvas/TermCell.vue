@@ -123,9 +123,7 @@
                 </span>
                 <em>{{ info.totalExpectedHours.toFixed(1) }}h total</em>
               </template>
-              <em v-if="index !== 0">
-                48 units is the typical load per semester.
-              </em>
+              <em v-if="index !== 0">{{ gaugeNote }}</em>
             </div>
           </template>
         </BaseTooltip>
@@ -134,7 +132,7 @@
         v-if="index !== 0 && subjects.length"
         class="load-gauge-wrap"
         tap
-        text="48 units is the typical load per semester."
+        :text="gaugeNote"
       >
         <BaseProgress
           class="load-gauge"
@@ -176,6 +174,17 @@
       </button>
 
       <button
+        v-else-if="moveEligible"
+        class="place-slot move-slot"
+        :data-cy="'road_' + roadID + '__semester_' + index + '_moveHere'"
+        :aria-label="`Move here, to ${termLabel}`"
+        @click.stop="emit('move-here', index)"
+      >
+        <BaseIcon name="forward" :size="13" />
+        <span>Move here</span>
+      </button>
+
+      <button
         v-else-if="!subjects.length && placementStatusKind === null"
         class="term-empty"
         :data-cy="'road_' + roadID + '__semester_' + index + '_emptyAdd'"
@@ -196,12 +205,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount } from "vue";
+import { computed, onBeforeUnmount, watch } from "vue";
 import ClassCard from "./ClassCard.vue";
 import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseButton from "../../design/components/BaseButton.vue";
 import BaseProgress from "../../design/components/BaseProgress.vue";
 import BaseTooltip from "../../design/components/BaseTooltip.vue";
+import { announce } from "../../design/announce";
 import { semesterInformation } from "../../lib/hours";
 import { hydrantURL } from "../../lib/hydrant";
 import hydrantIcon from "../../assets/hydrant.png?w=48&format=webp&inline";
@@ -229,10 +239,13 @@ const props = defineProps<{
   placementStatusKind: PlacementStatus["kind"] | null;
   moveSource: { semester: number; index: number } | null;
   moveTarget: boolean;
+  /** A keyboard or tap move is under way and can land in this term. */
+  moveEligible: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: "place-here", index: number): void;
+  (e: "move-here", index: number): void;
   (e: "begin-keyboard-move", semester: number, index: number): void;
 }>();
 
@@ -298,6 +311,10 @@ const subjectKeys = computed<string[]>(() => {
   });
 });
 
+/** The gauge measures expected hours, not units; its tooltip says so. */
+const gaugeNote =
+  "Expected hours per week. Past the notch at 48h a term is above a typical load; at 60h, where the bar fills, it is a heavy load.";
+
 /** 60h/week ≈ a death semester; the gauge tops out there. */
 const loadPercent = computed(() =>
   Math.min(100, (info.value.totalExpectedHours / 60) * 100),
@@ -321,6 +338,22 @@ const loadToneLabel = computed(() =>
       ? ", above a typical load"
       : "",
 );
+
+// Announce a rise in load only once loaded, so the catalog or a road
+// arriving doesn't read out every heavy term.
+const LOAD_ORDER = ["load-ok", "load-warn", "load-danger"];
+const settled = computed(
+  () => store.subjectsLoaded && !store.unretrieved.includes(props.roadID),
+);
+watch([loadTone, settled], ([tone, isSettled], [previous, wasSettled]) => {
+  if (
+    isSettled &&
+    wasSettled &&
+    LOAD_ORDER.indexOf(tone) > LOAD_ORDER.indexOf(previous)
+  ) {
+    announce(`${termLabel.value}${loadToneLabel.value}`);
+  }
+});
 
 const warnings = computed(() =>
   semesterWarnings({

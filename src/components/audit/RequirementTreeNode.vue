@@ -124,13 +124,23 @@
         </span>
         <span class="sr-only">{{ leafStateLabel }}:</span>
         <span class="leaf-label">
+          <!-- A titled leaf reads by its title ("Physics I"), not its req code. -->
           <span
-            v-if="node.req !== undefined"
+            v-if="node.req !== undefined && !hasOwnTitle"
             class="leaf-req"
             :class="{ done: leafSatisfied }"
             >{{ node.req }}</span
           >
-          <span v-if="node.title" class="leaf-title">{{ node.title }}</span>
+          <span
+            v-if="leafTitle"
+            class="leaf-title"
+            :title="leafTitle"
+            :class="{
+              'is-primary': hasOwnTitle,
+              done: hasOwnTitle && leafSatisfied,
+            }"
+            >{{ leafTitle }}</span
+          >
           <span v-if="node['threshold-desc']" class="leaf-threshold"
             >({{ node["threshold-desc"] }})</span
           >
@@ -414,6 +424,23 @@ const petitioned = computed(() =>
 const ignored = computed(() =>
   isIgnored(assertions.value, props.node["list-id"]),
 );
+
+/** A leaf with both a req and FireRoad's own title: the title names it. */
+const hasOwnTitle = computed(
+  () => props.node.req !== undefined && Boolean(props.node.title),
+);
+
+/** FireRoad's own title, else the catalog's for a bare subject id. */
+const leafTitle = computed(() => {
+  if (props.node.title) {
+    return props.node.title;
+  }
+  const req = props.node.req;
+  if (req === undefined || props.node["plain-string"]) {
+    return undefined;
+  }
+  return getSubject(store.catalog, req)?.title;
+});
 
 /* A plain-string leaf's substitution is only a count toward its
    threshold, so FireRoad's verdict decides. */
@@ -762,6 +789,7 @@ const crossLit = computed(
 }
 
 .leaf-line {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -822,13 +850,16 @@ const crossLit = computed(
   color: var(--base-progress);
 }
 
+/* One line per class: only the title shrinks, and truncates (full text on hover). */
 .leaf-label {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  flex-wrap: wrap;
+}
+.leaf-label > * {
+  flex-shrink: 0;
 }
 .leaf-req {
   font: var(--text-id-small);
@@ -837,12 +868,21 @@ const crossLit = computed(
 .leaf-req.done {
   color: var(--base-ink);
 }
+.leaf-label > .leaf-title {
+  flex-shrink: 1;
+  min-width: 0;
+}
 .leaf-title {
   font: var(--text-small);
   color: var(--base-ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* a titled leaf's title stands in for the id, so it takes the id's ink */
+.leaf-title.is-primary {
+  color: var(--base-ink);
+  font-weight: 500;
 }
 .leaf-threshold {
   font: var(--text-small);
@@ -869,9 +909,8 @@ const crossLit = computed(
   color: var(--base-info);
 }
 
-/* Reserved width (2 × 24 + 2 gap) so the row never reflows on reveal.
-   The negative margin lets the 24px buttons overhang the row's padding
-   instead of making every leaf row taller. */
+/* Room for two 24px buttons when in flow (touch); the negative margin
+   lets them overhang the row's padding instead of making it taller. */
 .leaf-actions {
   margin: -1px 0;
   display: inline-flex;
@@ -889,8 +928,34 @@ const crossLit = computed(
   opacity: 1;
   pointer-events: auto;
 }
+/* Actions float over the row's end; the label fades under them with a mask,
+   which works on every row tint. */
+@media (hover: hover) {
+  /* The height the in-flow buttons set; padding added back since the
+     negative margin cancels it. */
+  .leaf-row {
+    min-height: calc(22px + 2 * var(--space-1));
+  }
+  .leaf-actions {
+    position: absolute;
+    top: 50%;
+    right: var(--space-2);
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  .leaf-line:hover .leaf-label,
+  .leaf-line:focus-within .leaf-label {
+    --leaf-fade: linear-gradient(
+      to right,
+      #000 calc(100% - 72px),
+      transparent calc(100% - 54px)
+    );
+    -webkit-mask-image: var(--leaf-fade);
+    mask-image: var(--leaf-fade);
+  }
+}
 /* Touch: no hover to reveal these, and petitioning has no other entry
-   point. The slot is already reserved. */
+   point, so they stay in their reserved slot. */
 @media (hover: none) {
   .leaf-actions {
     opacity: 1;

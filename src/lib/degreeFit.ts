@@ -10,6 +10,7 @@
  * the same reason, majors and minors rank in separate groups.
  */
 
+import { entrySubtitle } from "./audit";
 import type { ReqListEntry, RequirementNode } from "./types";
 
 export type ProgramCategory = "major" | "minor";
@@ -25,6 +26,8 @@ export type UnrankedReason =
 export interface ProgramFit {
   key: string;
   title: string;
+  /** The degree-free name ("Computer Science"), when the title lacks it. */
+  subtitle?: string;
   category: ProgramCategory;
   /** FireRoad's top-level percent, 0 to 100. Absent when unranked. */
   percent?: number;
@@ -103,6 +106,7 @@ export function toFit(
   const base = {
     key: entry.key,
     title: entry["medium-title"] || entry.key,
+    subtitle: entrySubtitle(entry),
     // scannablePrograms is the only caller path, so this is always set;
     // default keeps the type total rather than throwing on a stray key.
     category: category ?? "major",

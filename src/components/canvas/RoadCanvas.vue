@@ -4,35 +4,53 @@
     :class="{ 'is-classic': store.roadLayout === 'classic' }"
     :data-cy="'road_' + roadID"
   >
-    <Transition name="banner">
-      <div v-if="placing" class="placement-banner">
-        <span class="placement-text">
-          Placing
-          <strong class="placement-id">{{ itemAdding?.subject_id }}</strong>.
-          Choose a term below
-        </span>
-        <BaseButton
-          size="sm"
-          variant="ghost"
-          @click="store.cancelAddFromCard()"
-        >
-          Cancel<span class="sep spaced">·</span
-          ><BaseKbd class="placement-keys" :keys="['Esc']" />
-        </BaseButton>
-      </div>
-    </Transition>
+    <!-- Zero-height and sticky: the banner floats over the toolbar instead
+         of pushing the terms down when a move starts. -->
+    <div class="banner-slot">
+      <Transition name="banner">
+        <div v-if="placing" class="placement-banner">
+          <span class="placement-text">
+            Placing
+            <strong class="placement-id">{{ itemAdding?.subject_id }}</strong>.
+            Choose a term below
+          </span>
+          <BaseButton
+            size="sm"
+            variant="ghost"
+            @click="store.cancelAddFromCard()"
+          >
+            Cancel<template v-if="!isTouch"
+              ><span class="sep spaced">·</span
+              ><BaseKbd class="placement-keys" :keys="['Esc']"
+            /></template>
+          </BaseButton>
+        </div>
+      </Transition>
 
-    <Transition name="banner">
-      <div v-if="moveSource !== null" class="placement-banner">
-        <span class="placement-text">
-          Moving
-          <strong class="placement-id">{{ moveSourceSubjectId }}</strong>. Arrow
-          keys to choose a term,
-          <BaseKbd class="placement-keys" :keys="['Enter']" /> to place,
-          <BaseKbd class="placement-keys" :keys="['Esc']" /> to cancel
-        </span>
-      </div>
-    </Transition>
+      <Transition name="banner">
+        <div v-if="moveSource !== null" class="placement-banner">
+          <span class="placement-text">
+            Moving
+            <strong class="placement-id">{{ moveSourceSubjectId }}</strong>.
+            Choose a term below<template v-if="!isTouch"
+              >, or use the arrow keys and
+              <BaseKbd class="placement-keys" :keys="['Enter']"
+            /></template>
+          </span>
+          <BaseButton
+            size="sm"
+            variant="ghost"
+            data-cy="cancelMove"
+            @click="cancelMove"
+          >
+            Cancel<template v-if="!isTouch"
+              ><span class="sep spaced">·</span
+              ><BaseKbd class="placement-keys" :keys="['Esc']"
+            /></template>
+          </BaseButton>
+        </div>
+      </Transition>
+    </div>
 
     <div class="canvas-toolbar">
       <BasePopover v-model="settingsOpen" align="start" label="Class year">
@@ -41,20 +59,21 @@
             class="year-pill"
             data-cy="semester_title"
             v-bind="triggerProps"
+            title="Change class year"
             @click="settingsOpen = !settingsOpen"
           >
             <BaseIcon name="calendar" :size="14" class="year-pill-icon" />
             <span class="year-pill-text">
               {{ termLabelNow }} <span class="sep">·</span>
-              {{ yearNames[store.userYear] }}
+              {{ YEAR_NAMES[store.userYear] }}
             </span>
-            <span class="sr-only">, current term</span>
+            <span class="sr-only">. Change class year</span>
             <BaseIcon name="chevronDown" :size="12" class="year-pill-icon" />
           </button>
         </template>
         <div class="settings-pop" @click.stop>
           <BaseSelect
-            label="I am a..."
+            label="Class year"
             data-cy="selectClassYear"
             :model-value="store.userYear"
             :options="yearOptions"
@@ -92,9 +111,11 @@
       :base-year="baseYearValue"
       :placement-status-kind="placementKind(0)"
       :move-source="moveSource"
-      :move-target="moveTarget === 0"
+      :move-target="!isTouch && moveTarget === 0"
+      :move-eligible="eligibleMoveTargets.includes(0)"
       class="prior-credit-row"
       @place-here="placeHere"
+      @move-here="moveHere"
       @begin-keyboard-move="beginKeyboardMove"
     />
 
@@ -106,7 +127,7 @@
     >
       <!-- Each year heads its terms (h3) in the outline. -->
       <h2 class="year-label">
-        <span class="year-name">{{ yearNames[year] }}</span>
+        <span class="year-name">{{ YEAR_NAMES[year] }}</span>
         <span class="year-span">’{{ yearSpan(year) }}</span>
       </h2>
       <TermCell
@@ -119,13 +140,15 @@
         :base-year="baseYearValue"
         :placement-status-kind="placementKind(termIndex)"
         :move-source="moveSource"
-        :move-target="moveTarget === termIndex"
+        :move-target="!isTouch && moveTarget === termIndex"
+        :move-eligible="eligibleMoveTargets.includes(termIndex)"
         :class="{
           'col-fall': termIndex % 3 === 1,
           'col-iap': termIndex % 3 === 2,
           'col-spring': termIndex % 3 === 0,
         }"
         @place-here="placeHere"
+        @move-here="moveHere"
         @begin-keyboard-move="beginKeyboardMove"
       />
     </div>
@@ -149,13 +172,16 @@ import BasePopover from "../../design/components/BasePopover.vue";
 import BaseSelect from "../../design/components/BaseSelect.vue";
 import BaseKbd from "../../design/components/BaseKbd.vue";
 import { announce } from "../../design/announce";
+import { toast } from "../../design/toast";
+import { useTouchDevice } from "../../composables/useIsMobile";
 import {
   NUM_SEMESTERS,
+  YEAR_NAMES,
   baseYear,
+  bucketName,
   placementEligibility,
   placementStatus,
   semesterCalendarYearShort,
-  semesterType,
   termYearLabel,
   type PlacementStatus,
 } from "../../lib/offering";
@@ -183,14 +209,14 @@ const emit = defineEmits<{
 }>();
 
 const store = useCourseDataStore();
+const isTouch = useTouchDevice();
 
-const yearNames = ["Freshman", "Sophomore", "Junior", "Senior", "Fifth year"];
 const yearOptions = [
-  { value: 0, label: "First year / Freshman" },
+  { value: 0, label: "Freshman" },
   { value: 1, label: "Sophomore" },
   { value: 2, label: "Junior" },
   { value: 3, label: "Senior" },
-  { value: 4, label: "Super senior" },
+  { value: 4, label: "Fifth year" },
 ];
 const settingsOpen = ref(false);
 
@@ -256,17 +282,11 @@ function placementKind(index: number): PlacementStatus["kind"] | null {
   return statusFor(itemAdding.value, index);
 }
 
-function bucketLabel(index: number): string {
-  return index === 0
-    ? "Prior credit"
-    : `${yearNames[Math.floor((index - 1) / 3)]} ${semesterType(index)}`;
-}
-
 function placeHere(index: number) {
   const subjectId = itemAdding.value?.subject_id;
   store.addAtPlaceholder(index);
   if (subjectId !== undefined) {
-    announce(`Added ${subjectId} to ${bucketLabel(index)}`);
+    announce(`Added ${subjectId} to ${bucketName(index)}`);
   }
 }
 
@@ -310,13 +330,23 @@ function beginKeyboardMove(semester: number, index: number) {
     props.selectedSubjects[semester][index]?.subject_id;
   const targets = eligibleMoveTargets.value;
   const first = targets.find((t) => t > semester) ?? targets[0] ?? null;
+  if (first === null) {
+    const message = `${moveSourceSubjectId.value ?? "This class"} has no other term it can go in.`;
+    endKeyboardMove();
+    announce(message);
+    toast.warn(message);
+    return;
+  }
   moveTarget.value = first;
   // The banner is visual; this is the same instruction, spoken.
   announce(
-    first === null
-      ? `${moveSourceSubjectId.value} has no other term it can go in.`
-      : `Moving ${moveSourceSubjectId.value}. ${bucketLabel(first)}. Arrow keys choose a term, Enter places it, Escape cancels.`,
+    `Moving ${moveSourceSubjectId.value}. ${bucketName(first)}. Arrow keys choose a term, Enter places it, Escape cancels.`,
   );
+}
+
+function cancelMove() {
+  announce(`Move cancelled. ${moveSourceSubjectId.value} stays put.`);
+  endKeyboardMove();
 }
 
 function endKeyboardMove() {
@@ -347,12 +377,20 @@ function onCanvasKeydown(event: KeyboardEvent) {
       return;
     }
     if (moveSource.value !== null) {
-      announce(`Move cancelled. ${moveSourceSubjectId.value} stays put.`);
-      endKeyboardMove();
+      cancelMove();
       return;
     }
   }
   if (moveSource.value === null) {
+    focusNeighborCard(event);
+    return;
+  }
+  // A focused "Move here" button places in its own term, not the arrow target.
+  if (
+    (event.key === "Enter" || event.key === " ") &&
+    event.target instanceof HTMLElement &&
+    event.target.closest(".move-slot") !== null
+  ) {
     return;
   }
   const targets = eligibleMoveTargets.value;
@@ -364,41 +402,105 @@ function onCanvasKeydown(event: KeyboardEvent) {
   if (event.key === "ArrowRight" || event.key === "ArrowDown") {
     event.preventDefault();
     moveTarget.value = targets[(position + 1) % targets.length];
-    announce(bucketLabel(moveTarget.value));
+    announce(bucketName(moveTarget.value));
   } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
     event.preventDefault();
     moveTarget.value =
       targets[(position - 1 + targets.length) % targets.length];
-    announce(bucketLabel(moveTarget.value));
+    announce(bucketName(moveTarget.value));
   } else if (event.key === " ") {
     // Focus is still on the card being moved; Space would open it.
     event.preventDefault();
   } else if (event.key === "Enter") {
     event.preventDefault();
-    const source = moveSource.value;
-    const target = moveTarget.value;
-    const currentClass =
-      source !== null
-        ? props.selectedSubjects[source.semester][source.index]
-        : undefined;
-    // Re-verify identity, not just presence: a card removed earlier in
-    // the same term shifts a different subject into this index.
-    if (
-      source !== null &&
-      target !== null &&
-      currentClass !== undefined &&
-      currentClass.subject_id === moveSourceSubjectId.value
-    ) {
-      store.moveClass({
-        currentClass,
-        classIndex: source.index,
-        semester: target,
-      });
-      announce(`Moved ${currentClass.subject_id} to ${bucketLabel(target)}`);
-      focusMovedCard(currentClass.subject_id, target);
-    }
-    endKeyboardMove();
+    commitMove();
   }
+}
+
+/** Arrows move focus between cards: up/down in a term, left/right to the
+ *  nearest card in the next term. Tab order is unchanged. */
+function focusNeighborCard(event: KeyboardEvent) {
+  const card = event.target;
+  if (
+    !(card instanceof HTMLElement) ||
+    !card.classList.contains("card-body") ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  ) {
+    return;
+  }
+  const term = card.closest(".term-cell");
+  const root = card.closest(".road-canvas");
+  if (term === null || root === null) {
+    return;
+  }
+  const inTerm = [...term.querySelectorAll<HTMLElement>(".card-body")];
+  const here = inTerm.indexOf(card);
+  let next: HTMLElement | undefined;
+  if (event.key === "ArrowDown") {
+    next = inTerm[here + 1];
+  } else if (event.key === "ArrowUp") {
+    next = inTerm[here - 1];
+  } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    const terms = [...root.querySelectorAll<HTMLElement>(".term-cell")].filter(
+      (t) => t.querySelector(".card-body") !== null,
+    );
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const neighbor = terms[terms.indexOf(term as HTMLElement) + step];
+    if (neighbor !== undefined) {
+      const top = card.getBoundingClientRect().top;
+      next = [...neighbor.querySelectorAll<HTMLElement>(".card-body")].reduce(
+        (best, c) =>
+          Math.abs(c.getBoundingClientRect().top - top) <
+          Math.abs(best.getBoundingClientRect().top - top)
+            ? c
+            : best,
+      );
+    }
+  } else {
+    return;
+  }
+  event.preventDefault();
+  next?.focus();
+}
+
+function moveHere(termIndex: number) {
+  if (
+    moveSource.value === null ||
+    !eligibleMoveTargets.value.includes(termIndex)
+  ) {
+    return;
+  }
+  moveTarget.value = termIndex;
+  commitMove();
+}
+
+function commitMove() {
+  const source = moveSource.value;
+  const target = moveTarget.value;
+  const currentClass =
+    source !== null
+      ? props.selectedSubjects[source.semester][source.index]
+      : undefined;
+  // Re-verify identity, not just presence: a card removed earlier in
+  // the same term shifts a different subject into this index.
+  if (
+    source !== null &&
+    target !== null &&
+    currentClass !== undefined &&
+    currentClass.subject_id === moveSourceSubjectId.value
+  ) {
+    store.moveClass({
+      currentClass,
+      classIndex: source.index,
+      semester: target,
+    });
+    announce(`Moved ${currentClass.subject_id} to ${bucketName(target)}`);
+    focusMovedCard(currentClass.subject_id, target);
+  }
+  endKeyboardMove();
 }
 
 /* "open" mode: the detail panel's class drives the highlight, only while
@@ -450,7 +552,7 @@ function handleDrop(termIndex: number, source: DragSource) {
           }
         : {}),
     });
-    announce(`Added ${subject.subject_id} to ${bucketLabel(termIndex)}`);
+    announce(`Added ${subject.subject_id} to ${bucketName(termIndex)}`);
   } else if (
     source.fromSemester !== undefined &&
     source.fromIndex !== undefined &&
@@ -463,7 +565,7 @@ function handleDrop(termIndex: number, source: DragSource) {
       classIndex: source.fromIndex,
       semester: termIndex,
     });
-    announce(`Moved ${currentClass.subject_id} to ${bucketLabel(termIndex)}`);
+    announce(`Moved ${currentClass.subject_id} to ${bucketName(termIndex)}`);
   }
 }
 
@@ -567,10 +669,19 @@ void dragState;
   color: var(--base-ink-2);
 }
 
-.placement-banner {
+.banner-slot {
   position: sticky;
   top: 0;
   z-index: 30;
+  height: 0;
+  /* cancels the column gap, so the slot adds no space at rest */
+  margin-bottom: calc(-1 * var(--space-3));
+}
+.placement-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;

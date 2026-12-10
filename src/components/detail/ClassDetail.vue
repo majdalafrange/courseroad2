@@ -53,6 +53,12 @@
           </button>
         </div>
       </template>
+      <!-- A phone's sheet otherwise opens on a bar holding only the close
+           button; the class names it. Hidden from AT: the header says it. -->
+      <span v-else class="trail-solo" aria-hidden="true"
+        ><span class="trail-solo-id">{{ subject.subject_id }}</span>
+        {{ subject.title }}</span
+      >
       <BaseButton
         variant="ghost"
         size="xs"
@@ -147,9 +153,11 @@
             external
             hide-external-mark
             :aria-label="`Rated ${subject.rating.toFixed(1)} of 7 in subject evaluations (opens in a new tab)`"
-            ><BaseIcon name="star" :size="11" class="stat-icon" />
-            {{ subject.rating.toFixed(1) }}</BaseLink
-          ><span class="stat-label" aria-hidden="true">/7</span>
+            >{{ subject.rating.toFixed(1) }}</BaseLink><span
+            class="stat-label"
+            aria-hidden="true"
+            >/7 rating</span
+          >
         </span>
         <span v-if="totalHours !== null" class="stat" data-cy="cardHours">
           <span :class="hoursTone">{{ totalHours.toFixed(1) }}</span>
@@ -256,10 +264,10 @@
             :aria-label="`${fit.label}: ${fit.hint}`"
             @click="placeInTerm(fit.index)"
           >
-            <!-- Uncertain terms are muted; an unavailable one also takes
-                 the icon, so it doesn't rest on color. -->
+            <!-- The tint marks an uncertain term; the icon says it without
+                 relying on color. -->
             <BaseIcon
-              v-if="fit.kind === 'unavailable'"
+              v-if="fit.kind !== 'ok'"
               name="notice"
               :size="11"
               class="term-fit-mark"
@@ -267,6 +275,16 @@
             {{ fit.label }}
           </button>
         </div>
+        <p v-if="fitLegend.maybe || fitLegend.unavailable" class="fit-legend">
+          <span v-if="fitLegend.maybe" class="fit-legend-item maybe"
+            ><span class="fit-legend-swatch" aria-hidden="true" />May not be
+            offered</span
+          >
+          <span v-if="fitLegend.unavailable" class="fit-legend-item unavailable"
+            ><span class="fit-legend-swatch" aria-hidden="true" />Not
+            offered</span
+          >
+        </p>
         <BaseButton
           variant="quiet"
           size="sm"
@@ -589,6 +607,14 @@ const termFits = computed<TermFit[]>(() => {
   }
   return fits;
 });
+
+/** Which exception tints the grid shows, so the legend names only those. */
+const fitLegend = computed(() => ({
+  maybe: termFits.value.some(
+    (f) => f.kind !== "ok" && f.kind !== "unavailable",
+  ),
+  unavailable: termFits.value.some((f) => f.kind === "unavailable"),
+}));
 
 function placeInTerm(index: number) {
   if (subject.value === undefined) {
@@ -973,6 +999,27 @@ watch(
   margin-left: auto;
   flex-shrink: 0;
 }
+.trail-solo {
+  display: none;
+  min-width: 0;
+  font: var(--text-small);
+  color: var(--base-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trail-solo-id {
+  font: var(--text-id-small);
+  color: var(--base-ink);
+}
+@media (max-width: 859px) {
+  .trail-solo {
+    display: block;
+  }
+  .detail-trail {
+    padding-block: var(--space-1);
+  }
+}
 
 .detail-body {
   flex: 1;
@@ -1093,11 +1140,6 @@ watch(
   align-items: baseline;
   gap: var(--space-05);
 }
-/* the number gives the link its baseline, so it lines up with "/7"; the
-   star just rides centered beside it */
-.stat-icon {
-  align-self: center;
-}
 .stat .tone-heavy {
   color: var(--base-danger);
 }
@@ -1215,7 +1257,7 @@ watch(
 }
 .term-fit-mark {
   margin-right: 3px;
-  color: var(--base-danger);
+  color: var(--base-warn);
 }
 .term-fit:focus-visible {
   outline: none;
@@ -1223,19 +1265,53 @@ watch(
 }
 /* Offered is the normal case and carries no color; only the exceptions
    are marked, once. */
-/* An uncertain term keeps the tonal fill with muted ink: the note above
-   the grid names the usual terms, so ten amber buttons don't have to. */
 .term-fit.maybe,
 .term-fit.no-longer-offered,
 .term-fit.not-this-year {
-  color: var(--base-ink-3);
+  background: var(--base-warn-tint);
+  border-color: transparent;
+}
+.term-fit.maybe:hover,
+.term-fit.no-longer-offered:hover,
+.term-fit.not-this-year:hover {
+  border-color: var(--base-warn);
 }
 .term-fit.unavailable {
   background: var(--base-danger-tint);
   border-color: transparent;
 }
+.term-fit.unavailable .term-fit-mark {
+  color: var(--base-danger);
+}
 .term-fit.unavailable:hover {
   border-color: var(--base-danger);
+}
+
+.fit-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  font: var(--text-small);
+  color: var(--base-ink-3);
+}
+.fit-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.fit-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-xs);
+}
+.fit-legend-item.maybe .fit-legend-swatch {
+  background: var(--base-warn-tint);
+  box-shadow: inset 0 0 0 1px var(--base-warn);
+}
+.fit-legend-item.unavailable .fit-legend-swatch {
+  background: var(--base-danger-tint);
+  box-shadow: inset 0 0 0 1px var(--base-danger);
 }
 
 /* ---------- chips ---------- */

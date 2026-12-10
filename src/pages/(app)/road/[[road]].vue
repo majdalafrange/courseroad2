@@ -107,12 +107,16 @@
         </div>
 
         <div v-if="showEmptyState && !subjectsError" class="empty-state">
-          <h2 class="empty-title">Search for a class</h2>
+          <h2 class="empty-title">Add your first class</h2>
           <!-- On a phone the panel is the Progress tab, not a side. -->
           <p class="empty-copy">
-            Place it in a term, or add a major or minor
-            {{ isMobile ? "under Progress" : `on the ${panelSide}` }}
-            to see what's left.
+            Search for a class and place it in a term.<template
+              v-if="!hasPrograms"
+            >
+              Add a major or minor
+              {{ isMobile ? "under Progress" : `on the ${panelSide}` }}
+              to see what's left.</template
+            >
           </p>
           <div class="empty-actions">
             <BaseButton variant="primary" @click.stop="focusSearch">
@@ -206,6 +210,11 @@ const detailOpen = computed(() => store.classInfoStack.length > 0);
 // fetch (see auth.retrieveRoad), so it reads as loading rather than empty.
 const roadLoading = computed(() =>
   store.unretrieved.includes(activeRoad.value),
+);
+const hasPrograms = computed(() =>
+  (roads.value[activeRoad.value]?.contents.coursesOfStudy ?? []).some(
+    (key) => key !== "girs",
+  ),
 );
 const showEmptyState = computed(() => {
   if (roadLoading.value) {

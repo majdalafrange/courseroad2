@@ -262,8 +262,8 @@ function onKeydown(event: KeyboardEvent) {
 .node.anchor {
   background: color-mix(in srgb, var(--base-ink) 8%, var(--base-surface));
 }
-/* selection rings the card from outside with a gap, so the accent and
-   the department outline never blend (the --base-focus-ring construction) */
+/* Selection rings outside a gap so cardinal never blends with the department
+   outline; focus uses the same ring in ink. */
 .node.focused {
   border-color: var(--dept-color, var(--base-line-strong));
   box-shadow:

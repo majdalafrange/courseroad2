@@ -91,7 +91,12 @@
             as-child
           >
             <button type="button" class="program-result">
-              <span>{{ entry["medium-title"] }}</span>
+              <span class="program-result-text">
+                <span>{{ entry["medium-title"] }}</span>
+                <span v-if="entrySubtitle(entry)" class="program-sub">{{
+                  entrySubtitle(entry)
+                }}</span>
+              </span>
               <BaseIcon
                 v-if="chosenPrograms.includes(entry.key)"
                 name="check"
@@ -152,7 +157,7 @@ import {
 import BaseSheet from "../../design/components/BaseSheet.vue";
 import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseWordmark from "../../design/components/BaseWordmark.vue";
-import { programTitle, sortCoursesList } from "../../lib/audit";
+import { entrySubtitle, programTitle, sortCoursesList } from "../../lib/audit";
 import { seedCoursesOfStudy, seedSelectedSubjects } from "../../lib/onboarding";
 import { useReqListQuery } from "../../queries/catalog";
 import { useAuditStore } from "../../stores/audit";
@@ -182,7 +187,7 @@ const chosenPrograms = ref<string[]>([]);
 const programInput = useTemplateRef("programInput");
 
 const years = [
-  { value: 0, label: "First year" },
+  { value: 0, label: "Freshman" },
   { value: 1, label: "Sophomore" },
   { value: 2, label: "Junior" },
   { value: 3, label: "Senior" },
@@ -211,7 +216,9 @@ const programResults = computed(() => {
     .filter((entry) => entry.key !== "girs")
     .filter(
       (entry) =>
-        query === "" || entry["medium-title"].toLowerCase().includes(query),
+        query === "" ||
+        entry["medium-title"].toLowerCase().includes(query) ||
+        entry["title-no-degree"].toLowerCase().includes(query),
     );
 });
 
@@ -344,6 +351,15 @@ function close() {
   padding: var(--space-2) var(--space-3);
   font: var(--text-small);
   color: var(--base-ink-2);
+}
+.program-result-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.program-sub {
+  font: var(--text-small);
+  color: var(--base-ink-3);
 }
 .program-result:hover {
   background: var(--base-surface-2);
