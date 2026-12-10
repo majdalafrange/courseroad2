@@ -50,10 +50,12 @@
             <span class="road-check" aria-hidden="true"
               ><BaseIcon v-if="roadId === activeRoad" name="check" :size="13"
             /></span>
-            <span class="road-name">{{ roads[roadId].name }}</span>
-            <span class="road-count" aria-hidden="true">{{
-              classCount(roadId) || ""
-            }}</span>
+            <span class="road-text">
+              <span class="road-name">{{ roads[roadId].name }}</span>
+              <span class="road-count" aria-hidden="true">{{
+                classCount(roadId) || ""
+              }}</span>
+            </span>
             <span class="sr-only">{{ classCountLabel(roadId) }}</span>
           </BaseMenuRadioItem>
           <span class="road-actions">
@@ -369,6 +371,13 @@ function commitRename() {
   flex-shrink: 0;
   color: var(--base-accent);
 }
+.road-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
 .road-name {
   flex: 1;
   min-width: 0;
@@ -376,10 +385,7 @@ function commitRename() {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Fixed-width right slot: the count and the actions crossfade in place, so
-   the road name never shifts when hovering. 3 × 22px actions + 2 × 2px gap. */
 .road-count {
-  width: 70px;
   flex-shrink: 0;
   text-align: right;
   font: var(--text-id-small);
@@ -406,6 +412,20 @@ function commitRename() {
 .switch-road:focus-within .road-count {
   opacity: 0;
 }
+/* Actions (3 × 22px + 2 × 2px = 70px) float over the name's end; the name
+   fades under them with a mask, so the row's tint stays. */
+@media (hover: hover) {
+  .switch-road:hover .road-text,
+  .switch-road:focus-within .road-text {
+    --road-fade: linear-gradient(
+      to right,
+      #000 calc(100% - 90px),
+      transparent calc(100% - 74px)
+    );
+    -webkit-mask-image: var(--road-fade);
+    mask-image: var(--road-fade);
+  }
+}
 /* Touch: no hover state and a tap produces no :focus-visible, so the
    buttons stay visible and the count yields its slot. */
 @media (max-width: 859px) {
@@ -418,7 +438,9 @@ function commitRename() {
     opacity: 1;
     pointer-events: auto;
   }
+  /* the hidden count holds the actions' slot, so the name stops short */
   .road-count {
+    width: 70px;
     opacity: 0;
   }
 }
