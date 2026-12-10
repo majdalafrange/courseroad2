@@ -11,6 +11,7 @@
       'is-settling': settling,
       'has-warnings': warnings.length > 0 && !subject.overrideWarnings,
       'has-warning-mark': warnings.length > 0,
+      'has-note': note !== undefined,
     }"
     :style="cardColor"
     :data-cy="
@@ -691,9 +692,14 @@ function onHoverEnd() {
    the text itself is in the card's accessible name and the popover. */
 .card-note-mark {
   position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-1);
+  /* pairs with the warning icon's inset from the top */
+  right: 8.5px;
+  bottom: 7px;
   color: var(--dept-on-2);
+}
+/* keep the title clear of the mark; after the touch tier so it wins there */
+.has-note .card-body {
+  padding-right: var(--space-6);
 }
 
 .note-pop {
