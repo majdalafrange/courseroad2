@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 
 const mocks = vi.hoisted(() => ({
   getRoad: vi.fn(),
+  getRoads: vi.fn(),
   syncRoad: vi.fn(),
   deleteRoad: vi.fn(() => Promise.resolve({ status: 200, data: {} })),
   setSemester: vi.fn(),
@@ -227,5 +228,50 @@ describe("a save rejected for auth says to log in again", () => {
     });
     await settle();
     expect(auth.saveWarnings.map((w) => w.error)).toEqual(["Refused"]);
+  });
+});
+
+describe("roads restored from the last session's snapshot", () => {
+  it("drops a road FireRoad no longer lists instead of renaming and saving it", async () => {
+    const store = useCourseDataStore();
+    const auth = useAuthStore();
+    auth.loggedIn = true;
+    // Restored from the snapshot: 100 still exists, 999 was deleted on
+    // another device and shares a name with a cloud road.
+    for (const [id, name] of [
+      ["100", "First"],
+      ["999", "First"],
+    ]) {
+      store.roads[id] = {
+        downloaded: "2026-08-01T00:00:00.000Z",
+        changed: "2026-08-01T00:00:00.000Z",
+        name,
+        agent: "",
+        contents: emptyContents(),
+      } as unknown as (typeof store.roads)[string];
+    }
+    mocks.getRoads.mockResolvedValue({
+      status: 200,
+      data: { success: true, files: { "100": { name: "First" } } },
+    });
+    mocks.getRoad.mockResolvedValue(serverRoad("First"));
+    mocks.syncRoad.mockResolvedValue({
+      status: 200,
+      data: { success: true, id: "999" },
+    });
+
+    const saves: unknown[] = [];
+    store.$onAction(({ name, args }) => {
+      if (name === "notifyRoadChange" && args[0].save) {
+        saves.push(args[0].roadID);
+      }
+    });
+
+    await auth.getUserData();
+    await settle();
+
+    expect(store.roads["999"]).toBeUndefined();
+    // Renumbering it ("First" clashes) would have queued a save.
+    expect(saves).not.toContain("999");
   });
 });

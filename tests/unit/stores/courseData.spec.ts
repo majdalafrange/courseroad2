@@ -290,3 +290,39 @@ describe("courseData store: undo/redo + guards", () => {
     expect(topAfter.label).toBe("placement");
   });
 });
+
+describe("a restored snapshot then the live catalog", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
+  it("ends on the full catalog with indices rebuilt, not merged", () => {
+    // Boot restores the unload snapshot (catalog stripped, index stale)
+    // before the catalog query applies the real one.
+    const store = useCourseDataStore();
+    store.setFromLocalStorage({
+      activeRoad: "r",
+      subjectsInfo: [
+        { subject_id: "8.01", title: "Physics I" },
+        { subject_id: "OLD.1", title: "Gone" },
+      ],
+      subjectsIndex: { "8.01": 0, "OLD.1": 1 },
+    });
+    expect(store.subjectsLoaded).toBe(false);
+
+    store.applyCatalog([
+      { subject_id: "18.01", title: "Calculus I", total_units: 12 },
+      { subject_id: "8.01", title: "Physics I", total_units: 12 },
+    ] as never);
+
+    expect(store.subjectsLoaded).toBe(true);
+    expect(store.subjectsInfo.map((s) => s.subject_id)).toEqual([
+      "18.01",
+      "8.01",
+    ]);
+    expect(store.subjectsIndex).toEqual({ "18.01": 0, "8.01": 1 });
+    expect(store.subjectsInfo[store.subjectsIndex["8.01"]].total_units).toBe(
+      12,
+    );
+  });
+});

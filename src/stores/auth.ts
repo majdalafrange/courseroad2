@@ -264,6 +264,14 @@ export const useAuthStore = defineStore("auth", {
           throw new Error("sync request not successful in getUserData");
         }
         const files = response.data.files;
+        // A server-id road restored from the last session's snapshot that
+        // FireRoad no longer lists was deleted elsewhere. Renumbering or
+        // editing it would save it back under its old id.
+        for (const id of Object.keys(store.roads)) {
+          if (!id.includes("$") && !(id in files)) {
+            store.deleteRoad(id);
+          }
+        }
         this.renumberRoads(files);
         for (let i = 0; i < this.newRoads.length; i++) {
           this.saveRemote(this.newRoads[i]);
