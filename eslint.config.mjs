@@ -1,4 +1,5 @@
-import { defineConfig } from "eslint/config";
+import { defineConfig, includeIgnoreFile } from "eslint/config";
+import { fileURLToPath } from "node:url";
 
 import js from "@eslint/js";
 import pluginVue from "eslint-plugin-vue";
@@ -6,16 +7,10 @@ import prettier from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
 import globals from "globals";
 
+const gitignorePath = fileURLToPath(new URL(".gitignore", import.meta.url));
+
 export default defineConfig(
-  {
-    ignores: [
-      "dist/",
-      "coverage/",
-      ".vite/",
-      "playwright-report/",
-      "test-results/",
-    ],
-  },
+  includeIgnoreFile(gitignorePath, { gitignoreResolution: true }),
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginVue.configs["flat/recommended"],

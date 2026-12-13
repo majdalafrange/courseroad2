@@ -11,7 +11,7 @@ import { DataLoaderPlugin } from "vue-router/experimental";
 
 import { router } from "./router.ts";
 import App from "./App.vue";
-import { QUERY_CACHE_KEY } from "./queries/catalog";
+import { QUERY_CACHE_KEY, prefetchCatalog } from "./queries/catalog";
 
 import "./css/fonts.css";
 import "./design/tokens.css";
@@ -91,9 +91,15 @@ router.onError((error) => {
   }
 });
 
+// The catalog fetch starts once the persisted cache is restored, without
+// waiting for router.isReady() (route chunks and the boot loader).
+const catalogStarted = isCacheReady().then(() => {
+  app.runWithContext(prefetchCatalog);
+});
+
 // router.isReady() rejects if the initial navigation fails; catch so the
 // app still mounts.
-void Promise.all([isCacheReady(), router.isReady()])
+void Promise.all([catalogStarted, router.isReady()])
   .catch(() => {})
   .then(() => {
     app.mount("#app");

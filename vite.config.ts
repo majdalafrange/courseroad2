@@ -74,19 +74,29 @@ export default defineConfig(({ mode }) => ({
   test: {
     // Lib tests are pure TS and run in node; jsdom is opt-in, for the
     // store specs here and via a file pragma where a lib spec touches
-    // the DOM.
-    environment: "node",
+    // the DOM. Two projects, not a root include plus one project: a
+    // project that extends the root inherits its include, which put
+    // every spec in jsdom.
+    testTimeout: 15_000,
     projects: [
       {
         extends: true,
         test: {
-          include: ["tests/unit/stores/**"],
+          name: "unit",
+          include: ["tests/unit/**/*.spec.ts"],
+          exclude: ["tests/unit/stores/**"],
+          environment: "node",
+        },
+      },
+      {
+        extends: true,
+        test: {
           name: "stores",
+          include: ["tests/unit/stores/**/*.spec.ts"],
           environment: "jsdom",
         },
       },
     ],
-    include: ["tests/unit/**/*.spec.ts"],
     coverage: {
       provider: "v8",
       include: ["src/lib/**", "src/stores/**"],

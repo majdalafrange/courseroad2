@@ -7,7 +7,7 @@ import { launch } from "puppeteer-core";
 import { parseArgs } from "node:util";
 
 /**
- * @type {import("node:util").ParseArgsConfig} Options for command-line arguments
+ * @type {import("node:util").ParseArgsOptionsConfig} Options for command-line arguments
  */
 const OPTIONS = {
   url: {
