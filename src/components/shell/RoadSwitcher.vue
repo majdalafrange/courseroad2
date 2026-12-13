@@ -157,6 +157,7 @@ import BaseTooltip from "../../design/components/BaseTooltip.vue";
 import { toast } from "../../design/toast";
 import { otherRoadHasName } from "../../lib/roads";
 import { flatten } from "../../lib/types";
+import { useAuthStore } from "../../stores/auth";
 import { useCourseDataStore } from "../../stores/courseData";
 
 const emit = defineEmits<{
@@ -170,6 +171,7 @@ const emit = defineEmits<{
 }>();
 
 const store = useCourseDataStore();
+const auth = useAuthStore();
 
 const open = ref(false);
 const roads = computed(() => store.roads);
@@ -285,7 +287,22 @@ function commitRename() {
     );
     return;
   }
-  store.setRoadName({ id: roadId, name: newName });
+  if (!store.unretrieved.includes(roadId)) {
+    store.setRoadName({ id: roadId, name: newName });
+    return;
+  }
+  // Not loaded yet: its save is held back, and the server copy would
+  // overwrite the new name on arrival. Load it, then rename.
+  void auth.retrieveRoad(roadId).then(() => {
+    if (store.unretrieved.includes(roadId) || !(roadId in store.roads)) {
+      toast.warn(
+        "Couldn't load this road, so it wasn't renamed",
+        "Check your connection and try again.",
+      );
+      return;
+    }
+    store.setRoadName({ id: roadId, name: newName });
+  });
 }
 </script>
 

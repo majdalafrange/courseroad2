@@ -52,6 +52,15 @@ export const useAppBootLoader = defineBasicLoader(async (to) => {
   const router = useRouter();
   const isExplore = to.meta.mode === "explore";
 
+  // CookieConsent applies the stored answer too, but it mounts after this
+  // loader, and every consent-gated step below needs it now.
+  const consent = readValue<string>(STORAGE_KEYS.consent);
+  if (consent === "true") {
+    store.allowCookies();
+  } else if (consent === "optout") {
+    store.disallowCookies();
+  }
+
   // A stored version that differs resets local state. An absent one is
   // stamped without a reset: the stamp is written only on consented boots,
   // so treating absence as a change wiped flags written before consent.

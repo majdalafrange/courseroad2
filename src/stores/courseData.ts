@@ -351,6 +351,8 @@ export const useCourseDataStore = defineStore("courseData", {
 
     deleteRoad(id: string) {
       delete this.roads[id];
+      // Or the background prefetch fetches it, and setRoad brings it back.
+      this.setRetrieved(id);
       // The server delete is a separate call, so no save here.
       this.notifyRoadChange({ fulfillment: "all", save: false });
     },

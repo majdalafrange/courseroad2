@@ -127,9 +127,21 @@ function reregisterLocalRoad(roadID: string): void {
   }
 }
 
-export function deleteRoadWithUndo(roadID: string): void {
+export async function deleteRoadWithUndo(roadID: string): Promise<void> {
   const store = useCourseDataStore();
   const auth = useAuthStore();
+  // An unretrieved road is a blank placeholder: undo would restore (and
+  // save) an empty road. Load it first, as duplicateRoad does.
+  if (store.unretrieved.includes(roadID)) {
+    await auth.retrieveRoad(roadID);
+    if (store.unretrieved.includes(roadID)) {
+      toast.danger(
+        "Couldn't load this road, so it wasn't deleted",
+        "Check your connection and try again.",
+      );
+      return;
+    }
+  }
   const road = store.roads[roadID];
   if (road === undefined) {
     return;

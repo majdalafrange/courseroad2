@@ -463,13 +463,13 @@ export function persistedCurrentSemester(): number | undefined {
 
 /**
  * The beforeunload snapshot write. Descriptions are stripped from the
- * catalog first; they dominate the payload and reload from the network
- * anyway.
+ * stored catalog; they dominate the payload and reload from the network
+ * anyway. The live store is left alone: beforeunload also fires when the
+ * student chooses to stay.
  */
 export function savePersistedStore(store: {
-  $state: unknown;
+  $state: object;
   subjectsInfo: Subject[];
-  setSubjectsInfo(subjects: Subject[]): void;
 }): void {
   const subjectsInfoNoDescriptions = store.subjectsInfo.map((x) => ({
     subject_id: x.subject_id,
@@ -477,10 +477,15 @@ export function savePersistedStore(store: {
     offered_fall: x.offered_fall,
     offered_spring: x.offered_spring,
     offered_IAP: x.offered_IAP,
-  })) as Subject[];
-  store.setSubjectsInfo(subjectsInfoNoDescriptions);
+  }));
   try {
-    localStorage.setItem(PERSISTED_STORE_KEY, JSON.stringify(store.$state));
+    localStorage.setItem(
+      PERSISTED_STORE_KEY,
+      JSON.stringify({
+        ...store.$state,
+        subjectsInfo: subjectsInfoNoDescriptions,
+      }),
+    );
   } catch {
     // Storage full or unavailable; a logged-in road still lives in the cloud.
   }

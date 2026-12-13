@@ -213,6 +213,11 @@ export const useAuthStore = defineStore("auth", {
             // in `unretrieved` so the next switch retries.
             return roadData;
           }
+          if (!(roadID in store.roads) && !store.unretrieved.includes(roadID)) {
+            // Deleted while this fetch was in flight (deleteRoad drops it
+            // from both).
+            return roadData;
+          }
           roadData.data.file.downloaded = formatFireroadDate();
           roadData.data.file.changed = formatFireroadDate();
           sanitizeRoad(roadData.data.file);
@@ -441,6 +446,12 @@ export const useAuthStore = defineStore("auth", {
         this.currentlySaving = false;
         return;
       }
+      if (store.unretrieved.includes(roadID)) {
+        // Still the blank placeholder; sent under the real id, it would
+        // overwrite the server copy. Edits wait until the road loads.
+        this.currentlySaving = false;
+        return;
+      }
       this.currentlySaving = true;
       this.saveWarnings = [];
       const assignKeys: { override: boolean; agent: string; id?: string } = {
@@ -467,7 +478,8 @@ export const useAuthStore = defineStore("auth", {
           const warning = {
             id: String(newid),
             error: response.data.error_msg ?? "Unknown error",
-            name: store.roads[oldid].name,
+            // Deleted while the save was in flight.
+            name: store.roads[oldid]?.name ?? "This road",
           };
           this.saveWarnings.push(warning);
           announceSaveIssue(`${warning.name}: ${warning.error}`);
@@ -544,7 +556,18 @@ export const useAuthStore = defineStore("auth", {
           this.currentlySaving = false;
         })
         .catch((err) => {
-          if (!(err instanceof NoAuthError)) {
+          if (isAuthFailure(err) && !(err instanceof NoAuthError)) {
+            // Every retry would be refused the same way. No logout here:
+            // logoutUser() wipes storage and reloads, losing this edit.
+            this.saveWarnings.push({
+              id: roadID,
+              error: "Your login has expired. Log in again to save.",
+              name: store.roads[roadID]?.name ?? "This road",
+            });
+            announceSaveIssue(
+              "Your login has expired. Your changes are still in this tab until you reload.",
+            );
+          } else if (!(err instanceof NoAuthError)) {
             console.error(err);
             // Without a warning the header would go back to "Saved".
             this.saveWarnings.push({
@@ -696,14 +719,18 @@ export const useAuthStore = defineStore("auth", {
         .then((res) => {
           if (res.status === 200 && res.data.success) {
             store.setCurrentSemester(sem);
-            persistCurrentSemester(sem);
+            if (store.cookiesAllowed) {
+              persistCurrentSemester(sem);
+            }
           }
         })
         .catch((err) => {
           if ((err as Error).message === "No auth information") {
             // Logged out: the local copy is the only one.
             store.setCurrentSemester(sem);
-            persistCurrentSemester(sem);
+            if (store.cookiesAllowed) {
+              persistCurrentSemester(sem);
+            }
           } else {
             // Logged in but the request failed (offline, a 500).
             console.error("Semester change failed:", err);

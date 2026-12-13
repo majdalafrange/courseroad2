@@ -13,6 +13,7 @@ import {
   persistedPrereqHighlight,
   persistedRoadLayout,
   persistedThemeMode,
+  savePersistedStore,
   sanitizePersistedStore,
   sanitizeRoadMap,
 } from "../../../src/lib/persistedStore";
@@ -461,5 +462,46 @@ describe("current-semester persistence (the “I am a...” year)", () => {
       localStorage.setItem(PERSISTED_STORE_KEY, `{"currentSemester":${value}}`);
       expect(persistedCurrentSemester()).toBeUndefined();
     }
+  });
+});
+
+describe("savePersistedStore", () => {
+  afterEach(() => localStorage.clear());
+
+  it("strips the stored catalog without touching the live one", () => {
+    // beforeunload also fires when the student chooses to stay; the
+    // session must keep its full catalog.
+    const full = {
+      subject_id: "6.1010",
+      title: "Fundamentals of Programming",
+      description: "Long text",
+      total_units: 12,
+      offered_fall: true,
+      offered_spring: true,
+      offered_IAP: false,
+    };
+    const store = {
+      subjectsInfo: [full],
+      get $state() {
+        return { subjectsInfo: this.subjectsInfo, activeRoad: "r" };
+      },
+      setSubjectsInfo(subjects: (typeof full)[]) {
+        this.subjectsInfo = subjects;
+      },
+    };
+    savePersistedStore(store as never);
+
+    expect(store.subjectsInfo).toEqual([full]);
+    const saved = JSON.parse(localStorage.getItem(PERSISTED_STORE_KEY)!);
+    expect(saved.activeRoad).toBe("r");
+    expect(saved.subjectsInfo).toEqual([
+      {
+        subject_id: "6.1010",
+        title: "Fundamentals of Programming",
+        offered_fall: true,
+        offered_spring: true,
+        offered_IAP: false,
+      },
+    ]);
   });
 });

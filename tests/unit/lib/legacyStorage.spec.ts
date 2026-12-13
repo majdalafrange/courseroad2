@@ -209,3 +209,22 @@ describe("storage keys", () => {
     expect(STORAGE_KEYS.store).not.toBe(LEGACY_STORE_KEY);
   });
 });
+
+describe("a malformed cookie cannot stop the app from loading", () => {
+  it("migration skips a value that does not decode", () => {
+    // Any *.mit.edu host can plant a cookie under these names.
+    document.cookie = "newRoads=%E0%A4%A; path=/";
+    document.cookie = "hasOnboarded=100%; path=/";
+    expect(() => migrateLegacyCookies()).not.toThrow();
+    expect(readValue(STORAGE_KEYS.migrated)).toBe(true);
+  });
+
+  it("keys() skips a name that does not decode", () => {
+    document.cookie = "bad%E0name=1; path=/";
+    document.cookie = "good=1; path=/";
+    expect(() => cookies.keys()).not.toThrow();
+    expect(cookies.keys()).toContain("good");
+    document.cookie =
+      "bad%E0name=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+  });
+});

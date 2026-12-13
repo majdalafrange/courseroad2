@@ -114,3 +114,35 @@ test("an unknown road id rewrites the URL to the road actually shown", async ({
     .poll(() => decodeURIComponent(page.url()))
     .toContain("/road/$0$");
 });
+
+test("a consented visitor with a stale version gets the version reset", async ({
+  context,
+  page,
+}) => {
+  await mockFireroad(context);
+  await seedReturningVisitor(context);
+  // After the seed, so it wins: a version from an older schema.
+  await context.addInitScript(() => {
+    if (sessionStorage.getItem("seededStale") === null) {
+      sessionStorage.setItem("seededStale", "1");
+      localStorage.setItem(
+        "versionNumber",
+        JSON.stringify({ v: "0.9.0", e: 0 }),
+      );
+      // Already migrated, or the cookie migration stamps the version
+      // itself before the boot loader runs.
+      localStorage.setItem(
+        "storageMigrated",
+        JSON.stringify({ v: true, e: 0 }),
+      );
+    }
+  });
+  await page.goto("/");
+  await expect(cy(page, "roadSwitcher")).toBeVisible();
+  // The boot loader resets local state and stamps the current version;
+  // that only happens if it sees the stored consent.
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("versionNumber") ?? "null"),
+  );
+  expect(stored?.v).toBe("1.0.0");
+});

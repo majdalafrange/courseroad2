@@ -15,6 +15,18 @@ function escapeKey(key: string): string {
   return encodeURIComponent(key).replace(/[-.+*()]/g, "\\$&");
 }
 
+/**
+ * decodeURIComponent, or null where it would throw. Any *.mit.edu host can
+ * set a cookie this origin reads, and a malformed one must not stop boot.
+ */
+function safeDecode(encoded: string): string | null {
+  try {
+    return decodeURIComponent(encoded);
+  } catch {
+    return null;
+  }
+}
+
 /** Parse an expires spec like "3d"/"12h" (subset vue-cookies supported). */
 function expiresString(expires?: string | number): string {
   if (expires === undefined || expires === Infinity) {
@@ -56,7 +68,7 @@ export const cookies = {
   /** Raw string value, or auto-parsed object for "{...}" values, or null. */
   get(key: string): string | Record<string, unknown> | null {
     const value =
-      decodeURIComponent(
+      safeDecode(
         document.cookie.replace(
           new RegExp(
             "(?:(?:^|.*;)\\s*" + escapeKey(key) + "\\s*\\=\\s*([^;]*).*$)|^.*$",
@@ -94,8 +106,9 @@ export const cookies = {
     if (!document.cookie) {
       return [];
     }
-    return document.cookie.split(";").map((pair) => {
-      return decodeURIComponent(pair.split("=")[0].trim());
-    });
+    return document.cookie
+      .split(";")
+      .map((pair) => safeDecode(pair.split("=")[0].trim()))
+      .filter((key): key is string => key !== null);
   },
 };
