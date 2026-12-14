@@ -430,7 +430,7 @@ function toggleExpand() {
   /* DOM order is canvas-then-panel (see pages/explore); this puts
      it first visually. */
   order: -1;
-  width: 384px;
+  width: var(--side-panel-width);
   flex-shrink: 0;
   height: 100%;
   background: var(--base-surface);
@@ -443,11 +443,6 @@ function toggleExpand() {
   order: 1;
   border-right: none;
   border-left: 1px solid var(--base-line);
-}
-@media (max-width: 1100px) {
-  .node-panel {
-    width: 340px;
-  }
 }
 /* On small screens the panel rides over the canvas as a sheet; the page
    only renders it while a selection or a pending placement gives it work. */

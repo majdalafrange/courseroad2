@@ -169,6 +169,20 @@
      a gap above it. */
   --mobile-nav-height: 56px;
 
+  /* Width of the side panel beside the canvas (audit and class detail on
+     Plan, connections on Explore). Tracks the window: 320px on a small
+     laptop so the term grid keeps room, about 384px at 1280, and 480px
+     from roughly 1900 up, where long requirement and detail text gets
+     the room. */
+  --side-panel-width: clamp(320px, 16vw + 180px, 480px);
+
+  /* Zoom for the whole app shell on 4K-class windows (a 4K monitor at
+     100% scale), where every fixed size reads as tiny. Applied to .shell,
+     not the root: Floating UI misplaces popovers under a root zoom, and
+     overlays teleported to <body> sit outside the shell, so they keep
+     their normal size and position. 1.5 at 3840 lays out like 2560. */
+  --app-zoom: 1;
+
   /* ---------- motion ---------- */
   /* Choreography rules:
      1. Things come from where they were and go where they're going;
@@ -424,6 +438,19 @@
   --base-control-active: rgba(236, 236, 238, 0.165);
 
   --base-scrim: rgba(0, 0, 0, 0.55);
+}
+
+/* --app-zoom steps (see :root). Between the steps the shell lays out as
+   a window of about 2270 to 2830px. */
+@media (min-width: 2800px) {
+  :root {
+    --app-zoom: 1.25;
+  }
+}
+@media (min-width: 3400px) {
+  :root {
+    --app-zoom: 1.5;
+  }
 }
 
 /* Reduced motion: durations collapse, nothing depends on animation. */

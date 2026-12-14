@@ -606,6 +606,7 @@ void dragState;
   /* queried by the year rows and term cells: beside the panel on a small
      laptop, the canvas width (not the window) is what runs out */
   container: road / inline-size;
+  --year-col: 92px;
 }
 
 .canvas-toolbar {
@@ -727,15 +728,14 @@ void dragState;
 
 .year-row {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1.2fr) minmax(0, 0.55fr) minmax(
-      0,
-      1.2fr
-    );
+  grid-template-columns:
+    var(--year-col) minmax(0, 1.2fr) minmax(0, 0.55fr)
+    minmax(0, 1.2fr);
   gap: var(--space-3);
   align-items: stretch;
 }
 .year-row.no-iap {
-  grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: var(--year-col) minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .year-label {
@@ -757,10 +757,11 @@ void dragState;
   color: var(--base-ink-3);
 }
 
-/* Beside the panel (860 to ~1080px windows) the year column starves IAP
-   until its ids clip, so the year moves above its terms. */
+/* Beside the panel (860 to ~1180px windows) the year column starves IAP
+   until its ids clip, so the year moves above its terms. Measured: ids
+   with a warning mark clip below ~730px of canvas. */
 @media (min-width: 860px) {
-  @container road (max-width: 660px) {
+  @container road (max-width: 760px) {
     .year-row {
       grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 1fr);
       row-gap: var(--space-2);
@@ -817,9 +818,42 @@ void dragState;
     max-width: 1320px;
   }
 }
+/* Large monitors at 100% scale (1440p and up): widening the canvas alone
+   only stretches the same 13px cards across more empty space, so the
+   canvas steps up in size instead. The type and spacing tokens are
+   redefined here, scaled, and the terms and cards inherit them; overlays
+   teleported to <body> keep the normal size. Text tokens are copied from
+   tokens.css with the size multiplied: keep them in step. On 4K the
+   whole shell zooms on top of this (--app-zoom in tokens.css). */
 @media (min-width: 2200px) {
   .road-canvas {
-    max-width: 1500px;
+    --canvas-scale: 1.15;
+  }
+}
+@media (min-width: 2200px) {
+  .road-canvas {
+    max-width: calc(1500px * var(--canvas-scale));
+    --year-col: calc(92px * var(--canvas-scale));
+
+    --text-heading: 600 calc(1.0625rem * var(--canvas-scale)) / 1.35
+      var(--font-display);
+    --text-body: 400 calc(0.875rem * var(--canvas-scale)) / 1.5 var(--font-text);
+    --text-small: 400 calc(0.78125rem * var(--canvas-scale)) / 1.45
+      var(--font-text);
+    --text-micro: 500 calc(0.6875rem * var(--canvas-scale)) / 1.4
+      var(--font-text);
+    --text-id: 550 calc(0.875rem * var(--canvas-scale)) / 1.4 var(--font-mono);
+    --text-id-small: 550 calc(0.78125rem * var(--canvas-scale)) / 1.35
+      var(--font-mono);
+    --text-id-micro: 550 calc(0.6875rem * var(--canvas-scale)) / 1.3
+      var(--font-mono);
+
+    --space-05: calc(2px * var(--canvas-scale));
+    --space-1: calc(4px * var(--canvas-scale));
+    --space-2: calc(8px * var(--canvas-scale));
+    --space-3: calc(12px * var(--canvas-scale));
+    --space-4: calc(16px * var(--canvas-scale));
+    --space-6: calc(24px * var(--canvas-scale));
   }
 }
 </style>

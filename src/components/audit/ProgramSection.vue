@@ -66,16 +66,27 @@
       >
         Retry
       </BaseButton>
-      <BaseButton
+      <!-- Icon-only, like Remove beside it: a worded button held ~90px of
+           the header even while hidden, and clipped the title in a
+           narrow panel. -->
+      <BaseTooltip
         v-if="!preview && tree"
-        variant="ghost"
-        size="sm"
-        class="program-expandall"
-        :aria-label="`${anyCollapsed ? 'Expand' : 'Collapse'} all of ${title}`"
-        @click.stop="toggleAll"
+        :text="anyCollapsed ? 'Expand all' : 'Collapse all'"
       >
-        {{ anyCollapsed ? "Expand all" : "Collapse all" }}
-      </BaseButton>
+        <BaseButton
+          variant="ghost"
+          size="xs"
+          icon-only
+          class="program-expandall"
+          :aria-label="`${anyCollapsed ? 'Expand' : 'Collapse'} all of ${title}`"
+          @click.stop="toggleAll"
+        >
+          <BaseIcon
+            :name="anyCollapsed ? 'expandAll' : 'collapseAll'"
+            :size="12"
+          />
+        </BaseButton>
+      </BaseTooltip>
       <span v-if="preview" class="preview-actions">
         <BaseButton
           size="sm"
@@ -139,6 +150,7 @@ import {
 import BaseButton from "../../design/components/BaseButton.vue";
 import BaseLink from "../../design/components/BaseLink.vue";
 import BaseIcon from "../../design/components/BaseIcon.vue";
+import BaseTooltip from "../../design/components/BaseTooltip.vue";
 import RequirementTreeNode from "./RequirementTreeNode.vue";
 import type { RequirementNode } from "../../lib/types";
 import {
@@ -477,6 +489,11 @@ watch(
   .program-head .program-remove {
     opacity: 1;
   }
+}
+
+/* The expand toggle's tooltip wrapper is the flex item, not the button. */
+.program-head :deep(.base-tooltip-anchor) {
+  flex-shrink: 0;
 }
 
 .preview-actions {

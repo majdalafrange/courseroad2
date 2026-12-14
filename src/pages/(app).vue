@@ -528,7 +528,10 @@ onBeforeUnmount(() => {
 .shell {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  /* Zoom multiplies viewport units too, so the height divides it back
+     out to fill exactly one window. */
+  zoom: var(--app-zoom);
+  height: calc(100vh / var(--app-zoom));
   background: var(--base-bg);
   color: var(--base-ink);
   font: var(--text-body);

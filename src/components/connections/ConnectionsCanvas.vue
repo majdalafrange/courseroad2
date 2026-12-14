@@ -1,5 +1,10 @@
 <template>
-  <div ref="hostEl" class="canvas-host" :style="latticeStyle">
+  <div
+    ref="hostEl"
+    class="canvas-host"
+    :class="{ 'no-entrance': skipEntrance }"
+    :style="latticeStyle"
+  >
     <svg
       ref="svgEl"
       class="canvas-svg"
@@ -188,6 +193,34 @@ const store = useConnectionsStore();
 const courseData = useCourseDataStore();
 const hostEl = useTemplateRef("hostEl");
 const svgEl = useTemplateRef("svgEl");
+
+/**
+ * On-screen px per canvas px. The shell is CSS-zoomed on 4K windows
+ * (--app-zoom in tokens.css): pointer coordinates and
+ * getBoundingClientRect are on-screen px, while the viewport, the layout
+ * and the edge card's position are this canvas's own CSS px. Every place
+ * the two meet divides by this. 1 everywhere else.
+ */
+function screenScale(): number {
+  const el = hostEl.value;
+  if (el === null || el === undefined || el.offsetWidth === 0) {
+    return 1;
+  }
+  return el.getBoundingClientRect().width / el.offsetWidth;
+}
+
+/** A client point, in px from the svg's top-left, in canvas px. */
+function clientToSvg(
+  rect: DOMRect,
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } {
+  const scale = screenScale();
+  return {
+    x: (clientX - rect.left) / scale,
+    y: (clientY - rect.top) / scale,
+  };
+}
 const panning = ref(false);
 
 const MIN_ZOOM = 0.3;
@@ -271,14 +304,15 @@ function cardPosition(event: PointerEvent): { x: number; y: number } {
   }
   const width = 260;
   const height = 120;
+  const scale = screenScale();
   return {
     x: Math.min(
-      Math.max(event.clientX - rect.left + 14, 4),
-      rect.width - width,
+      Math.max((event.clientX - rect.left) / scale + 14, 4),
+      rect.width / scale - width,
     ),
     y: Math.min(
-      Math.max(event.clientY - rect.top + 14, 4),
-      rect.height - height,
+      Math.max((event.clientY - rect.top) / scale + 14, 4),
+      rect.height / scale - height,
     ),
   };
 }
@@ -302,6 +336,9 @@ function onEdgeLeave() {
 /* Programmatic camera moves (fit, framing new nodes) animate; any direct
    input cancels the animation so the camera answers the hand instantly. */
 const vpAnimating = ref(false);
+/** The opening seed's entrance, switched off in a zoomed shell. */
+const skipEntrance = ref(false);
+let entranceTimer: ReturnType<typeof setTimeout> | undefined;
 let vpAnimTimer: ReturnType<typeof setTimeout> | undefined;
 
 function stopViewportAnimation(): void {
@@ -381,19 +418,21 @@ function onBackgroundPointerMove(event: PointerEvent) {
       Math.min(MAX_ZOOM, anchor.viewport.zoom * (live.dist / anchor.dist)),
     );
     // the graph point under the anchor midpoint follows the live midpoint
-    const gx =
-      (anchor.x - rect.left - anchor.viewport.x) / anchor.viewport.zoom;
-    const gy = (anchor.y - rect.top - anchor.viewport.y) / anchor.viewport.zoom;
+    const from = clientToSvg(rect, anchor.x, anchor.y);
+    const to = clientToSvg(rect, live.x, live.y);
+    const gx = (from.x - anchor.viewport.x) / anchor.viewport.zoom;
+    const gy = (from.y - anchor.viewport.y) / anchor.viewport.zoom;
     store.setViewport({
       zoom,
-      x: live.x - rect.left - gx * zoom,
-      y: live.y - rect.top - gy * zoom,
+      x: to.x - gx * zoom,
+      y: to.y - gy * zoom,
     });
   } else {
+    const scale = screenScale();
     store.setViewport({
       zoom: anchor.viewport.zoom,
-      x: anchor.viewport.x + (live.x - anchor.x),
-      y: anchor.viewport.y + (live.y - anchor.y),
+      x: anchor.viewport.x + (live.x - anchor.x) / scale,
+      y: anchor.viewport.y + (live.y - anchor.y) / scale,
     });
   }
 }
@@ -437,9 +476,10 @@ function clientToGraph(clientX: number, clientY: number) {
     return { x: 0, y: 0 };
   }
   const v = store.viewport;
+  const point = clientToSvg(rect, clientX, clientY);
   return {
-    x: (clientX - rect.left - v.x) / v.zoom,
-    y: (clientY - rect.top - v.y) / v.zoom,
+    x: (point.x - v.x) / v.zoom,
+    y: (point.y - v.y) / v.zoom,
   };
 }
 
@@ -451,8 +491,7 @@ function zoomAt(clientX: number, clientY: number, factor: number) {
   const v = store.viewport;
   const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, v.zoom * factor));
   // keep the point under the cursor stationary
-  const px = clientX - rect.left;
-  const py = clientY - rect.top;
+  const { x: px, y: py } = clientToSvg(rect, clientX, clientY);
   const gx = (px - v.x) / v.zoom;
   const gy = (py - v.y) / v.zoom;
   store.setViewport({
@@ -481,16 +520,17 @@ function visibleCanvasSize(): { width: number; height: number } | undefined {
   if (rect === undefined || rect.width === 0) {
     return undefined;
   }
-  let height = rect.height;
+  const scale = screenScale();
+  let height = rect.height / scale;
   const panel = hostEl.value?.parentElement?.querySelector(".node-panel");
   if (panel !== null && panel !== undefined) {
     const p = panel.getBoundingClientRect();
     const overlapsX = p.left < rect.right && p.right > rect.left;
     if (p.top < rect.bottom && overlapsX) {
-      height = Math.max(160, p.top - rect.top);
+      height = Math.max(160, (p.top - rect.top) / scale);
     }
   }
-  return { width: rect.width, height };
+  return { width: rect.width / scale, height };
 }
 
 function fit() {
@@ -695,10 +735,13 @@ function anyNodeVisible(): boolean {
     return false;
   }
   const v = store.viewport;
+  const scale = screenScale();
+  const width = rect.width / scale;
+  const height = rect.height / scale;
   for (const p of store.layout.positions.values()) {
     const sx = p.x * v.zoom + v.x;
     const sy = p.y * v.zoom + v.y;
-    if (sx >= 0 && sx <= rect.width && sy >= 0 && sy <= rect.height) {
+    if (sx >= 0 && sx <= width && sy >= 0 && sy <= height) {
       return true;
     }
   }
@@ -718,6 +761,17 @@ onMounted(async () => {
   } else if (store.nodeCount > 0 && !anyNodeVisible()) {
     fit();
   }
+  // In a zoomed shell (4K) Chromium holds the opening animations (the
+  // camera's glide, the seed's bloom) at their start for up to a second,
+  // then plays them late. Later reveals are unaffected. The opening view
+  // has nothing earlier to come from, so there it lands directly.
+  if (screenScale() !== 1) {
+    stopViewportAnimation();
+    skipEntrance.value = true;
+    entranceTimer = setTimeout(() => {
+      skipEntrance.value = false;
+    }, 1200);
+  }
 });
 
 onBeforeUnmount(() => {
@@ -727,10 +781,19 @@ onBeforeUnmount(() => {
     clearTimeout(frameRetryTimer);
     frameRetryTimer = undefined;
   }
+  if (entranceTimer !== undefined) {
+    clearTimeout(entranceTimer);
+  }
 });
 </script>
 
 <style scoped>
+/* See skipEntrance: the opening seed lands without its entrance. */
+.canvas-host.no-entrance :deep(.node.added),
+.canvas-host.no-entrance :deep(.edge.entering .edge-line),
+.canvas-host.no-entrance :deep(.edge.entering .edge-arrow) {
+  animation: none;
+}
 .canvas-host {
   position: relative;
   flex: 1;

@@ -274,7 +274,7 @@ function focusSearch() {
 
 <style scoped>
 .progress-panel {
-  width: 384px;
+  width: var(--side-panel-width);
   flex-shrink: 0;
   background: var(--base-surface);
   border-right: 1px solid var(--base-line);

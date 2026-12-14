@@ -181,12 +181,12 @@ describe("ProgramSection expand all", () => {
       props: { programKey: "major6-3", tree, startOpen: true },
     });
     const toggle = () => wrapper!.find(".program-expandall");
-    expect(toggle().text()).toBe("Expand all");
+    expect(toggle().attributes("aria-label")).toMatch(/^Expand all of /);
     expect(wrapper.findAll(".branch-row .branch-chevron")).toHaveLength(2);
     expect(wrapper.text()).not.toContain("6.1010");
 
     await toggle().trigger("click");
-    expect(toggle().text()).toBe("Collapse all");
+    expect(toggle().attributes("aria-label")).toMatch(/^Collapse all of /);
     expect(wrapper.text()).toContain("6.1010");
   });
 });

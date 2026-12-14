@@ -87,6 +87,8 @@ import columns2 from "@iconify-icons/lucide/columns-2";
 import listChecks from "@iconify-icons/lucide/list-checks";
 import chartNoAxesColumnIncreasing from "@iconify-icons/lucide/chart-no-axes-column-increasing";
 import cloudOff from "@iconify-icons/lucide/cloud-off";
+import chevronsUpDown from "@iconify-icons/lucide/chevrons-up-down";
+import chevronsDownUp from "@iconify-icons/lucide/chevrons-down-up";
 
 /**
  * Lucide, one import per icon so only used icons ship. Keys are the app's
@@ -152,6 +154,8 @@ const NAME_TO_LUCIDE = {
   progress: listChecks,
   match: chartNoAxesColumnIncreasing,
   offline: cloudOff,
+  expandAll: chevronsUpDown,
+  collapseAll: chevronsDownUp,
 } as const satisfies Record<string, IconifyIcon>;
 
 export type IconName = keyof typeof NAME_TO_LUCIDE;
