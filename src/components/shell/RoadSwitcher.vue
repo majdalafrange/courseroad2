@@ -157,7 +157,7 @@ import BaseTooltip from "../../design/components/BaseTooltip.vue";
 import { toast } from "../../design/toast";
 import { otherRoadHasName } from "../../lib/roads";
 import { flatten } from "../../lib/types";
-import { useAuthStore } from "../../stores/auth";
+import { loadRoadFor } from "../../stores/roadOps";
 import { useCourseDataStore } from "../../stores/courseData";
 
 const emit = defineEmits<{
@@ -171,7 +171,6 @@ const emit = defineEmits<{
 }>();
 
 const store = useCourseDataStore();
-const auth = useAuthStore();
 
 const open = ref(false);
 const roads = computed(() => store.roads);
@@ -266,7 +265,7 @@ watch(roadIds, (now, before) => {
   }
 });
 
-function commitRename() {
+async function commitRename() {
   const roadId = renamingId.value;
   if (roadId === null) {
     return;
@@ -287,22 +286,14 @@ function commitRename() {
     );
     return;
   }
-  if (!store.unretrieved.includes(roadId)) {
-    store.setRoadName({ id: roadId, name: newName });
+  // Not loaded yet, the server copy would overwrite the new name on arrival.
+  if (
+    store.unretrieved.includes(roadId) &&
+    !(await loadRoadFor(roadId, "renamed"))
+  ) {
     return;
   }
-  // Not loaded yet: its save is held back, and the server copy would
-  // overwrite the new name on arrival. Load it, then rename.
-  void auth.retrieveRoad(roadId).then(() => {
-    if (store.unretrieved.includes(roadId) || !(roadId in store.roads)) {
-      toast.warn(
-        "Couldn't load this road, so it wasn't renamed",
-        "Check your connection and try again.",
-      );
-      return;
-    }
-    store.setRoadName({ id: roadId, name: newName });
-  });
+  store.setRoadName({ id: roadId, name: newName });
 }
 </script>
 

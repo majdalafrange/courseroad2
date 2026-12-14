@@ -64,52 +64,71 @@ export function createRoad(): void {
   );
 }
 
-export function duplicateRoad(sourceID: string): void {
+/**
+ * Loads a road that is still the blank placeholder getUserData left.
+ * Acting on the placeholder would save it over the server copy, so on
+ * failure (or a delete meanwhile) this says the action didn't happen and
+ * returns false. `outcome` finishes "so it wasn't ...".
+ */
+export async function loadRoadFor(
+  roadID: string,
+  outcome: string,
+): Promise<boolean> {
   const store = useCourseDataStore();
-  const auth = useAuthStore();
-  const source = store.roads[sourceID];
-  if (source === undefined) {
+  await useAuthStore().retrieveRoad(roadID);
+  if (store.unretrieved.includes(roadID) || !(roadID in store.roads)) {
+    toast.warn(
+      `Couldn't load this road, so it wasn't ${outcome}`,
+      "Check your connection and try again.",
+    );
+    return false;
+  }
+  return true;
+}
+
+export async function duplicateRoad(sourceID: string): Promise<void> {
+  const store = useCourseDataStore();
+  if (store.roads[sourceID] === undefined) {
     return;
   }
-  const go = () => {
-    const src = store.roads[sourceID];
-    const name = renumberName(
-      src.name,
-      Object.values(store.roads).map((r) => r.name),
-    );
-    const id = addRoad(
-      name,
-      src.contents.coursesOfStudy.slice(0),
-      JSON.parse(JSON.stringify(src.contents.selectedSubjects)),
-      Object.assign({}, src.contents.progressOverrides),
-      structuredClone(toRaw(src.contents.progressAssertions)),
-    );
-    history.record(
-      `Duplicated “${src.name}”`,
-      () => removeRoadEverywhere(id),
-      () => {
-        store.setRoad({
-          id,
-          road: newRoad(
-            name,
-            src.contents.coursesOfStudy.slice(0),
-            JSON.parse(JSON.stringify(src.contents.selectedSubjects)),
-            Object.assign({}, src.contents.progressOverrides),
-            structuredClone(toRaw(src.contents.progressAssertions)),
-          ),
-          ignoreSet: false,
-        });
-        store.setActiveRoad(id);
-        reregisterLocalRoad(id);
-      },
-      id,
-    );
-  };
-  if (store.unretrieved.indexOf(sourceID) >= 0) {
-    void auth.retrieveRoad(sourceID).then(go);
-  } else {
-    go();
+  if (
+    store.unretrieved.includes(sourceID) &&
+    !(await loadRoadFor(sourceID, "duplicated"))
+  ) {
+    return;
   }
+  const src = store.roads[sourceID];
+  const name = renumberName(
+    src.name,
+    Object.values(store.roads).map((r) => r.name),
+  );
+  const id = addRoad(
+    name,
+    src.contents.coursesOfStudy.slice(0),
+    JSON.parse(JSON.stringify(src.contents.selectedSubjects)),
+    Object.assign({}, src.contents.progressOverrides),
+    structuredClone(toRaw(src.contents.progressAssertions)),
+  );
+  history.record(
+    `Duplicated “${src.name}”`,
+    () => removeRoadEverywhere(id),
+    () => {
+      store.setRoad({
+        id,
+        road: newRoad(
+          name,
+          src.contents.coursesOfStudy.slice(0),
+          JSON.parse(JSON.stringify(src.contents.selectedSubjects)),
+          Object.assign({}, src.contents.progressOverrides),
+          structuredClone(toRaw(src.contents.progressAssertions)),
+        ),
+        ignoreSet: false,
+      });
+      store.setActiveRoad(id);
+      reregisterLocalRoad(id);
+    },
+    id,
+  );
 }
 
 function removeRoadEverywhere(roadID: string): void {
@@ -130,17 +149,12 @@ function reregisterLocalRoad(roadID: string): void {
 export async function deleteRoadWithUndo(roadID: string): Promise<void> {
   const store = useCourseDataStore();
   const auth = useAuthStore();
-  // An unretrieved road is a blank placeholder: undo would restore (and
-  // save) an empty road. Load it first, as duplicateRoad does.
-  if (store.unretrieved.includes(roadID)) {
-    await auth.retrieveRoad(roadID);
-    if (store.unretrieved.includes(roadID)) {
-      toast.danger(
-        "Couldn't load this road, so it wasn't deleted",
-        "Check your connection and try again.",
-      );
-      return;
-    }
+  // Undo restores a snapshot, which must be the real road.
+  if (
+    store.unretrieved.includes(roadID) &&
+    !(await loadRoadFor(roadID, "deleted"))
+  ) {
+    return;
   }
   const road = store.roads[roadID];
   if (road === undefined) {

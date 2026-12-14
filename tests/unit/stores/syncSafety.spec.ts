@@ -22,7 +22,7 @@ import { PERSISTED_STORE_KEY } from "../../../src/lib/persistedStore";
 import { useAuthStore } from "../../../src/stores/auth";
 import { useCourseDataStore } from "../../../src/stores/courseData";
 import { history } from "../../../src/stores/history";
-import { deleteRoadWithUndo } from "../../../src/stores/roadOps";
+import { deleteRoadWithUndo, duplicateRoad } from "../../../src/stores/roadOps";
 
 const emptyContents = () => ({
   coursesOfStudy: ["girs"],
@@ -31,16 +31,31 @@ const emptyContents = () => ({
   progressAssertions: {},
 });
 
-/** A cloud road as getUserData leaves it before retrieval: blank contents. */
-function seedPlaceholder(id: string, name: string) {
+/** A loaded road with empty contents. */
+function seedRoad(
+  id: string,
+  name: string,
+  dates = {
+    downloaded: "2026-08-01T00:00:00.000Z",
+    changed: "2026-08-01T00:00:00.000Z",
+  },
+) {
   const store = useCourseDataStore();
   store.roads[id] = {
-    downloaded: new Date().toISOString(),
-    changed: "2024-01-01T00:00:00",
+    ...dates,
     name,
     agent: "",
     contents: emptyContents(),
   } as unknown as (typeof store.roads)[string];
+}
+
+/** A cloud road as getUserData leaves it before retrieval: blank contents. */
+function seedPlaceholder(id: string, name: string) {
+  seedRoad(id, name, {
+    downloaded: new Date().toISOString(),
+    changed: "2024-01-01T00:00:00",
+  });
+  const store = useCourseDataStore();
   store.setUnretrieved([...store.unretrieved, id]);
 }
 
@@ -173,6 +188,20 @@ describe("deleting a road that has not loaded", () => {
   });
 });
 
+describe("duplicating a road that has not loaded", () => {
+  it("copies nothing when it cannot be loaded", async () => {
+    const store = useCourseDataStore();
+    const auth = useAuthStore();
+    auth.loggedIn = true;
+    seedPlaceholder("100", "B");
+    mocks.getRoad.mockRejectedValue(new Error("Network Error"));
+
+    const before = Object.keys(store.roads);
+    await duplicateRoad("100");
+    expect(Object.keys(store.roads)).toEqual(before);
+  });
+});
+
 describe("changing the year respects consent", () => {
   it("writes nothing to storage after an opt-out", async () => {
     const store = useCourseDataStore();
@@ -188,16 +217,9 @@ describe("changing the year respects consent", () => {
 
 describe("a save rejected for auth says to log in again", () => {
   it("does not promise a retry that will fail the same way", async () => {
-    const store = useCourseDataStore();
     const auth = useAuthStore();
     auth.loggedIn = true;
-    store.roads["42"] = {
-      downloaded: "2026-08-01T00:00:00.000Z",
-      changed: "2026-08-01T00:00:00.000Z",
-      name: "Course 6",
-      agent: "",
-      contents: emptyContents(),
-    } as unknown as (typeof store.roads)[string];
+    seedRoad("42", "Course 6");
     mocks.syncRoad.mockRejectedValue(new HttpError(401, {}));
     auth.saveRemote("42");
     await settle();
@@ -209,13 +231,7 @@ describe("a save rejected for auth says to log in again", () => {
     const store = useCourseDataStore();
     const auth = useAuthStore();
     auth.loggedIn = true;
-    store.roads["42"] = {
-      downloaded: "2026-08-01T00:00:00.000Z",
-      changed: "2026-08-01T00:00:00.000Z",
-      name: "Course 6",
-      agent: "",
-      contents: emptyContents(),
-    } as unknown as (typeof store.roads)[string];
+    seedRoad("42", "Course 6");
     let resolveSave!: (value: unknown) => void;
     mocks.syncRoad.mockReturnValue(
       new Promise((resolve) => (resolveSave = resolve)),
@@ -238,18 +254,8 @@ describe("roads restored from the last session's snapshot", () => {
     auth.loggedIn = true;
     // Restored from the snapshot: 100 still exists, 999 was deleted on
     // another device and shares a name with a cloud road.
-    for (const [id, name] of [
-      ["100", "First"],
-      ["999", "First"],
-    ]) {
-      store.roads[id] = {
-        downloaded: "2026-08-01T00:00:00.000Z",
-        changed: "2026-08-01T00:00:00.000Z",
-        name,
-        agent: "",
-        contents: emptyContents(),
-      } as unknown as (typeof store.roads)[string];
-    }
+    seedRoad("100", "First");
+    seedRoad("999", "First");
     mocks.getRoads.mockResolvedValue({
       status: 200,
       data: { success: true, files: { "100": { name: "First" } } },

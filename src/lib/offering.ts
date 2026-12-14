@@ -11,13 +11,22 @@ export const NUM_SEMESTERS = 16;
 
 export type SemesterKind = "Prior Credit" | "Fall" | "IAP" | "Spring";
 
-/** Title-case year names for row headings and terms; selects keep their own. */
+/** Title-case year names for row headings and terms. */
 export const YEAR_NAMES = [
   "Freshman",
   "Sophomore",
   "Junior",
   "Senior",
   "Fifth Year",
+] as const;
+
+/** The "I am a..." year choices, by year index; sentence case, as options. */
+export const YEAR_OPTIONS = [
+  { value: 0, label: "Freshman" },
+  { value: 1, label: "Sophomore" },
+  { value: 2, label: "Junior" },
+  { value: 3, label: "Senior" },
+  { value: 4, label: "Fifth year" },
 ] as const;
 
 /** "Prior Credit", "Fall", "IAP", or "Spring" for a bucket index. */

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cy, openApp } from "./support/app";
+import { cy, openApp, pickFromPalette, searchPalette } from "./support/app";
 
 test.beforeEach(async ({ context, page }) => {
   await openApp(context, page);
@@ -7,13 +7,7 @@ test.beforeEach(async ({ context, page }) => {
 
 test("palette search places a class; undo takes it back", async ({ page }) => {
   // A palette click starts click-to-place; the term click completes it.
-  await page.locator("#searchInputTF").click();
-  await page.locator(".palette-input").fill("8.01");
-  await page
-    .locator(".palette")
-    .getByText("Classical Mechanics")
-    .first()
-    .click();
+  await pickFromPalette(page, "8.01", "Classical Mechanics");
   const fall = page.locator('[data-cy$="__semester_1"]');
   await expect(fall.getByText("Choose a term below")).toHaveCount(0);
   await fall.click();
@@ -62,13 +56,7 @@ test("each season's add control scopes to that season", async ({ page }) => {
 });
 
 test("the detail card names a repeat before adding one", async ({ page }) => {
-  await page.locator("#searchInputTF").click();
-  await page.locator(".palette-input").fill("8.01");
-  await page
-    .locator(".palette")
-    .getByText("Classical Mechanics")
-    .first()
-    .click();
+  await pickFromPalette(page, "8.01", "Classical Mechanics");
   const fall = page.locator('[data-cy$="__semester_1"]');
   await fall.click();
   await expect(
@@ -89,13 +77,7 @@ test("the detail card names a repeat before adding one", async ({ page }) => {
  */
 test.describe("the click after a drag", () => {
   async function placeAndDrag(page: import("@playwright/test").Page) {
-    await page.locator("#searchInputTF").click();
-    await page.locator(".palette-input").fill("8.01");
-    await page
-      .locator(".palette")
-      .getByText("Classical Mechanics")
-      .first()
-      .click();
+    await pickFromPalette(page, "8.01", "Classical Mechanics");
     const fall = page.locator('[data-cy$="__semester_1"]');
     await fall.click();
     await expect(
@@ -133,9 +115,7 @@ test.describe("the click after a drag", () => {
 });
 
 test("a placed class updates the term units", async ({ page }) => {
-  await page.locator("#searchInputTF").click();
-  await page.locator(".palette-input").fill("18.01");
-  await page.getByText("Calculus", { exact: true }).first().click();
+  await pickFromPalette(page, "18.01", "Calculus");
   const fall = page.locator('[data-cy$="__semester_1"]');
   await fall.click();
   await expect(
@@ -146,18 +126,8 @@ test("a placed class updates the term units", async ({ page }) => {
 
 /** No fixture subject is offered in IAP, so IAP (semester_2) tests this. */
 test.describe("a term the class is not offered in", () => {
-  async function pickFromPalette(page: import("@playwright/test").Page) {
-    await page.locator("#searchInputTF").click();
-    await page.locator(".palette-input").fill("8.01");
-    await page
-      .locator(".palette")
-      .getByText("Classical Mechanics")
-      .first()
-      .click();
-  }
-
   test("takes a click-to-place, with a warning", async ({ page }) => {
-    await pickFromPalette(page);
+    await pickFromPalette(page, "8.01", "Classical Mechanics");
     const iap = page.locator('[data-cy$="__semester_2"]');
     await expect(
       iap.getByRole("button", { name: /Not offered/ }),
@@ -170,7 +140,7 @@ test.describe("a term the class is not offered in", () => {
   });
 
   test("takes a drop", async ({ page }) => {
-    await pickFromPalette(page);
+    await pickFromPalette(page, "8.01", "Classical Mechanics");
     const fall = page.locator('[data-cy$="__semester_1"]');
     await fall.click();
     await fall.locator(".card-id", { hasText: "8.01" }).first().hover();
@@ -185,10 +155,9 @@ test.describe("a term the class is not offered in", () => {
   });
 
   test("can be chosen from the class detail", async ({ page }) => {
-    await pickFromPalette(page);
+    await pickFromPalette(page, "8.01", "Classical Mechanics");
     await page.keyboard.press("Escape");
-    await page.locator("#searchInputTF").click();
-    await page.locator(".palette-input").fill("8.01");
+    await searchPalette(page, "8.01");
     await page.keyboard.press("Enter");
     const iapFit = cy(page, "cardOffered")
       .getByRole("button", { name: /^IAP/ })

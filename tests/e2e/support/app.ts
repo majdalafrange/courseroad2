@@ -96,6 +96,31 @@ export async function openSettings(page: Page): Promise<void> {
   await cy(page, "settingsButton").click();
 }
 
+/** Opens the palette (the header field, or a phone's bottom-bar Add) and
+ *  types a query. */
+export async function searchPalette(page: Page, query: string): Promise<void> {
+  await page
+    .locator("#searchInputTF:visible, .mobile-tab.search-tab:visible")
+    .first()
+    .click();
+  await page.locator(".palette-input").fill(query);
+}
+
+/** Searches and clicks the result titled `title`, which arms
+ *  click-to-place. */
+export async function pickFromPalette(
+  page: Page,
+  query: string,
+  title: string,
+): Promise<void> {
+  await searchPalette(page, query);
+  await page
+    .locator(".palette")
+    .getByText(title, { exact: true })
+    .first()
+    .click();
+}
+
 /** Standard setup: mocked network + returning visitor, app loaded. */
 export async function openApp(
   context: BrowserContext,

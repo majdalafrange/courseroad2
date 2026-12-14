@@ -30,7 +30,7 @@
           aria-labelledby="onboardYearLabel"
         >
           <BaseRadioGroupItem
-            v-for="year in years"
+            v-for="year in YEAR_OPTIONS"
             :key="year.value"
             class="year-option"
             :choice="true"
@@ -159,6 +159,7 @@ import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseWordmark from "../../design/components/BaseWordmark.vue";
 import { entrySubtitle, programTitle, sortCoursesList } from "../../lib/audit";
 import { seedCoursesOfStudy, seedSelectedSubjects } from "../../lib/onboarding";
+import { YEAR_OPTIONS } from "../../lib/offering";
 import { useReqListQuery } from "../../queries/catalog";
 import { useAuditStore } from "../../stores/audit";
 import { useCourseDataStore } from "../../stores/courseData";
@@ -185,14 +186,6 @@ const selectedYear = ref(0);
 const programQuery = ref("");
 const chosenPrograms = ref<string[]>([]);
 const programInput = useTemplateRef("programInput");
-
-const years = [
-  { value: 0, label: "Freshman" },
-  { value: 1, label: "Sophomore" },
-  { value: 2, label: "Junior" },
-  { value: 3, label: "Senior" },
-  { value: 4, label: "Fifth year" },
-];
 
 // Each step replaces the other, and the control that changed it goes
 // with it; focus moves to the new step instead of falling to the panel.

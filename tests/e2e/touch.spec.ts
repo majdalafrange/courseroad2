@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cy, openApp } from "./support/app";
+import { cy, openApp, pickFromPalette } from "./support/app";
 
 /**
  * Controls the canvas and the audit reveal on hover. A coarse pointer
@@ -36,17 +36,7 @@ async function hitTestable(page: Page, selector: string): Promise<boolean> {
 }
 
 async function placeClass(page: Page) {
-  // A phone opens search from the bottom bar; a desktop from the header.
-  await page
-    .locator(".mobile-tab.search-tab:visible, #searchInputTF:visible")
-    .first()
-    .click();
-  await page.locator(".palette-input").fill("8.01");
-  await page
-    .locator(".palette")
-    .getByText("Classical Mechanics")
-    .first()
-    .click();
+  await pickFromPalette(page, "8.01", "Classical Mechanics");
   const fall = page.locator('[data-cy$="__semester_1"]');
   await fall.click();
   await expect(

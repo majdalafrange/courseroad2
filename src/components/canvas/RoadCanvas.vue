@@ -1,6 +1,7 @@
 <template>
   <div
     class="road-canvas"
+    data-ui-scale
     :class="{ 'is-classic': store.roadLayout === 'classic' }"
     :data-cy="'road_' + roadID"
   >
@@ -76,7 +77,7 @@
             label="Class year"
             data-cy="selectClassYear"
             :model-value="store.userYear"
-            :options="yearOptions"
+            :options="YEAR_OPTIONS"
             @update:model-value="changeYear"
           />
           <BaseCheckbox
@@ -177,6 +178,7 @@ import { useTouchDevice } from "../../composables/useIsMobile";
 import {
   NUM_SEMESTERS,
   YEAR_NAMES,
+  YEAR_OPTIONS,
   baseYear,
   bucketName,
   placementEligibility,
@@ -211,13 +213,6 @@ const emit = defineEmits<{
 const store = useCourseDataStore();
 const isTouch = useTouchDevice();
 
-const yearOptions = [
-  { value: 0, label: "Freshman" },
-  { value: 1, label: "Sophomore" },
-  { value: 2, label: "Junior" },
-  { value: 3, label: "Senior" },
-  { value: 4, label: "Fifth year" },
-];
 const settingsOpen = ref(false);
 
 const baseYearValue = computed(() => baseYear(store.userYear));
@@ -819,38 +814,14 @@ void dragState;
   }
 }
 /* Large monitors: a wider canvas alone just spreads small cards out, so
-   the canvas scales its own type and spacing tokens. The text tokens are
-   copies of tokens.css with the size multiplied: keep them in step. On
-   4K the shell zoom (--app-zoom) multiplies on top of this. */
+   the canvas scales its own type and spacing (tokens.css re-declares
+   them on [data-ui-scale]). On 4K the shell zoom (--app-zoom) multiplies
+   on top of this. */
 @media (min-width: 2200px) {
   .road-canvas {
-    --canvas-scale: 1.15;
-  }
-}
-@media (min-width: 2200px) {
-  .road-canvas {
-    max-width: calc(1500px * var(--canvas-scale));
-    --year-col: calc(92px * var(--canvas-scale));
-
-    --text-heading: 600 calc(1.0625rem * var(--canvas-scale)) / 1.35
-      var(--font-display);
-    --text-body: 400 calc(0.875rem * var(--canvas-scale)) / 1.5 var(--font-text);
-    --text-small: 400 calc(0.78125rem * var(--canvas-scale)) / 1.45
-      var(--font-text);
-    --text-micro: 500 calc(0.6875rem * var(--canvas-scale)) / 1.4
-      var(--font-text);
-    --text-id: 550 calc(0.875rem * var(--canvas-scale)) / 1.4 var(--font-mono);
-    --text-id-small: 550 calc(0.78125rem * var(--canvas-scale)) / 1.35
-      var(--font-mono);
-    --text-id-micro: 550 calc(0.6875rem * var(--canvas-scale)) / 1.3
-      var(--font-mono);
-
-    --space-05: calc(2px * var(--canvas-scale));
-    --space-1: calc(4px * var(--canvas-scale));
-    --space-2: calc(8px * var(--canvas-scale));
-    --space-3: calc(12px * var(--canvas-scale));
-    --space-4: calc(16px * var(--canvas-scale));
-    --space-6: calc(24px * var(--canvas-scale));
+    --ui-scale: 1.15;
+    max-width: calc(1500px * var(--ui-scale));
+    --year-col: calc(92px * var(--ui-scale));
   }
 }
 </style>

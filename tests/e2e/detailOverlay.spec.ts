@@ -9,6 +9,7 @@ import {
   cy,
   mockFireroad,
   openSettings,
+  searchPalette,
   seedLocalRoads,
   seedReturningVisitor,
 } from "./support/app";
@@ -108,12 +109,7 @@ function detailFocus(page: Page): Locator {
 }
 
 async function openFromPalette(page: Page, id: string) {
-  // A phone has only the bottom bar's Add; a desktop has the header field.
-  await page
-    .locator("#searchInputTF:visible, .mobile-tab.search-tab:visible")
-    .first()
-    .click();
-  await page.locator(".palette-input").fill(id);
+  await searchPalette(page, id);
   // Enter opens the detail; a click would arm placement instead.
   await page.keyboard.press("Enter");
 }

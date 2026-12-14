@@ -117,37 +117,10 @@
   --font-text: "Overpass Variable", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Overpass Mono Variable", ui-monospace, Consolas, monospace;
 
-  /* type scale: 1.25 ratio anchored at 14px body */
-  --text-display: 600 1.75rem/1.2 var(--font-display); /* 28px */
-  --text-title: 600 1.375rem/1.25 var(--font-display); /* 22px */
-  --text-heading: 600 1.0625rem/1.35 var(--font-display); /* 17px */
-  --text-body-lg: 400 1rem/1.5 var(--font-text); /* 16px, hero inputs (palette) */
-  --text-body: 400 0.875rem/1.5 var(--font-text); /* 14px */
-  --text-body-strong: 600 0.875rem/1.5 var(--font-text);
-  --text-small: 400 0.78125rem/1.45 var(--font-text); /* 12.5px */
-  --text-micro: 500 0.6875rem/1.4 var(--font-text); /* 11px */
-  /* ids sit one notch above the body scale so they lead the rows they head */
-  --text-id-lg: 600 1.25rem/1.3 var(--font-mono); /* 20px, detail-panel subject id */
-  --text-id: 550 0.875rem/1.4 var(--font-mono); /* 14px, subject ids */
-  --text-id-small: 550 0.78125rem/1.35 var(--font-mono); /* 12.5px */
-  --text-id-micro: 550 0.6875rem/1.3 var(--font-mono); /* 11px */
   /* Overpass opens up slightly at display sizes; tighten anything ≥22px */
   --tracking-tight: -0.01em;
 
-  /* ---------- spacing / radius ---------- */
-  /* --space-05 is for optical nudges only (icon baselines, rail gaps);
-     layout stays on the 4px grid */
-  --space-05: 2px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
+  /* ---------- radius ---------- */
 
   /* Corners cut like paper, not app icons. Chips/pills keep --radius-full
      for contrast. Radius by role (locked, don't flatten to one value):
@@ -196,6 +169,48 @@
   --ease-in: cubic-bezier(0.55, 0.06, 0.68, 0.19);
   --ease-in-out: cubic-bezier(0.6, 0.04, 0.3, 1);
   --ease-settle: cubic-bezier(0.34, 1.36, 0.44, 1);
+}
+
+/* Sizes, declared on :root and again on any [data-ui-scale] element, so an
+   element that sets --ui-scale gets the whole scale resized for its
+   subtree (custom properties resolve where they are declared). */
+:root,
+[data-ui-scale] {
+  /* type scale: 1.25 ratio anchored at 14px body */
+  --text-display: 600 calc(1.75rem * var(--ui-scale, 1)) / 1.2
+    var(--font-display); /* 28px */
+  --text-title: 600 calc(1.375rem * var(--ui-scale, 1)) / 1.25
+    var(--font-display); /* 22px */
+  --text-heading: 600 calc(1.0625rem * var(--ui-scale, 1)) / 1.35
+    var(--font-display); /* 17px */
+  --text-body-lg: 400 calc(1rem * var(--ui-scale, 1)) / 1.5 var(--font-text); /* 16px, hero inputs (palette) */
+  --text-body: 400 calc(0.875rem * var(--ui-scale, 1)) / 1.5 var(--font-text); /* 14px */
+  --text-body-strong: 600 calc(0.875rem * var(--ui-scale, 1)) / 1.5
+    var(--font-text);
+  --text-small: 400 calc(0.78125rem * var(--ui-scale, 1)) / 1.45
+    var(--font-text); /* 12.5px */
+  --text-micro: 500 calc(0.6875rem * var(--ui-scale, 1)) / 1.4 var(--font-text); /* 11px */
+  /* ids sit one notch above the body scale so they lead the rows they head */
+  --text-id-lg: 600 calc(1.25rem * var(--ui-scale, 1)) / 1.3 var(--font-mono); /* 20px, detail-panel subject id */
+  --text-id: 550 calc(0.875rem * var(--ui-scale, 1)) / 1.4 var(--font-mono); /* 14px, subject ids */
+  --text-id-small: 550 calc(0.78125rem * var(--ui-scale, 1)) / 1.35
+    var(--font-mono); /* 12.5px */
+  --text-id-micro: 550 calc(0.6875rem * var(--ui-scale, 1)) / 1.3
+    var(--font-mono); /* 11px */
+
+  /* --space-05 is for optical nudges only (icon baselines, rail gaps);
+     layout stays on the 4px grid */
+  --space-05: calc(2px * var(--ui-scale, 1));
+  --space-1: calc(4px * var(--ui-scale, 1));
+  --space-2: calc(8px * var(--ui-scale, 1));
+  --space-3: calc(12px * var(--ui-scale, 1));
+  --space-4: calc(16px * var(--ui-scale, 1));
+  --space-5: calc(20px * var(--ui-scale, 1));
+  --space-6: calc(24px * var(--ui-scale, 1));
+  --space-8: calc(32px * var(--ui-scale, 1));
+  --space-10: calc(40px * var(--ui-scale, 1));
+  --space-12: calc(48px * var(--ui-scale, 1));
+  --space-16: calc(64px * var(--ui-scale, 1));
 }
 
 /* ---------- light: drafting paper ---------- */

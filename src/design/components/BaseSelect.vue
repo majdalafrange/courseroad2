@@ -86,7 +86,7 @@ const {
   dataCy = undefined,
   ariaLabel = undefined,
 } = defineProps<{
-  options: { value: T; label: string }[];
+  options: readonly { value: T; label: string }[];
   label?: string;
   placeholder?: string;
   hint?: string;
