@@ -14,7 +14,7 @@
           {{ fit.percent }}% complete<template
             v-if="fit.remaining !== undefined"
           >
-            <span class="sep spaced">·</span>{{ fit.progress }} of
+            <span class="sep spaced">,</span>{{ fit.progress }} of
             {{ fit.max }} done</template
           >
         </template>

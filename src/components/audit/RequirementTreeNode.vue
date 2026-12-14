@@ -850,7 +850,8 @@ const crossLit = computed(
   color: var(--base-progress);
 }
 
-/* One line per class: only the title shrinks, and truncates (full text on hover). */
+/* One line per class: only the title shrinks, and truncates (full text on
+   hover; touch wraps it instead, below). */
 .leaf-label {
   flex: 1;
   min-width: 0;
@@ -960,6 +961,11 @@ const crossLit = computed(
   .leaf-actions {
     opacity: 1;
     pointer-events: auto;
+  }
+  /* No hover for the title tooltip either, so long titles wrap. */
+  .leaf-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

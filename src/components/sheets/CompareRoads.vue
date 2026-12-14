@@ -39,14 +39,14 @@
             <span class="sr-only">{{ roads[roadA].name }}:</span>
             <span class="summary-units">{{ unitsA }}</span>
             <span class="summary-label"
-              >units <span class="sep">·</span> {{ programsA }} programs</span
+              >units <span class="sep">,</span> {{ programsA }} programs</span
             >
           </div>
           <div class="summary-col">
             <span class="sr-only">{{ roads[roadB].name }}:</span>
             <span class="summary-units">{{ unitsB }}</span>
             <span class="summary-label"
-              >units <span class="sep">·</span> {{ programsB }} programs</span
+              >units <span class="sep">,</span> {{ programsB }} programs</span
             >
           </div>
         </div>
@@ -82,7 +82,7 @@
         <!-- classes -->
         <section class="compare-section">
           <h3 class="section-label">
-            Classes <span class="sep">·</span> {{ classDiff.shared.length }} in
+            Classes <span class="sep">,</span> {{ classDiff.shared.length }} in
             common
           </h3>
           <div class="diff-cols">

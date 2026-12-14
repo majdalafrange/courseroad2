@@ -559,7 +559,7 @@ export const useConnectionsStore = defineStore("connections", () => {
         arrow,
         direction: edge.arrow,
         reasons: edge.reasons,
-        title: edge.reasons.map((r) => r.label).join(" · "),
+        title: edge.reasons.map((r) => r.label).join(", "),
         active: hood !== undefined && hood.edgeIds.has(edge.id),
         dimmed: hood !== undefined && !hood.edgeIds.has(edge.id),
         entering: enteringEdges.value.has(edge.id),

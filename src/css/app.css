@@ -20,13 +20,25 @@ body {
   margin: 0;
 }
 
-/* Overpass makes U+00B7 a zero-width combining mark; the fallback face
-   draws it as a normal glyph. Keep spaces around it, or use .spaced. */
+/* Inline separator: a drawn dot, not a glyph. The span holds a comma for
+   screen readers and copied text. Keep spaces around it, or use .spaced
+   where the template has none. */
 .sep {
-  font-family: Arial, "Helvetica Neue", sans-serif;
+  display: inline-block;
+  /* em, so it scales with the text (the large-monitor canvas scales
+     its type tokens) */
+  width: 0.22em;
+  height: 0.22em;
+  border-radius: 50%;
+  background: currentColor;
+  /* the comma sits past the box and is clipped */
+  overflow: hidden;
+  text-indent: 1em;
+  vertical-align: middle;
+  margin-inline: 0.15em;
 }
 .sep.spaced {
-  margin-inline: 0.25em;
+  margin-inline: 0.4em;
 }
 
 /* Pointer target at least 24px (WCAG 2.5.8) for a control drawn smaller:

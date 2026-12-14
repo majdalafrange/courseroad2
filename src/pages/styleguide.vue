@@ -95,7 +95,7 @@
         <div class="sg-type-row">
           <code class="sg-type-token">--text-title</code>
           <span style="font: var(--text-title)"
-            >Sophomore Spring <span class="sep">·</span> 48 units</span
+            >Sophomore Spring <span class="sep">,</span> 48 units</span
           >
         </div>
         <div class="sg-type-row">
@@ -112,8 +112,8 @@
         <div class="sg-type-row">
           <code class="sg-type-token">--text-small</code>
           <span style="font: var(--text-small); color: var(--base-ink-2)">
-            Prereq: 6.1200 or 18.062 <span class="sep">·</span> 12 units
-            <span class="sep">·</span> Fall, Spring
+            Prereq: 6.1200 or 18.062 <span class="sep">,</span> 12 units
+            <span class="sep">,</span> Fall, Spring
           </span>
         </div>
         <div class="sg-type-row">
@@ -124,12 +124,15 @@
         </div>
         <div class="sg-type-row">
           <code class="sg-type-token">--text-id</code>
-          <span style="font: var(--text-id)">6.006 · 18.01 · 21M.301</span>
+          <span style="font: var(--text-id)"
+            >6.006 <span class="sep">,</span> 18.01
+            <span class="sep">,</span> 21M.301</span
+          >
         </div>
         <div class="sg-type-row">
           <code class="sg-type-token">--text-id-small</code>
           <span style="font: var(--text-id-small); color: var(--base-ink-3)"
-            >GIR:REST · 6.1210</span
+            >GIR:REST <span class="sep">,</span> 6.1210</span
           >
         </div>
       </div>
@@ -411,7 +414,7 @@
                 >Move 6.006 here?</strong
               >
               <span style="font: var(--text-small); color: var(--base-ink-2)">
-                Offered in spring <span class="sep">·</span> prereqs satisfied
+                Offered in spring <span class="sep">,</span> prereqs satisfied
               </span>
               <BaseButton
                 variant="primary"
@@ -582,7 +585,7 @@
 
     <footer class="sg-footer">
       <span class="sg-small">
-        CourseRoad design language <span class="sep">·</span> tokens in
+        CourseRoad design language <span class="sep">,</span> tokens in
         <code>src/design/tokens.css</code>
       </span>
     </footer>

@@ -194,13 +194,8 @@ const courseData = useCourseDataStore();
 const hostEl = useTemplateRef("hostEl");
 const svgEl = useTemplateRef("svgEl");
 
-/**
- * On-screen px per canvas px. The shell is CSS-zoomed on 4K windows
- * (--app-zoom in tokens.css): pointer coordinates and
- * getBoundingClientRect are on-screen px, while the viewport, the layout
- * and the edge card's position are this canvas's own CSS px. Every place
- * the two meet divides by this. 1 everywhere else.
- */
+/** On-screen px per canvas px, above 1 only in the zoomed 4K shell.
+ *  Pointer and getBoundingClientRect values divide by it to reach layout px. */
 function screenScale(): number {
   const el = hostEl.value;
   if (el === null || el === undefined || el.offsetWidth === 0) {
@@ -761,10 +756,8 @@ onMounted(async () => {
   } else if (store.nodeCount > 0 && !anyNodeVisible()) {
     fit();
   }
-  // In a zoomed shell (4K) Chromium holds the opening animations (the
-  // camera's glide, the seed's bloom) at their start for up to a second,
-  // then plays them late. Later reveals are unaffected. The opening view
-  // has nothing earlier to come from, so there it lands directly.
+  // In the zoomed shell Chromium stalls the opening animations for up to a
+  // second, so the first view lands directly. Later ones play normally.
   if (screenScale() !== 1) {
     stopViewportAnimation();
     skipEntrance.value = true;

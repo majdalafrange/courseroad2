@@ -30,7 +30,7 @@
           >{{ totalUnits }} units</span
         >
         <span v-if="totalUnits > 0" class="meta-dot sep" aria-hidden="true"
-          >·</span
+          >,</span
         >
         <BaseTooltip
           :text="saveState.detail"

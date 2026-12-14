@@ -3,7 +3,7 @@
     <div class="toolbar-left">
       <span class="seed-label"
         ><template v-for="(part, i) in seedParts" :key="part"
-          ><span v-if="i > 0" class="sep spaced">·</span>{{ part }}</template
+          ><span v-if="i > 0" class="sep spaced">,</span>{{ part }}</template
         ></span
       >
     </div>

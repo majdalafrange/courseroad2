@@ -92,7 +92,7 @@
                     v-for="subj in info.expectedHoursQuarter1"
                     :key="subj.subject_id"
                   >
-                    {{ subj.subject_id }} <span class="sep">·</span>
+                    {{ subj.subject_id }} <span class="sep">,</span>
                     {{ subj.hours.toFixed(1) }}h
                   </span>
                   <em
@@ -105,7 +105,7 @@
                     v-for="subj in info.expectedHoursQuarter2"
                     :key="subj.subject_id"
                   >
-                    {{ subj.subject_id }} <span class="sep">·</span>
+                    {{ subj.subject_id }} <span class="sep">,</span>
                     {{ subj.hours.toFixed(1) }}h
                   </span>
                   <em
@@ -118,7 +118,7 @@
                   v-for="subj in info.expectedHoursQuarter1"
                   :key="subj.subject_id"
                 >
-                  {{ subj.subject_id }} <span class="sep">·</span>
+                  {{ subj.subject_id }} <span class="sep">,</span>
                   {{ subj.hours.toFixed(1) }}h
                 </span>
                 <em>{{ info.totalExpectedHours.toFixed(1) }}h total</em>
@@ -313,7 +313,7 @@ const subjectKeys = computed<string[]>(() => {
 
 /** The gauge measures expected hours, not units; its tooltip says so. */
 const gaugeNote =
-  "Expected hours per week. Past the notch at 48h a term is above a typical load; at 60h, where the bar fills, it is a heavy load.";
+  "Expected hours per week. The notch marks a typical load (48h), while a full bar (60h) is heavy.";
 
 /** 60h/week ≈ a death semester; the gauge tops out there. */
 const loadPercent = computed(() =>

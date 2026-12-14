@@ -13,7 +13,7 @@
       <span class="row-title">{{ subject.title }}</span>
       <span class="row-sub">
         <template v-if="subject.old_id"
-          >was {{ subject.old_id }}<span class="sep spaced">·</span></template
+          >was {{ subject.old_id }}<span class="sep spaced">,</span></template
         >
         <template v-if="subject.total_units !== undefined"
           ><span aria-hidden="true">{{ subject.total_units }}u</span
@@ -22,21 +22,21 @@
           ></template
         >
         <template v-if="termBadges">
-          <span class="sep spaced">·</span>{{ termBadges }}
+          <span class="sep spaced">,</span>{{ termBadges }}
         </template>
         <template v-if="subject.rating">
-          <span class="sep spaced">·</span>rated
+          <span class="sep spaced">,</span>rated
           {{ subject.rating.toFixed(1) }}/7
         </template>
         <template v-if="hoursLabel">
-          <span class="sep spaced">·</span
+          <span class="sep spaced">,</span
           ><span aria-hidden="true">{{ hoursLabel }}h/wk</span
           ><span class="sr-only">{{ hoursLabel }} hours per week</span>
         </template>
       </span>
     </span>
     <span v-if="highlighted" class="row-place" aria-hidden="true">
-      <BaseKbd :keys="['Enter']" /> open <span class="sep">·</span>
+      <BaseKbd :keys="['Enter']" /> open <span class="sep">,</span>
       <BaseKbd :keys="['Tab']" />
       place
     </span>

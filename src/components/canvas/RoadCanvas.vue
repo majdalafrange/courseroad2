@@ -20,7 +20,7 @@
             @click="store.cancelAddFromCard()"
           >
             Cancel<template v-if="!isTouch"
-              ><span class="sep spaced">·</span
+              ><span class="sep spaced">,</span
               ><BaseKbd class="placement-keys" :keys="['Esc']"
             /></template>
           </BaseButton>
@@ -44,7 +44,7 @@
             @click="cancelMove"
           >
             Cancel<template v-if="!isTouch"
-              ><span class="sep spaced">·</span
+              ><span class="sep spaced">,</span
               ><BaseKbd class="placement-keys" :keys="['Esc']"
             /></template>
           </BaseButton>
@@ -64,7 +64,7 @@
           >
             <BaseIcon name="calendar" :size="14" class="year-pill-icon" />
             <span class="year-pill-text">
-              {{ termLabelNow }} <span class="sep">·</span>
+              {{ termLabelNow }} <span class="sep">,</span>
               {{ YEAR_NAMES[store.userYear] }}
             </span>
             <span class="sr-only">. Change class year</span>
@@ -818,13 +818,10 @@ void dragState;
     max-width: 1320px;
   }
 }
-/* Large monitors at 100% scale (1440p and up): widening the canvas alone
-   only stretches the same 13px cards across more empty space, so the
-   canvas steps up in size instead. The type and spacing tokens are
-   redefined here, scaled, and the terms and cards inherit them; overlays
-   teleported to <body> keep the normal size. Text tokens are copied from
-   tokens.css with the size multiplied: keep them in step. On 4K the
-   whole shell zooms on top of this (--app-zoom in tokens.css). */
+/* Large monitors: a wider canvas alone just spreads small cards out, so
+   the canvas scales its own type and spacing tokens. The text tokens are
+   copies of tokens.css with the size multiplied: keep them in step. On
+   4K the shell zoom (--app-zoom) multiplies on top of this. */
 @media (min-width: 2200px) {
   .road-canvas {
     --canvas-scale: 1.15;
