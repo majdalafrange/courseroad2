@@ -176,6 +176,11 @@ const pageHeading = computed(() =>
     ? `${modeLabel.value}: ${activeRoadName.value}`
     : modeLabel.value,
 );
+const demo = computed(
+  () =>
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).has("demo"),
+);
 watch(
   pageHeading,
   (heading) => {
@@ -212,7 +217,7 @@ watch(
 watch(
   [shouldShowSettingsNotice, onboardingOpen],
   ([show, onboarding]) => {
-    if (!show || onboarding) {
+    if (!show || onboarding || demo.value) {
       return;
     }
     shouldShowSettingsNotice.value = false;
@@ -475,10 +480,7 @@ onMounted(() => {
 
   // Dev-only demo seed: /road?demo=1, read before routing drops the
   // query. Waits for the catalog (subjectsLoaded).
-  if (
-    import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).has("demo")
-  ) {
+  if (demo.value) {
     // Not immediate: an immediate callback runs before the stop handle exists.
     if (store.subjectsLoaded) {
       seedDemoRoad();
