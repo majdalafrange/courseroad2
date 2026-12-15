@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { createHash } from "node:crypto";
 import { defineConfig, loadEnv, type PluginOption } from "vite";
 import vue from "@vitejs/plugin-vue";
 import VueRouter from "vue-router/vite";
@@ -12,15 +13,25 @@ import { departmentColorsCss } from "./src/design/departmentPalette.ts";
  * build time only; the dev server needs eval and websockets for HMR,
  * which the policy forbids. frame-ancestors and the non-CSP headers
  * cannot be expressed in a meta tag and live in .htaccess alone.
+ * Inline scripts (the analytics init) are allowed by hash, computed from
+ * the page itself; tests/unit/csp.spec.ts holds .htaccess to the same hashes.
  */
 const cspMeta = (mode: string): PluginOption => ({
   name: "csp-meta",
   apply: "build",
-  transformIndexHtml() {
+  transformIndexHtml(html) {
     const fireroad = loadEnv(mode, process.cwd()).VITE_FIREROAD_URL;
+    const inlineHashes = [
+      ...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g),
+    ].map(
+      ([, body]) =>
+        `'sha256-${createHash("sha256").update(body).digest("base64")}'`,
+    );
     const csp = [
       "default-src 'self'",
-      "script-src 'self' https://analytics.mit.edu",
+      ["script-src 'self'", ...inlineHashes, "https://analytics.mit.edu"].join(
+        " ",
+      ),
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",

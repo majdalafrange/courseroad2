@@ -1367,6 +1367,10 @@ watch(
     height: auto;
     min-height: 44px;
   }
+  .subject-chip {
+    min-width: 44px;
+    justify-content: center;
+  }
 }
 
 .facts {
