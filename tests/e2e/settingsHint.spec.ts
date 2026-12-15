@@ -25,7 +25,7 @@ test("a dot marks Settings until it is first opened", async ({
   await expect(page.locator(".base-toast-message")).toHaveCount(0);
   await expect(cy(page, "settingsHintDot")).toBeVisible();
   const settings = cy(page, "settingsButton");
-  await expect(settings).toHaveAccessibleName("Settings: layout and theme");
+  await expect(settings).toHaveAccessibleName("Settings (layout and theme)");
 
   await settings.click();
   const sheet = page.getByRole("dialog", { name: "Settings" });
