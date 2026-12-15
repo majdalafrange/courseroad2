@@ -4,6 +4,7 @@
  */
 
 import { emptyChosenFilters } from "./filters";
+import type { Subject } from "./types";
 
 export interface TokenDef {
   key: string;
@@ -25,12 +26,73 @@ export const REQUIREMENT_TOKENS: Record<string, string> = {
   "CI-HW": "ci-hw",
   "GIR:LAB": "lab",
   "GIR:REST": "rest",
+  "GIR:PHY1": "phy1",
+  "GIR:PHY2": "phy2",
+  "GIR:CHEM": "chem",
+  "GIR:BIOL": "biol",
+  "GIR:CAL1": "cal1",
+  "GIR:CAL2": "cal2",
 };
+
+/** Tokens that find real subjects for a generic (lib/genericCourses.ts).
+ *  A generic CI's bare "HASS" maps to no token. */
+export function genericTokens(subject: Subject): string[] {
+  const requirements = [
+    subject.gir_attribute && `GIR:${subject.gir_attribute}`,
+    subject.communication_requirement,
+    subject.hass_attribute,
+  ];
+  return requirements
+    .map((req) => (req ? REQUIREMENT_TOKENS[req] : undefined))
+    .filter((token): token is string => token !== undefined);
+}
 
 export const TOKEN_DEFS: TokenDef[] = [
   { key: "gir", label: "GIR", group: "girs", index: 0, aliases: ["gir"] },
   { key: "lab", label: "Lab", group: "girs", index: 1, aliases: ["lab"] },
   { key: "rest", label: "REST", group: "girs", index: 2, aliases: ["rest"] },
+  {
+    key: "phy1",
+    label: "Physics I",
+    group: "girs",
+    index: 3,
+    aliases: ["phy1", "physics1"],
+  },
+  {
+    key: "phy2",
+    label: "Physics II",
+    group: "girs",
+    index: 4,
+    aliases: ["phy2", "physics2"],
+  },
+  {
+    key: "chem",
+    label: "Chemistry",
+    group: "girs",
+    index: 5,
+    aliases: ["chem", "chemistry"],
+  },
+  {
+    key: "biol",
+    label: "Biology",
+    group: "girs",
+    index: 6,
+    aliases: ["biol", "biology"],
+  },
+  {
+    key: "cal1",
+    label: "Calculus I",
+    group: "girs",
+    index: 7,
+    aliases: ["cal1", "calc1", "calculus1"],
+  },
+  {
+    key: "cal2",
+    label: "Calculus II",
+    group: "girs",
+    index: 8,
+    aliases: ["cal2", "calc2", "calculus2"],
+  },
   { key: "hass", label: "HASS", group: "hass", index: 0, aliases: ["hass"] },
   {
     key: "hass-a",

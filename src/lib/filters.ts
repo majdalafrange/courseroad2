@@ -380,6 +380,16 @@ export const instructorFilter = new ArrayFilter(
   "OR",
 );
 
+/** Filters 3 to 8 of the GIR group; paletteTokens.ts relies on this order. */
+export const GIR_SUBJECT_ATTRIBUTES = [
+  "PHY1",
+  "PHY2",
+  "CHEM",
+  "BIOL",
+  "CAL1",
+  "CAL2",
+] as const;
+
 /** The seven filter groups of the search UI, in display order. */
 export function buildSearchFilterGroups(): Record<string, FilterGroup> {
   return {
@@ -393,6 +403,12 @@ export function buildSearchFilterGroups(): Record<string, FilterGroup> {
         new RegexFilter("GIR:REST", "REST", ".*(REST|RST2).*", undefined, [
           "gir_attribute",
         ]),
+        ...GIR_SUBJECT_ATTRIBUTES.map(
+          (gir) =>
+            new RegexFilter(`GIR:${gir}`, gir, `^${gir}$`, undefined, [
+              "gir_attribute",
+            ]),
+        ),
       ],
       "OR",
     ),
@@ -482,7 +498,7 @@ export function buildSearchFilterGroups(): Record<string, FilterGroup> {
 /** Blank "nothing selected" state for the seven filter groups. */
 export function emptyChosenFilters(): Record<string, boolean[]> {
   return {
-    girs: [false, false, false],
+    girs: [false, false, false, ...GIR_SUBJECT_ATTRIBUTES.map(() => false)],
     hass: [false, false, false, false, false],
     ci: [false, false, false, false],
     level: [false, false],

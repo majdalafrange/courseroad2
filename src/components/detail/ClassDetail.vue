@@ -203,6 +203,16 @@
       <p v-if="isGeneric" class="detail-note">
         *Hours averaged over all {{ subject.subject_id }} subjects.
       </p>
+      <BaseButton
+        v-if="isGeneric"
+        variant="quiet"
+        class="explore-link"
+        data-cy="findFromGeneric"
+        @click="findForGeneric"
+      >
+        <BaseIcon name="search" :size="14" />
+        Find a {{ genericName }} subject
+      </BaseButton>
 
       <!-- explore connections: not offered on mobile -->
       <BaseButton
@@ -448,7 +458,9 @@ import {
 } from "../../lib/offering";
 import type { Subject } from "../../lib/types";
 import { getSubject } from "../../lib/types";
+import { genericTokens } from "../../lib/paletteTokens";
 import { useCourseDataStore } from "../../stores/courseData";
+import { requestPalette } from "../../stores/palette";
 import { useFavoritesStore } from "../../stores/favorites";
 import { useNotesStore } from "../../stores/notes";
 import { pointerDown } from "../../stores/dragdrop";
@@ -636,6 +648,15 @@ const isGeneric = computed(
     subject.value !== undefined &&
     subject.value.subject_id in store.genericIndex,
 );
+/** "Generic Physics 1 GIR" reads as "Physics 1 GIR". */
+const genericName = computed(
+  () => subject.value?.title.replace(/^Generic /, "") ?? "",
+);
+function findForGeneric() {
+  if (subject.value !== undefined) {
+    requestPalette({ tokens: genericTokens(subject.value) });
+  }
+}
 const inCatalog = computed(
   () =>
     subject.value !== undefined &&
