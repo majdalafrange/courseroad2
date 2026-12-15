@@ -248,6 +248,12 @@
     var(--base-line-strong)
   );
 
+  /* Plan canvas material (after the Alchemist character lattice on the
+     Stratton lawn), drawn by CanvasGlyphs.vue as an SVG pattern. A step
+     off the paper, not a pattern on it: the term cells are opaque, so the
+     field shows only in the gutters. */
+  --canvas-glyph: #e4e7ea;
+
   /* Graph dot lattice, panned and zoomed with the graph. Dots, not lines (a
      line reads as an edge); a dot at the tile origin survives tile halving. */
   --canvas-lattice: radial-gradient(
@@ -366,6 +372,10 @@
     var(--base-ink-3) 55%,
     var(--base-line-strong)
   );
+
+  /* Glyph field on blueprint: lifted just off the background, never up to
+     the hairline, so the field stays behind the cards. */
+  --canvas-glyph: #1a1f28;
 
   /* silver workhorse: MIT gray carries every interactive state in dark,
      so the brand red is never mistaken for an alert */
