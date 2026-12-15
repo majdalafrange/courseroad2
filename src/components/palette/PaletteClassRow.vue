@@ -11,34 +11,24 @@
     <span class="row-id">{{ subject.subject_id }}</span>
     <span class="row-main">
       <span class="row-title">{{ subject.title }}</span>
-      <span class="row-sub">
-        <template v-if="subject.old_id"
-          >was {{ subject.old_id }}<span class="sep spaced">,</span></template
+      <span class="row-sub meta-list">
+        <span v-if="subject.old_id">was {{ subject.old_id }}</span>
+        <span v-if="subject.total_units !== undefined"
+          >{{ subject.total_units }} units</span
         >
-        <template v-if="subject.total_units !== undefined"
-          ><span aria-hidden="true">{{ subject.total_units }}u</span
-          ><span class="sr-only"
-            >{{ subject.total_units }} units</span
-          ></template
+        <span v-if="seasons">{{ seasons }}</span>
+        <span v-if="subject.rating"
+          >rated {{ subject.rating.toFixed(1) }}/7</span
         >
-        <template v-if="termBadges">
-          <span class="sep spaced">,</span>{{ termBadges }}
-        </template>
-        <template v-if="subject.rating">
-          <span class="sep spaced">,</span>rated
-          {{ subject.rating.toFixed(1) }}/7
-        </template>
-        <template v-if="hoursLabel">
-          <span class="sep spaced">,</span
-          ><span aria-hidden="true">{{ hoursLabel }}h/wk</span
-          ><span class="sr-only">{{ hoursLabel }} hours per week</span>
-        </template>
+        <span v-if="hoursLabel"
+          ><span aria-hidden="true">{{ hoursLabel }} h/wk</span
+          ><span class="sr-only">{{ hoursLabel }} hours per week</span></span
+        >
       </span>
     </span>
-    <span v-if="highlighted" class="row-place" aria-hidden="true">
-      <BaseKbd :keys="['Enter']" /> open <span class="sep">,</span>
-      <BaseKbd :keys="['Tab']" />
-      place
+    <span v-if="highlighted" class="row-place meta-list" aria-hidden="true">
+      <span><BaseKbd :keys="['Enter']" /> open</span>
+      <span><BaseKbd :keys="['Tab']" /> place</span>
     </span>
   </BaseComboboxItem>
 </template>
@@ -64,8 +54,15 @@ const emit = defineEmits<{
   (e: "select"): void;
 }>();
 
-const termBadges = computed(() =>
-  offeredSeasonLetters(props.subject).join("/"),
+const SEASON_NAMES: Record<string, string> = {
+  F: "Fall",
+  I: "IAP",
+  S: "Spring",
+};
+const seasons = computed(() =>
+  offeredSeasonLetters(props.subject)
+    .map((letter) => SEASON_NAMES[letter])
+    .join(", "),
 );
 const hoursLabel = computed(() => subjectHoursLabel(props.subject));
 </script>

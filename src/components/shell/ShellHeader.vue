@@ -29,9 +29,6 @@
         <span v-if="totalUnits > 0" class="header-units"
           >{{ totalUnits }} units</span
         >
-        <span v-if="totalUnits > 0" class="meta-dot sep" aria-hidden="true"
-          >,</span
-        >
         <BaseTooltip
           :text="saveState.detail"
           placement="bottom"
@@ -403,20 +400,20 @@ const saveState = computed<SaveState>(() => {
   flex-shrink: 0;
 }
 
+/* units and save state are two readings, set apart by space and ink: the
+   count in ink-2, the state quieter with its own icon */
 .header-meta {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-4);
   font: var(--text-small);
   color: var(--base-ink-3);
   white-space: nowrap;
 }
 .header-units {
+  color: var(--base-ink-2);
   /* tabular digits keep the figure from shifting while it ticks */
   font-variant-numeric: tabular-nums;
-}
-.meta-dot {
-  color: var(--base-line-strong);
 }
 .save-state {
   display: inline-flex;

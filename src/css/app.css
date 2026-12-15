@@ -22,25 +22,20 @@ body {
   margin: 0;
 }
 
-/* Inline separator: a drawn dot, not a glyph. The span holds a comma for
-   screen readers and copied text. Keep spaces around it, or use .spaced
-   where the template has none. */
-.sep {
-  display: inline-block;
-  /* em, so it scales with the text (the large-monitor canvas scales
-     its type tokens) */
-  width: 0.22em;
-  height: 0.22em;
-  border-radius: 50%;
-  background: currentColor;
-  /* the comma sits past the box and is clipped */
-  overflow: hidden;
-  text-indent: 1em;
-  vertical-align: middle;
-  margin-inline: 0.15em;
+/* A run of short details ("12 units", "Fall, Spring", "14 h/wk"). Items
+   sit apart by space alone, never a drawn dot or bullet: the details
+   are already short phrases, and space is enough to tell them apart.
+   Each later item carries a comma in its alt text, so a screen reader
+   still pauses between them. Children must be elements (spans), written
+   one per line so Vue drops the whitespace between them. */
+.meta-list > * {
+  white-space: nowrap;
 }
-.sep.spaced {
-  margin-inline: 0.4em;
+.meta-list > * + * {
+  margin-inline-start: 0.75em;
+}
+.meta-list > * + *::before {
+  content: "" / ", ";
 }
 
 /* Pointer target at least 24px (WCAG 2.5.8) for a control drawn smaller:

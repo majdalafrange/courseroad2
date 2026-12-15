@@ -8,14 +8,12 @@
         <span v-if="fit.onRoad" class="row-tag">On your road</span>
       </span>
       <span v-if="fit.subtitle" class="row-sub">{{ fit.subtitle }}</span>
-      <span class="row-meta">
-        <template v-if="fit.complete">Complete</template>
+      <span class="row-meta meta-list">
+        <span v-if="fit.complete">Complete</span>
         <template v-else>
-          {{ fit.percent }}% complete<template
-            v-if="fit.remaining !== undefined"
-          >
-            <span class="sep spaced">,</span>{{ fit.progress }} of
-            {{ fit.max }} done</template
+          <span>{{ fit.percent }}% complete</span>
+          <span v-if="fit.remaining !== undefined"
+            >{{ fit.progress }} of {{ fit.max }} done</span
           >
         </template>
       </span>

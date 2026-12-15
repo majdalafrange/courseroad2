@@ -45,12 +45,12 @@
         <div v-if="!compact" class="node-title" :title="node.subject.title">
           {{ node.subject.title }}
         </div>
-        <div v-if="!compact && facts.length" class="node-facts">
-          <template v-for="(fact, i) in facts" :key="fact.text"
-            ><span v-if="i > 0" class="sep spaced">,</span
-            ><span :class="{ 'fact-warn': fact.warn }">{{
-              fact.text
-            }}</span></template
+        <div v-if="!compact && facts.length" class="node-facts meta-list">
+          <span
+            v-for="fact in facts"
+            :key="fact.text"
+            :class="{ 'fact-warn': fact.warn }"
+            >{{ fact.text }}</span
           >
         </div>
       </div>

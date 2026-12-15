@@ -1,11 +1,7 @@
 <template>
   <div class="toolbar">
     <div class="toolbar-left">
-      <span class="seed-label"
-        ><template v-for="(part, i) in seedParts" :key="part"
-          ><span v-if="i > 0" class="sep spaced">,</span>{{ part }}</template
-        ></span
-      >
+      <span class="seed-label">{{ seedLabel }}</span>
     </div>
 
     <BaseToggleGroupRoot
@@ -84,17 +80,17 @@ function setShownLayers(next: string[]) {
   }
 }
 
-const seedParts = computed((): string[] => {
+const seedLabel = computed((): string => {
   const count = store.seed.subjectIds.length;
   if (store.seed.origin === "road") {
     return count === 0
-      ? ["No subjects yet"]
-      : ["From your road", `${count} ${count === 1 ? "subject" : "subjects"}`];
+      ? "No subjects yet"
+      : `${count} ${count === 1 ? "subject" : "subjects"} from your road`;
   }
   if (store.seed.origin === "subject" || store.seed.origin === "manual") {
-    return [`From ${store.seed.subjectIds[0] ?? ""}`];
+    return `From ${store.seed.subjectIds[0] ?? ""}`;
   }
-  return [];
+  return "";
 });
 </script>
 

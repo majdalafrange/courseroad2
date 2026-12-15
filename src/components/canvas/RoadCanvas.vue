@@ -20,10 +20,11 @@
             variant="ghost"
             @click="store.cancelAddFromCard()"
           >
-            Cancel<template v-if="!isTouch"
-              ><span class="sep spaced">,</span
-              ><BaseKbd class="placement-keys" :keys="['Esc']"
-            /></template>
+            Cancel<BaseKbd
+              v-if="!isTouch"
+              class="placement-keys"
+              :keys="['Esc']"
+            />
           </BaseButton>
         </div>
       </Transition>
@@ -44,10 +45,11 @@
             data-cy="cancelMove"
             @click="cancelMove"
           >
-            Cancel<template v-if="!isTouch"
-              ><span class="sep spaced">,</span
-              ><BaseKbd class="placement-keys" :keys="['Esc']"
-            /></template>
+            Cancel<BaseKbd
+              v-if="!isTouch"
+              class="placement-keys"
+              :keys="['Esc']"
+            />
           </BaseButton>
         </div>
       </Transition>
@@ -64,9 +66,9 @@
             @click="settingsOpen = !settingsOpen"
           >
             <BaseIcon name="calendar" :size="14" class="year-pill-icon" />
-            <span class="year-pill-text">
-              {{ termLabelNow }} <span class="sep">,</span>
-              {{ YEAR_NAMES[store.userYear] }}
+            <span class="year-pill-text meta-list">
+              <span>{{ YEAR_NAMES[store.userYear] }}</span>
+              <span class="year-pill-term">{{ termLabelNow }}</span>
             </span>
             <span class="sr-only">. Change class year</span>
             <BaseIcon name="chevronDown" :size="12" class="year-pill-icon" />
@@ -683,6 +685,9 @@ void dragState;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.year-pill-term {
+  color: var(--base-ink-3);
+}
 .year-pill-icon {
   flex-shrink: 0;
 }
@@ -725,7 +730,7 @@ void dragState;
   font: var(--text-body);
 }
 .placement-keys {
-  color: var(--text-body);
+  margin-inline-start: var(--space-2);
 }
 .placement-id {
   /* inherits the banner's inverted ink; the accent on this near-black bar

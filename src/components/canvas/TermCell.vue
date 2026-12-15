@@ -165,9 +165,10 @@
                   <span
                     v-for="subj in info.expectedHoursQuarter1"
                     :key="subj.subject_id"
+                    class="hours-row"
                   >
-                    {{ subj.subject_id }} <span class="sep">,</span>
-                    {{ subj.hours.toFixed(1) }}h
+                    <span>{{ subj.subject_id }}</span>
+                    <span>{{ subj.hours.toFixed(1) }}h</span>
                   </span>
                   <em
                     >{{ info.totalExpectedHoursQuarter1.toFixed(1) }}h total</em
@@ -178,9 +179,10 @@
                   <span
                     v-for="subj in info.expectedHoursQuarter2"
                     :key="subj.subject_id"
+                    class="hours-row"
                   >
-                    {{ subj.subject_id }} <span class="sep">,</span>
-                    {{ subj.hours.toFixed(1) }}h
+                    <span>{{ subj.subject_id }}</span>
+                    <span>{{ subj.hours.toFixed(1) }}h</span>
                   </span>
                   <em
                     >{{ info.totalExpectedHoursQuarter2.toFixed(1) }}h total</em
@@ -191,9 +193,10 @@
                 <span
                   v-for="subj in info.expectedHoursQuarter1"
                   :key="subj.subject_id"
+                  class="hours-row"
                 >
-                  {{ subj.subject_id }} <span class="sep">,</span>
-                  {{ subj.hours.toFixed(1) }}h
+                  <span>{{ subj.subject_id }}</span>
+                  <span>{{ subj.hours.toFixed(1) }}h</span>
                 </span>
                 <em>{{ info.totalExpectedHours.toFixed(1) }}h total</em>
               </template>
@@ -1183,6 +1186,13 @@ const placementAriaLabel = computed(() => {
   color: inherit;
   opacity: 0.75;
   font-style: normal;
+}
+/* one subject's hours: id left, figure right, so the column of hours
+   adds up by eye */
+.hours-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 .hours-quarter {
   display: flex;
