@@ -10,7 +10,7 @@
 
     <BaseToggleGroupRoot
       class="toolbar-center"
-      aria-label="Edge filters"
+      aria-label="Graph layers"
       :model-value="shownLayers"
       @update:model-value="setShownLayers"
     >
@@ -19,7 +19,7 @@
           size="sm"
           variant="ghost"
           class="legend-item t-prereq"
-          :title="`${store.hiddenTypes.has('prereq') ? 'Show' : 'Hide'} prerequisite edges`"
+          :title="`${store.hiddenTypes.has('prereq') ? 'Show' : 'Hide'} prerequisite lines`"
         >
           <span class="swatch" aria-hidden="true" />
           <span class="legend-text">Prerequisite</span>
@@ -30,21 +30,21 @@
           size="sm"
           variant="ghost"
           class="legend-item"
-          :title="`${store.showRowLabels ? 'Hide' : 'Show'} row labels`"
+          :title="`${store.showRowLabels ? 'Hide' : 'Show'} term labels`"
         >
-          <span class="legend-text">Labels</span>
+          <span class="legend-text">Term labels</span>
         </BaseButton>
       </BaseToggleGroupItem>
     </BaseToggleGroupRoot>
 
     <div class="toolbar-right">
       <BaseButton size="sm" variant="ghost" @click="store.tidy()">
-        Arrange view
+        Tidy layout
       </BaseButton>
       <!-- One keeps the starting subjects, the other replaces them; the
            names say which. -->
       <BaseButton size="sm" variant="ghost" @click="store.reset()">
-        Remove unpinned classes
+        Remove unpinned subjects
       </BaseButton>
       <BaseButton
         size="sm"
@@ -52,7 +52,7 @@
         data-cy="connectionsReseed"
         @click="store.reseedFromRoad()"
       >
-        Full reset
+        Restart from road
       </BaseButton>
     </div>
   </div>

@@ -125,7 +125,7 @@
           <section v-if="groups.unranked.length" class="fit-section">
             <h3 class="fit-section-head">No progress reported</h3>
             <p class="fit-section-note">
-              FireRoad returned no percentage for these, so they aren't ranked.
+              These don't report a percentage, so they aren't ranked.
             </p>
             <div
               v-for="row in groups.unranked"
@@ -148,7 +148,7 @@
           </section>
 
           <p v-if="fit.status === 'ready' && !anyResults" class="fit-empty">
-            FireRoad returned no results.
+            No results came back. Try again.
           </p>
         </template>
       </div>

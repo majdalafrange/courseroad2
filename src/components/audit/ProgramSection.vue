@@ -49,7 +49,7 @@
                   >{{ percent }}% complete</template
                 >
                 <template v-else-if="failed">Progress didn't load</template>
-                <template v-else-if="tree === null">Computing...</template>
+                <template v-else-if="tree === null">Loading progress...</template>
               </span>
             </span>
           </button>
@@ -61,7 +61,7 @@
         size="sm"
         class="program-retry"
         data-cy="programRetryButton"
-        :aria-label="`Retry computing ${title}`"
+        :aria-label="`Retry loading ${title}`"
         @click.stop="retry"
       >
         Retry

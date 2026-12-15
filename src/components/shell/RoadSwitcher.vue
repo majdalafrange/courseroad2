@@ -191,7 +191,7 @@ function classCount(roadId: string): number {
 
 function classCountLabel(roadId: string): string {
   const count = classCount(roadId);
-  return count === 1 ? ", 1 class" : `, ${count} classes`;
+  return count === 1 ? ", 1 subject" : `, ${count} subjects`;
 }
 
 function pick(roadId: string) {

@@ -66,7 +66,7 @@ describe("SuggestionStrip explanation control", () => {
     const popover = document.querySelector(".base-popover");
     expect(popover).not.toBeNull();
     // the copy names the mechanism and the one network dependency
-    expect(popover?.textContent).toContain("unsatisfied requirement and are");
+    expect(popover?.textContent).toContain("requirement you still need");
     expect(control.attributes("aria-expanded")).toBe("true");
 
     // Reka UI's dismissable layer listens on window. The close runs

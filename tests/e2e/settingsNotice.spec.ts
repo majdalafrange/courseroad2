@@ -46,7 +46,7 @@ test("an old-app user hears why the layout is classic", async ({
   await page.goto("/");
   await expect(
     page.locator(".base-toast-message", {
-      hasText: "Your plan uses the classic layout",
+      hasText: "Your road uses the classic layout",
     }),
   ).toBeVisible();
 });

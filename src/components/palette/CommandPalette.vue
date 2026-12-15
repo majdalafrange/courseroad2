@@ -1,7 +1,7 @@
 <template>
   <BaseSheet
     v-model="isOpen"
-    label="Search classes and commands"
+    label="Search subjects and commands"
     width="640px"
     placement="top"
     :close-button="false"
@@ -35,8 +35,8 @@
             v-model="query"
             class="palette-input"
             data-cy="classSearchInput"
-            placeholder="Search classes, filters, commands..."
-            aria-label="Search classes, filters, and commands"
+            placeholder="Search subjects, filters, commands..."
+            aria-label="Search subjects, filters, and commands"
             aria-describedby="paletteHelp"
             spellcheck="false"
             @keydown="onInputKeydown"
@@ -45,8 +45,8 @@
         <BaseKbd class="palette-kbd" :keys="['esc']" aria-hidden="true" />
       </div>
       <span id="paletteHelp" hidden>
-        Up and down arrows move through the results. Enter opens a class or runs
-        a command; Tab places the class on your road.
+        Up and down arrows move through the results. Enter opens a subject or runs
+        a command; Tab places the subject on your road.
       </span>
       <div class="sr-only" role="status">{{ resultSummary }}</div>
 
@@ -86,7 +86,7 @@
           v-if="showAuditSuggestions"
           label-class="palette-section"
         >
-          <template #label>From your audit</template>
+          <template #label>From your progress</template>
           <BaseComboboxItem
             v-for="suggestion in auditSuggestions"
             :key="suggestion.label"
@@ -110,7 +110,7 @@
           label-class="palette-section"
         >
           <template #label>
-            Classes
+            Subjects
             <span v-if="resultOverflow > 0" class="section-note">
               (showing {{ classResults.length }} of
               {{ classResults.length + resultOverflow }}, keep typing)
@@ -343,10 +343,10 @@ const baseActions = computed<PaletteAction[]>(() => {
       run: () => emit("action", "create-road"),
     },
     {
-      label: "New custom activity",
+      label: "New custom subject",
       detail: "Cross-registered subjects, PE, etc.",
       icon: "pencil",
-      keywords: "custom activity urop create new class",
+      keywords: "custom subject activity urop create new class",
       run: () => emit("action", "new-custom-activity"),
     },
     {
@@ -646,7 +646,7 @@ function describeResults(): string {
     }
     if (showAuditSuggestions.value) {
       parts.push(
-        `${auditSuggestions.value.length} suggestions from your audit`,
+        `${auditSuggestions.value.length} suggestions from your progress`,
       );
     }
     return parts.join(", ");
@@ -660,8 +660,8 @@ function describeResults(): string {
   if (classes > 0) {
     parts.push(
       resultOverflow.value > 0
-        ? `${classes + resultOverflow.value} classes, showing ${classes}`
-        : `${classes} ${classes === 1 ? "class" : "classes"}`,
+        ? `${classes + resultOverflow.value} subjects, showing ${classes}`
+        : `${classes} ${classes === 1 ? "subject" : "subjects"}`,
     );
   }
   if (actions > 0) {

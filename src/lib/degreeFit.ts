@@ -123,7 +123,7 @@ export function toFit(
     return {
       ...base,
       unranked: "fetch-failed",
-      error: "FireRoad returned an unreadable response",
+      error: "Couldn't check this one. Try again in a moment.",
     };
   }
 

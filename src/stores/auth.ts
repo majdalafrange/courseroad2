@@ -788,7 +788,7 @@ export const useAuthStore = defineStore("auth", {
           toast.warn(
             dropped === 1
               ? "A saved road couldn't be read"
-              : `We couldn't read ${dropped} saved roads`,
+              : `${dropped} saved roads couldn't be read`,
             restoredCount > 0
               ? "The others loaded."
               : "Starting with an empty road.",

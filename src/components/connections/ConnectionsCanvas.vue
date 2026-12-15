@@ -76,7 +76,7 @@
     </svg>
 
     <span id="graphNodeKeys" hidden>
-      Enter expands. O opens the class, A adds it to a term, P pins it, C
+      Enter expands. O opens the subject, A adds it to a term, P pins it, C
       collapses what it revealed, Delete removes it from the graph.
     </span>
 
@@ -100,8 +100,11 @@
           </template>
           {{ edgeCardIds[1] }}</span
         >
-        <span v-if="edgeCard.edge.crossing" class="edge-card-crossing"
-          >Crossing</span
+        <span
+          v-if="edgeCard.edge.crossing"
+          class="edge-card-crossing"
+          title="Connects two different departments"
+          >Cross-dept.</span
         >
       </div>
       <ul class="edge-card-reasons">

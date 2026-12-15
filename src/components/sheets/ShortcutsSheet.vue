@@ -44,7 +44,7 @@ const groups: { title: string; note?: string; rows: Row[] }[] = [
   {
     title: "Anywhere",
     rows: [
-      { keys: [withMod("K")], action: "Add classes" },
+      { keys: [withMod("K")], action: "Add subjects" },
       { keys: [withMod("Z")], action: "Undo" },
       {
         keys: isMac()
@@ -56,18 +56,18 @@ const groups: { title: string; note?: string; rows: Row[] }[] = [
     ],
   },
   {
-    title: "A class card",
-    note: "With a card focused on the plan.",
+    title: "A subject card",
+    note: "With a card focused on your road.",
     rows: [
-      { keys: [["Enter"]], action: "Open the class" },
-      { keys: [["Arrow keys"]], action: "Go to the next class" },
+      { keys: [["Enter"]], action: "Open the subject" },
+      { keys: [["Arrow keys"]], action: "Go to the next subject" },
       { keys: [["M"]], action: "Move it to another term" },
       { keys: [["N"]], action: "Add or edit its note" },
       { keys: [["Delete"], ["Backspace"]], action: "Remove it" },
     ],
   },
   {
-    title: "Moving a class",
+    title: "Moving a subject",
     note: "After M on a card.",
     rows: [
       { keys: [["Arrow keys"]], action: "Choose a term" },
@@ -76,10 +76,10 @@ const groups: { title: string; note?: string; rows: Row[] }[] = [
   },
   {
     title: "Explore",
-    note: "With a class focused in the graph.",
+    note: "With a subject focused in the graph.",
     rows: [
       { keys: [["Enter"]], action: "Show or hide its connections" },
-      { keys: [["O"]], action: "Open the class" },
+      { keys: [["O"]], action: "Open the subject" },
       { keys: [["A"]], action: "Add it to your road" },
       { keys: [["P"]], action: "Pin it" },
       { keys: [["C"]], action: "Collapse its connections" },

@@ -220,7 +220,7 @@ watch(
     const classic = store.roadLayout === "classic";
     const id = toast.show(
       classic
-        ? "Your plan uses the classic layout"
+        ? "Your road uses the classic layout"
         : "Layout and theme are in Settings",
       {
         detail: classic
@@ -417,7 +417,7 @@ function seedFromOnboarding(payload: {
     payload.year === 0 ? "Starting plan added" : "Road set up",
     payload.year === 0
       ? "Freshman GIRs are in place. Move or swap them as you like."
-      : `Terms start empty. Press ${shortcutLabel("K")} to add classes.`,
+      : `Terms start empty. Press ${shortcutLabel("K")} to add subjects.`,
   );
 }
 

@@ -57,7 +57,7 @@ describe("ProgramSection failure state", () => {
       props: { programKey: "major18", tree: null },
     });
     expect(wrapper.text()).toContain("Progress didn't load");
-    expect(wrapper.text()).not.toContain("Computing...");
+    expect(wrapper.text()).not.toContain("Loading progress...");
 
     await wrapper.find('[data-cy="programRetryButton"]').trigger("click");
     // The retry recomputes exactly this program (the default road exists,
@@ -70,13 +70,13 @@ describe("ProgramSection failure state", () => {
     wrapper = mount(ProgramSection, {
       props: { programKey: "major6-3", tree: null },
     });
-    expect(wrapper.text()).toContain("Computing...");
+    expect(wrapper.text()).toContain("Loading progress...");
     expect(wrapper.text()).not.toContain("Progress didn't load");
   });
 });
 
 /**
- * The header's sub-label names the state the tree is in. "Computing..."
+ * The header's sub-label names the state the tree is in. "Loading progress..."
  * belongs to a program whose tree has not arrived; once it has, a percent
  * FireRoad reports as "N/A", or one that is not a number, is not stated,
  * and the ring draws no arc for it.

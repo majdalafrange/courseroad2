@@ -90,12 +90,12 @@
         variant="field"
         class="search-trigger"
         data-cy="classSearchInput"
-        aria-label="Add classes"
+        aria-label="Add subjects"
         :aria-keyshortcuts="isMac() ? 'Meta+K' : 'Control+K'"
         @click.stop="emit('open-search')"
       >
         <BaseIcon name="search" :size="14" />
-        <span class="search-trigger-text">Add classes</span>
+        <span class="search-trigger-text">Add subjects</span>
         <BaseKbd
           class="search-trigger-kbd"
           :keys="paletteKeys.keys"

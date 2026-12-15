@@ -166,7 +166,7 @@
           variant="ghost"
           size="xs"
           icon-only
-          :aria-label="`Find classes for ${leafName}`"
+          :aria-label="`Find subjects for ${leafName}`"
           @click.stop="findClasses"
           @pointerdown.stop
         >
@@ -204,12 +204,11 @@
           <div class="petition-pop" @click.stop @pointerdown.stop>
             <template v-if="node['plain-string']">
               <strong class="info-title"
-                >Manual Progress: {{ branchTitle }}</strong
+                >Manual progress: {{ branchTitle }}</strong
               >
               <template v-if="choosable">
                 <p class="info-desc">
-                  Because this requirement is custom to the individual, select
-                  what subjects fulfill this requirement.
+                  Pick the subjects that count toward this requirement.
                 </p>
                 <div class="petition-courses" data-cy="chooseSubjects">
                   <BaseCheckbox
@@ -225,7 +224,7 @@
                     </span>
                   </BaseCheckbox>
                   <span v-if="!planSubjectIds.length" class="info-desc"
-                    >No classes on the road yet.</span
+                    >No subjects on the road yet.</span
                   >
                 </div>
                 <div class="petition-actions">
@@ -250,15 +249,12 @@
                   </BaseButton>
                 </div>
                 <p class="info-desc">
-                  Alternatively, manually enter how many subjects from this
-                  requirement you have completed for your degree.
+                  Or enter how many you've completed.
                 </p>
               </template>
               <template v-else>
                 <p class="info-desc">
-                  Because this requirement is custom to the individual, you have
-                  to manually enter how many units of this requirement you have
-                  completed for your degree.
+                  Enter how many units of this requirement you've completed.
                 </p>
               </template>
               <div class="manual-row">
@@ -278,7 +274,7 @@
             <template v-else>
               <strong class="info-title">Petition this requirement</strong>
               <p class="info-desc">
-                Substitute classes from your plan, or ignore the requirement
+                Substitute subjects from your road, or ignore the requirement
                 entirely.
               </p>
               <div class="petition-courses">
@@ -292,7 +288,7 @@
                   <span class="leaf-req">{{ id }}</span>
                 </BaseCheckbox>
                 <span v-if="!planSubjectIds.length" class="info-desc"
-                  >No classes on the road yet.</span
+                  >No subjects on the road yet.</span
                 >
               </div>
               <div class="petition-actions">

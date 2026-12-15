@@ -50,11 +50,13 @@ function describeError(error: unknown): string {
     // this reads `data` only when it is already a short string.
     const body = response.data;
     if (typeof body === "string" && body.length > 0 && body.length <= 200) {
-      return `${response.status}: ${body}`;
+      console.warn(`Degree fit check failed (${response.status}): ${body}`);
+    } else {
+      console.warn(`Degree fit check failed (${response.status})`);
     }
-    return `FireRoad responded ${response.status}`;
+    return "Couldn't check this one. Try again in a moment.";
   }
-  return "No response from FireRoad";
+  return "Couldn't reach FireRoad. Check your connection and try again.";
 }
 
 /** Run `task` over `items`, at most `limit` at a time, in order. */
@@ -149,7 +151,7 @@ export const useDegreeFitStore = defineStore("degreeFit", () => {
     const road = courseData.activeRoadObject;
     if (road === undefined) {
       status.value = "error";
-      error.value = "No road is open";
+      error.value = "Open a road to check it.";
       return;
     }
 
@@ -178,7 +180,7 @@ export const useDegreeFitStore = defineStore("degreeFit", () => {
           return;
         }
         status.value = "error";
-        error.value = "The program list did not load";
+        error.value = "The list of majors and minors didn't load.";
         return;
       }
     }
@@ -189,7 +191,7 @@ export const useDegreeFitStore = defineStore("degreeFit", () => {
     const programs = scannablePrograms(audit.reqList);
     if (programs.length === 0) {
       status.value = "error";
-      error.value = "FireRoad listed no majors or minors";
+      error.value = "No majors or minors are available.";
       return;
     }
 

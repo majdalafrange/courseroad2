@@ -7,7 +7,7 @@ test.beforeEach(async ({ context, page }) => {
 
 test("adding a program shows its audit progress", async ({ page }) => {
   await page
-    .getByRole("button", { name: /Add a major or minor|Pick your majors/ })
+    .getByRole("button", { name: /Add a program|Pick your programs/ })
     .click();
   await page.locator('[data-cy="addProgrammajor6-3"]').click();
   await expect(
@@ -37,12 +37,12 @@ test("a program whose percent is N/A keeps a full-height header", async ({
   );
   for (const key of ["major6-3", "minor18"]) {
     await page
-      .getByRole("button", { name: /Add a major or minor|Pick your majors/ })
+      .getByRole("button", { name: /Add a program|Pick your programs/ })
       .click();
     await page.locator(`[data-cy="addProgram${key}"]`).click();
   }
 
-  // No percent and no "Computing..." for N/A, and no shorter header.
+  // No percent and no "Loading progress..." for N/A, and no shorter header.
   const subs = page.locator(".program-sub");
   await expect(subs).toHaveText(["50% complete", "", "40% complete"]);
   const heads = page.locator(".program-head");

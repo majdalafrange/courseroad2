@@ -3,7 +3,7 @@
     <SuggestionStrip @see-all="onSeeAll" />
 
     <div class="picker">
-      <BasePopover v-model="pickerOpen" label="Add a major or minor">
+      <BasePopover v-model="pickerOpen" label="Add a program">
         <template #anchor="{ triggerProps }">
           <BaseButton
             size="sm"
@@ -14,8 +14,8 @@
             <BaseIcon name="plus" :size="13" />
             <span>{{
               selectedReqs.length
-                ? "Add a major or minor"
-                : "Pick your majors and minors"
+                ? "Add a program"
+                : "Pick your programs"
             }}</span>
           </BaseButton>
         </template>
@@ -24,7 +24,7 @@
             ref="pickerInput"
             v-model="pickerQuery"
             placeholder="Majors, minors, GIRs..."
-            aria-label="Search majors, minors, and GIRs"
+            aria-label="Search programs"
             @keydown.esc.stop="pickerOpen = false"
           />
           <div class="picker-list">
@@ -96,7 +96,7 @@
 
     <!-- Past terms left empty would read as 0% done, not as unplanned. -->
     <p v-if="missingPastClasses" class="audit-note" role="note">
-      Progress counts only classes on your road. Add the ones you've already
+      Progress counts only subjects on your road. Add the ones you've already
       taken to your earlier terms.
     </p>
 

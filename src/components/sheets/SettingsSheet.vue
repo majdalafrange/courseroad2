@@ -150,26 +150,26 @@ const settings = computed<Setting[]>(() => [
         value: "hover",
         label: "On hover",
         detail:
-          "Pointing at a class lights up its prerequisites and what it unlocks",
+          "Pointing at a subject lights up its prerequisites and what it unlocks",
         icon: "pointer",
       },
       {
         value: "open",
         label: "Selected",
-        detail: "Only for the class open in the detail panel",
+        detail: "Only for the subject open in the detail panel",
         icon: "panelRight",
       },
       {
         value: "off",
         label: "Off",
-        detail: "Class details still list prerequisites and what they unlock",
+        detail: "Subject details still list prerequisites and what they unlock",
         icon: "eyeOff",
       },
     ],
   },
   {
     id: "panelSide",
-    label: "Audit & connections panel",
+    label: "Progress & connections panel",
     value: store.panelSide,
     set: persisted("panelSide", store.setPanelSide),
     disabledHint: isMobile.value

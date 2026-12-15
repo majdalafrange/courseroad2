@@ -156,13 +156,13 @@ const note = computed(() => {
   }
   if (r.kind === "ready-after") {
     return r.term >= NUM_SEMESTERS
-      ? "Prereqs finish after your current plan."
+      ? "Prereqs finish after your last term."
       : `Prereqs complete from ${store.termName(r.term)}, marked below.`;
   }
   if (r.kind === "missing") {
     const listed = r.missing.slice(0, 4).join(", ");
     const more = r.missing.length > 4 || r.approximate ? " + more" : "";
-    return `Your plan is missing prereqs: ${listed}${more}.`;
+    return `Your road is missing prereqs: ${listed}${more}.`;
   }
   return undefined;
 });

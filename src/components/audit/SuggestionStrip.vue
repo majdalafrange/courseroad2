@@ -21,8 +21,8 @@
             </BaseButton>
           </template>
           <p class="strip-explain">
-            These are the subjects with the best course evaluations that satisfy
-            an unsatisfied requirement and are offered next term.
+            The highest-rated subjects offered next term that count toward a
+            requirement you still need.
           </p>
         </BasePopover>
       </div>
@@ -64,7 +64,7 @@
         <BaseButton
           variant="link"
           size="sm"
-          :aria-label="`See all classes for: ${suggestion.headline}`"
+          :aria-label="`See all subjects for: ${suggestion.headline}`"
           @click="emit('see-all', suggestion.tokens)"
         >
           See all

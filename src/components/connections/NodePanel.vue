@@ -90,7 +90,7 @@
         <BaseButton
           v-if="isExpanded && hasMore"
           size="sm"
-          title="Hide the connections this node revealed"
+          title="Hide the subjects this one revealed"
           @click="store.collapse(store.selectedId!)"
         >
           Collapse
@@ -124,7 +124,7 @@
     <!-- with nothing selected, the anchors are the way in -->
     <div v-if="!subject && anchors.length" class="panel-body">
       <div class="panel-section">
-        Starting points
+        Starting subjects
         <span class="section-count">{{ anchors.length }}</span>
       </div>
       <ul class="neighbor-list">
@@ -186,7 +186,7 @@
                       v-if="n.crossing"
                       class="cross-flag"
                       title="Connects a different department"
-                      >Crossing</span
+                      >Cross-dept.</span
                     >
                     <span
                       v-if="n.onCanvas"
@@ -344,7 +344,7 @@ const headFacts = computed<Fact[]>(() => {
   if (node?.status) {
     out.push({ text: node.status === "taken" ? "Taken" : "Planned" });
   } else if (node?.anchor) {
-    out.push({ text: "Starting point" });
+    out.push({ text: "Starting subject" });
   }
   const readiness = selectedReadiness.value;
   if (readiness !== undefined) {

@@ -55,7 +55,7 @@ describe("CustomClass defaults", () => {
     await wrapper.vm.$nextTick();
 
     const addButton = [...document.querySelectorAll("button")].find((button) =>
-      button.textContent?.includes("Add activity"),
+      button.textContent?.includes("Add subject"),
     );
     expect(addButton).toBeDefined();
     addButton!.click();

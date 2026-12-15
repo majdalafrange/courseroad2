@@ -361,7 +361,7 @@ function beginKeyboardMove(semester: number, index: number) {
   const targets = eligibleMoveTargets.value;
   const first = targets.find((t) => t > semester) ?? targets[0] ?? null;
   if (first === null) {
-    const message = `${moveSourceSubjectId.value ?? "This class"} has no other term it can go in.`;
+    const message = `${moveSourceSubjectId.value ?? "This subject"} has no other term it can go in.`;
     endKeyboardMove();
     announce(message);
     toast.warn(message);

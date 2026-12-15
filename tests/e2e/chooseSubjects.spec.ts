@@ -190,7 +190,7 @@ test("a text-only elective searches its branch's department", async ({
   // Row actions show on hover.
   await cy(page, "auditItemmajor18gm.1.0").hover();
   await page
-    .getByRole("button", { name: /^Find classes for 6 subjects/ })
+    .getByRole("button", { name: /^Find subjects for 6 subjects/ })
     .click();
   await expect(page.locator(".palette-input")).toHaveValue("18.");
 });

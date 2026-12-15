@@ -39,7 +39,7 @@ async function starFromDetail(page: Page, id: string) {
 async function openPalette(page: Page) {
   await page.keyboard.press("ControlOrMeta+k");
   const input = page.getByRole("combobox", {
-    name: "Search classes, filters, and commands",
+    name: "Search subjects, filters, and commands",
   });
   await expect(input).toBeFocused();
   return input;

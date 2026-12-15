@@ -20,7 +20,7 @@
     </button>
     <button class="mobile-tab search-tab" @click="emit('search')">
       <BaseIcon name="plus" :size="18" />
-      <span>Add<span class="sr-only"> classes</span></span>
+      <span>Add<span class="sr-only"> subjects</span></span>
     </button>
   </nav>
 </template>

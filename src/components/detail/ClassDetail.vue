@@ -310,7 +310,7 @@
         <h3 class="section-head">
           Prerequisites
           <span v-if="parsedPrereqs.fulfilled" class="head-ok"
-            >(satisfied by your plan)</span
+            >(satisfied by your road)</span
           >
         </h3>
         <PrereqTree :node="parsedPrereqs" data-cy="cardPrereqs" />
@@ -712,7 +712,7 @@ const hoursExplainer = computed(() => {
   const reported = isGeneric.value
     ? `Subject evaluations put ${s.subject_id} subjects at ${hours}h of work per week on average.`
     : `Subject evaluations put this subject at ${hours}h of work per week.`;
-  return `One unit is approximately 14 hours of work over a single term, or approximately one hour of work per week. ${reported}`;
+  return `A unit is about an hour of work a week (14 hours a term). ${reported}`;
 });
 
 const unitsSplit = computed(() => {

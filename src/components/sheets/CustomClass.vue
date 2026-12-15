@@ -1,17 +1,17 @@
 <template>
-  <BaseSheet v-model="dialog" label="Custom activity" width="480px">
+  <BaseSheet v-model="dialog" label="Custom subject" width="480px">
     <div class="cc-sheet">
       <header class="cc-head">
         <h2 class="cc-title">
-          {{ editing !== undefined ? "Edit" : "New" }} custom activity
+          {{ editing !== undefined ? "Edit" : "New" }} custom subject
         </h2>
       </header>
 
       <div class="cc-body">
         <p class="cc-hint">
-          This can be any class that does not appear in the catalog, such as
-          cross-registered classes at Harvard or Wellesley. It will count toward
-          your units and hours, just as a class would.
+          This can be any subject that isn't in the catalog, such as
+          cross-registered subjects at Harvard or Wellesley. It counts toward
+          your units and hours like any other subject.
         </p>
 
         <BaseInput
@@ -78,7 +78,7 @@
       <footer class="cc-foot">
         <BaseButton variant="ghost" @click="dialog = false">Cancel</BaseButton>
         <BaseButton variant="primary" @click="submit">
-          {{ editing !== undefined ? "Save" : "Add" }} activity
+          {{ editing !== undefined ? "Save" : "Add" }} subject
         </BaseButton>
       </footer>
     </div>

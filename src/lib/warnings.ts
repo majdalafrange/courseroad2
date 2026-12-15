@@ -172,7 +172,7 @@ export function subjectWarnings(
     if (subj.either_prereq_or_coreq) {
       if (!(prereqsfulfilled || coreqsfulfilled)) {
         warnings.push(
-          "<b>Unsatisfied corequisite or prerequisite</b>: You must satisfy either the prerequisites or corequisites for this subject.",
+          "<b>Unsatisfied corequisite or prerequisite</b>: Needs either its prerequisites or its corequisites.",
         );
       }
     } else {
@@ -201,7 +201,7 @@ export function subjectWarnings(
       lateSchedule(subj, catalog.genericIndex, ctx.now)
     ) {
       warnings.push(
-        "<b>No schedule</b>: Classes that do not yet have a schedule may not be offered.",
+        "<b>No schedule</b>: Not scheduled yet, so it may not be offered.",
       );
     }
   } else if (subjID in catalog.genericIndex) {

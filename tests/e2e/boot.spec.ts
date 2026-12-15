@@ -22,7 +22,7 @@ test("first visit: consent, onboarding, then the shell", async ({
 
   await expect(cy(page, "roadSwitcher")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /Pick your majors|Add a major or minor/ }),
+    page.getByRole("button", { name: /Pick your programs|Add a program/ }),
   ).toBeVisible();
   await expect(page.locator('[data-cy$="__semester_1"]')).toBeVisible();
 });
@@ -91,7 +91,7 @@ test("a persisted road's audit computes on load (one request per program)", asyn
   expect(progressBodies.get("major6-3")).toContain("8.01");
   // MainPage's data-cy="audit" overrides the panel's own hook.
   await expect(cy(page, "audit")).toContainText("% complete");
-  await expect(cy(page, "audit")).not.toContainText("Computing...");
+  await expect(cy(page, "audit")).not.toContainText("Loading progress...");
 });
 
 test("an unknown road id rewrites the URL to the road actually shown", async ({

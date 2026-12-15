@@ -21,8 +21,8 @@
       <div v-else-if="store.status === 'error'" class="state-fill" role="alert">
         <h2 class="state-title">The subject catalog didn't load.</h2>
         <p class="state-text">
-          Connections needs the catalog to draw your graph. Check your network
-          and try again.
+          Connections needs the catalog to draw your graph. Check your
+          connection and try again.
         </p>
         <BaseButton variant="primary" @click="store.retry()"
           >Try again</BaseButton
@@ -31,12 +31,12 @@
 
       <!-- cold start / empty -->
       <div v-else-if="store.status === 'empty'" class="state-fill">
-        <h2 class="state-title">Pick a starting class</h2>
+        <h2 class="state-title">Pick a starting subject</h2>
         <p class="state-text">
           {{
             roadEmpty
-              ? "Your road is empty. Pick a class to start from."
-              : "Pick a class to start from, or start from the classes on your road."
+              ? "Your road is empty. Pick a subject to start from."
+              : "Pick a subject to start from, or start from the subjects on your road."
           }}
         </p>
         <div class="seed-search">
@@ -46,10 +46,10 @@
               v-model="seedQuery"
               class="seed-input"
               shell
-              placeholder="Search for a class to start from..."
-              aria-label="Search for a starting class"
+              placeholder="Search for a subject to start from..."
+              aria-label="Search for a starting subject"
             />
-            <BaseComboboxList label="Starting classes" class="seed-results">
+            <BaseComboboxList label="Starting subjects" class="seed-results">
               <BaseComboboxItem
                 v-for="s in seedResults"
                 :key="s.subject_id"
@@ -67,7 +67,7 @@
             </BaseComboboxList>
           </BaseComboboxRoot>
           <p v-if="seedNoMatch" class="seed-empty" role="status">
-            No class matches "{{ seedQuery.trim() }}". Try a subject number,
+            No subject matches "{{ seedQuery.trim() }}". Try a subject number,
             like 6.1210, or words from the title.
           </p>
         </div>

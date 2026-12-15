@@ -71,7 +71,7 @@
           placeholder="Check prereqs with the professor..."
           :rows="3"
           :maxlength="NOTE_MAX_LENGTH"
-          hint="Only you see this. Shared across all roads."
+          hint="Private to you. Shows on every road."
           @keydown.enter.exact.prevent="noteOpen = false"
         />
         <div class="note-actions">
@@ -90,7 +90,7 @@
       </div>
     </BasePopover>
     <span :id="hintId" hidden>
-      Arrow keys go to the next class. Press M to move it to another term, N to
+      Arrow keys go to the next subject. Press M to move it to another term, N to
       {{ note !== undefined ? "edit its note" : "add a note" }}, Delete to
       remove it.
     </span>
@@ -151,7 +151,7 @@
               store.overrideWarnings({ override, classInfo: subject })
           "
         >
-          Hide warnings for this class
+          Hide warnings for this subject
         </BaseCheckbox>
       </div>
     </BasePopover>

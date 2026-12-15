@@ -180,8 +180,8 @@ function importRoad() {
           : "";
       toast.warn(
         parsed.droppedSubjects.length === 1
-          ? "1 class was skipped"
-          : `${parsed.droppedSubjects.length} classes were skipped`,
+          ? "1 subject was skipped"
+          : `${parsed.droppedSubjects.length} subjects were skipped`,
         `Not in the subject catalog: ${listed}${more}.`,
       );
     }

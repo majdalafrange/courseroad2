@@ -82,7 +82,7 @@
         <!-- classes -->
         <section class="compare-section">
           <h3 class="section-label">
-            Classes <span class="sep">,</span> {{ classDiff.shared.length }} in
+            Subjects <span class="sep">,</span> {{ classDiff.shared.length }} in
             common
           </h3>
           <div class="diff-cols">
@@ -157,7 +157,7 @@
         </section>
       </div>
       <div v-else class="compare-same">
-        Pick two different roads and we'll compare them side by side.
+        Pick two different roads to compare.
       </div>
     </div>
   </BaseSheet>

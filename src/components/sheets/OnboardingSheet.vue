@@ -47,7 +47,7 @@
       <!-- step 2: programs -->
       <div v-else class="onboard-step">
         <h1 class="onboard-title">
-          What course are you {{ selectedYear === 0 ? "considering" : "in" }}?
+          Which Course are you {{ selectedYear === 0 ? "considering" : "in" }}?
         </h1>
         <p class="onboard-copy">
           Add a major, a minor, or both. Skip it for now if you're not sure.
@@ -55,8 +55,8 @@
         <BaseInput
           ref="programInput"
           v-model="programQuery"
-          placeholder="Search majors and minors..."
-          aria-label="Search majors and minors"
+          placeholder="Search programs..."
+          aria-label="Search programs"
         >
           <template #leading>
             <BaseIcon
@@ -81,7 +81,7 @@
         <BaseToggleGroupRoot
           v-model="chosenPrograms"
           class="program-results"
-          aria-label="Majors and minors"
+          aria-label="Programs"
           orientation="vertical"
         >
           <BaseToggleGroupItem
@@ -111,18 +111,18 @@
           role="status"
         >
           <template v-if="programQuery.trim() !== ''">
-            No major or minor matches "{{ programQuery.trim() }}".
+            No program matches "{{ programQuery.trim() }}".
           </template>
           <template v-else-if="reqListStatus === 'error'">
-            The list of majors and minors didn't load.
+            The list of programs didn't load.
             <BaseButton variant="link" size="sm" @click="refetchReqList()"
               >Try again</BaseButton
             >
           </template>
           <template v-else-if="reqListStatus === 'pending'"
-            >Loading majors and minors...</template
+            >Loading programs...</template
           >
-          <template v-else>No majors or minors are available.</template>
+          <template v-else>No programs are available.</template>
         </p>
         <div class="onboard-actions">
           <BaseButton variant="ghost" @click="step = 0">Back</BaseButton>

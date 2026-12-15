@@ -68,7 +68,7 @@ export function createRoad(): void {
  * Loads a road that is still the blank placeholder getUserData left.
  * Acting on the placeholder would save it over the server copy, so on
  * failure (or a delete meanwhile) this says the action didn't happen and
- * returns false. `outcome` finishes "so it wasn't ...".
+ * returns false. `outcome` is the past-tense verb, e.g. "deleted".
  */
 export async function loadRoadFor(
   roadID: string,
@@ -78,7 +78,7 @@ export async function loadRoadFor(
   await useAuthStore().retrieveRoad(roadID);
   if (store.unretrieved.includes(roadID) || !(roadID in store.roads)) {
     toast.warn(
-      `Couldn't load this road, so it wasn't ${outcome}`,
+      `This road hasn't loaded yet, so it wasn't ${outcome}`,
       "Check your connection and try again.",
     );
     return false;

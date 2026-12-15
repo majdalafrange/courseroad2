@@ -66,7 +66,7 @@ test("the palette is a modal combobox that returns focus", async ({ page }) => {
   await page.keyboard.press("ControlOrMeta+k");
 
   const input = page.getByRole("combobox", {
-    name: "Search classes, filters, and commands",
+    name: "Search subjects, filters, and commands",
   });
   await expect(input).toBeFocused();
   await expect(page.getByRole("dialog")).toHaveAttribute("aria-modal", "true");

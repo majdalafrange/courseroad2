@@ -89,7 +89,7 @@
         <CanvasGlyphs />
         <div v-if="subjectsError" class="catalog-error" role="alert">
           <div>
-            <strong>We couldn't load the subject catalog.</strong>
+            <strong>The subject catalog didn't load.</strong>
             <span>Check your connection and try again.</span>
           </div>
           <BaseButton variant="primary" size="sm" @click="refetchSubjects()">
@@ -98,7 +98,7 @@
         </div>
         <div v-else-if="offline" class="offline-note" role="status">
           <BaseIcon name="offline" :size="14" />
-          You're offline. Changes are kept locally and sync once you're back
+          You're offline. Your changes are kept in this tab until you're back
           online.
         </div>
         <div v-else-if="roadLoading" class="road-loading" role="status">
@@ -107,10 +107,10 @@
         </div>
 
         <div v-if="showEmptyState && !subjectsError" class="empty-state">
-          <h2 class="empty-title">Add your first class</h2>
+          <h2 class="empty-title">Add your first subject</h2>
           <!-- On a phone the panel is the Progress tab, not a side. -->
           <p class="empty-copy">
-            Search for a class and place it in a term.<template
+            Search for a subject and place it in a term.<template
               v-if="!hasPrograms"
             >
               Add a major or minor
@@ -120,7 +120,7 @@
           </p>
           <div class="empty-actions">
             <BaseButton variant="primary" @click.stop="focusSearch">
-              Add classes
+              Add subjects
             </BaseButton>
           </div>
         </div>

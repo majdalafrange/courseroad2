@@ -403,7 +403,7 @@ export const useConnectionsStore = defineStore("connections", () => {
         return "Ready now";
       case "ready-after":
         return readiness.term >= NUM_SEMESTERS
-          ? "Ready after your plan"
+          ? "Ready after your last term"
           : `Ready ${termName(readiness.term)}`;
       case "missing": {
         const n = readiness.missing.length;
@@ -897,7 +897,7 @@ export const useConnectionsStore = defineStore("connections", () => {
     const e = ensureEngine();
     if (e === undefined || atCeiling.value) {
       if (atCeiling.value) {
-        announce("Node limit reached. Collapse or remove some to add more.");
+        announce("The graph is full. Remove or collapse a subject to add more.");
       }
       return;
     }

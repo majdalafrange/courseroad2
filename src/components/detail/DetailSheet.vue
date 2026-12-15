@@ -1,7 +1,7 @@
 <template>
   <BaseDrawer
     :model-value="true"
-    label="Class detail"
+    label="Subject detail"
     @update:model-value="(open) => !open && emit('close')"
   >
     <slot />

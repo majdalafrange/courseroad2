@@ -262,7 +262,7 @@
         v-else-if="!subjects.length && placementStatusKind === null"
         class="term-empty"
         :data-cy="'road_' + roadID + '__semester_' + index + '_emptyAdd'"
-        :aria-label="`Add a class to ${termLabel}`"
+        :aria-label="`Add a subject to ${termLabel}`"
         @click.stop="openPaletteForTerm"
       >
         <BaseIcon name="plus" :size="13" class="term-empty-glyph" />

@@ -12,7 +12,7 @@ test("the connections surface opens in the same shell", async ({ page }) => {
   await expect(page).toHaveURL(/\/explore\/.+/);
   // An empty road shows the cold-start state naming the placement.
   await expect(
-    page.getByText("Your road is empty. Pick a class to start from."),
+    page.getByText("Your road is empty. Pick a subject to start from."),
   ).toBeVisible();
 });
 
@@ -85,6 +85,6 @@ test("switching roads while exploring stays on Explore and re-seeds", async ({
   // ...and the graph re-seeded from the new (empty) road instead of
   // carrying over 18.01 from the one that was left.
   await expect(
-    page.getByText("Your road is empty. Pick a class to start from."),
+    page.getByText("Your road is empty. Pick a subject to start from."),
   ).toBeVisible();
 });

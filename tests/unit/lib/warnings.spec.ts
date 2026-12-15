@@ -329,7 +329,7 @@ describe("corequisites", () => {
         ctx({ selectedSubjects: buckets, index: 3 }),
       ),
     ).toEqual([
-      "<b>Unsatisfied corequisite or prerequisite</b>: You must satisfy either the prerequisites or corequisites for this subject.",
+      "<b>Unsatisfied corequisite or prerequisite</b>: Needs either its prerequisites or its corequisites.",
     ]);
   });
 });
