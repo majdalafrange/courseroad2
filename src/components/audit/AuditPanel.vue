@@ -143,12 +143,7 @@ import BasePopover from "../../design/components/BasePopover.vue";
 import DegreeFitSheet from "./DegreeFitSheet.vue";
 import ProgramSection from "./ProgramSection.vue";
 import SuggestionStrip from "./SuggestionStrip.vue";
-import {
-  assignListIDs,
-  entrySubtitle,
-  programTitle,
-  sortCoursesList,
-} from "../../lib/audit";
+import { assignListIDs, entrySubtitle, sortCoursesList } from "../../lib/audit";
 import { getCourseLinks } from "../../lib/courseLinks";
 import { toast } from "../../design/toast";
 import type { RequirementNode } from "../../lib/types";
@@ -217,7 +212,7 @@ function previewProgram(key: string) {
 
 function removeProgram(key: string) {
   store.removeReq(key);
-  toast.undoable(`Removed ${programTitle(auditStore.reqList, key)}`, () => {
+  toast.undoable(`Removed ${auditStore.programTitle(key)}`, () => {
     store.addReq(key);
   });
 }

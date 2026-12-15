@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimTabID, getAgent, randomTabID } from "../../../src/lib/agent";
 import { STORAGE_KEYS, readValue } from "../../../src/lib/appStorage";
+import { storedEntry } from "./fixtures";
 
 /**
  * The agent string is stored in synced roads and shown in FireRoad's
@@ -69,7 +70,7 @@ describe("claimTabID", () => {
           originalSetItem.call(
             this,
             STORAGE_KEYS.tabClaim,
-            JSON.stringify({ v: { n: 1, token: "other-tab" }, e: 0 }),
+            storedEntry({ n: 1, token: "other-tab" }),
           );
         }
       }

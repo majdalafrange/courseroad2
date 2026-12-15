@@ -20,7 +20,6 @@ import {
   writeRawFlag,
 } from "../lib/appStorage";
 import { formatFireroadDate } from "../lib/dates";
-import { programTitle } from "../lib/audit";
 import { useAuditStore } from "./audit";
 import { buildIndex, parseGenericCourses } from "../lib/genericCourses";
 import {
@@ -289,7 +288,7 @@ export const useCourseDataStore = defineStore("courseData", {
       this.fulfillmentNeeded = event;
       this.notifyRoadChange({ fulfillment: event, save: true, roadID });
       history.record(
-        `Added ${programTitle(useAuditStore().reqList, event)}`,
+        `Added ${useAuditStore().programTitle(event)}`,
         () => this.removeReqRaw(roadID, event),
         () => this.addReqRaw(roadID, event),
         roadID,
@@ -756,7 +755,7 @@ export const useCourseDataStore = defineStore("courseData", {
       }
       this.removeReqRaw(roadID, event);
       history.record(
-        `Removed ${programTitle(useAuditStore().reqList, event)}`,
+        `Removed ${useAuditStore().programTitle(event)}`,
         () => this.addReqRaw(roadID, event),
         () => this.removeReqRaw(roadID, event),
         roadID,

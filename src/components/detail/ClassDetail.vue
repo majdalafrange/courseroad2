@@ -458,7 +458,7 @@ import {
 } from "../../lib/offering";
 import type { Subject } from "../../lib/types";
 import { getSubject } from "../../lib/types";
-import { genericTokens } from "../../lib/paletteTokens";
+import { genericTokens } from "../../lib/commandTokens";
 import { useCourseDataStore } from "../../stores/courseData";
 import { requestPalette } from "../../stores/palette";
 import { useFavoritesStore } from "../../stores/favorites";

@@ -5,6 +5,7 @@ import { STORAGE_KEYS } from "../../../src/lib/appStorage";
 import { newRoad } from "../../../src/lib/roads";
 import { useAuthStore } from "../../../src/stores/auth";
 import { useCourseDataStore } from "../../../src/stores/courseData";
+import { storedEntry } from "../lib/fixtures";
 
 /** restoreFromStorage against damaged storage: recovery must be reported, not silent. */
 describe("auth.restoreFromStorage", () => {
@@ -16,15 +17,11 @@ describe("auth.restoreFromStorage", () => {
     }
   });
 
-  function entry(v: unknown): string {
-    return JSON.stringify({ v, e: 0 });
-  }
-
   it("restores a valid stored road map without comment", () => {
     const store = useCourseDataStore();
     localStorage.setItem(
       STORAGE_KEYS.newRoads,
-      entry({ $0$: newRoad("Saved") }),
+      storedEntry({ $0$: newRoad("Saved") }),
     );
     useAuthStore().restoreFromStorage();
     expect(store.roads["$0$"].name).toBe("Saved");
@@ -43,7 +40,7 @@ describe("auth.restoreFromStorage", () => {
     const store = useCourseDataStore();
     localStorage.setItem(
       STORAGE_KEYS.newRoads,
-      entry({ $0$: newRoad("Saved"), $1$: "not a road" }),
+      storedEntry({ $0$: newRoad("Saved"), $1$: "not a road" }),
     );
     useAuthStore().restoreFromStorage();
     expect(store.roads["$0$"].name).toBe("Saved");

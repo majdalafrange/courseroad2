@@ -210,7 +210,7 @@ import {
   REQUIREMENT_TOKENS,
   TOKEN_DEFS,
   type TokenDef,
-} from "../../lib/paletteTokens";
+} from "../../lib/commandTokens";
 import { semesterType } from "../../lib/offering";
 import { SearchIndex } from "../../lib/search";
 import { sortCoursesList } from "../../lib/audit";

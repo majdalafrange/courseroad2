@@ -380,7 +380,7 @@ export const instructorFilter = new ArrayFilter(
   "OR",
 );
 
-/** Filters 3 to 8 of the GIR group; paletteTokens.ts relies on this order. */
+/** Filters 3 to 8 of the GIR group; commandTokens.ts relies on this order. */
 export const GIR_SUBJECT_ATTRIBUTES = [
   "PHY1",
   "PHY2",

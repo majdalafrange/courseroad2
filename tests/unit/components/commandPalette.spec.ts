@@ -4,7 +4,7 @@ import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import CommandPalette from "../../../src/components/palette/CommandPalette.vue";
 import { useAuditStore } from "../../../src/stores/audit";
-import { reqTree } from "../lib/fixtures";
+import { pressEscape, reqTree } from "../lib/fixtures";
 
 /**
  * The palette's Escape contract: closes it wherever focus is (clicking a
@@ -16,16 +16,6 @@ import { reqTree } from "../lib/fixtures";
  */
 
 let wrapper: VueWrapper | undefined;
-
-function pressEscape(): KeyboardEvent {
-  const event = new KeyboardEvent("keydown", {
-    key: "Escape",
-    bubbles: true,
-    cancelable: true,
-  });
-  document.dispatchEvent(event);
-  return event;
-}
 
 /** What the palette emitted for v-model, if anything. */
 function closeEmissions(): boolean[] {

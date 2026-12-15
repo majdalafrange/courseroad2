@@ -6,9 +6,22 @@
 
 import { toast } from "../design/toast";
 import { type StorageKey, removeValue, writeValue } from "../lib/appStorage";
+import type { HttpResponse } from "../lib/fireroad";
 import { useCourseDataStore } from "./courseData";
 
 const CLOUD_SAVE_DELAY_MS = 600;
+
+/** A /prefs/ response's body, or a throw on FireRoad's `success: false`
+ *  (its error, else "<endpoint> failed"). */
+export function expectSuccess<T extends { success: boolean; error?: string }>(
+  response: HttpResponse<T>,
+  endpoint: string,
+): T {
+  if (!response.data.success) {
+    throw new Error(response.data.error ?? `${endpoint} failed`);
+  }
+  return response.data;
+}
 
 /** The state a synced store keeps (as Pinia state, so it is reactive). */
 export interface SyncedState<Edit> {

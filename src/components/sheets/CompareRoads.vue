@@ -64,7 +64,7 @@
                 v-for="p in programDiff.onlyInA"
                 :key="p"
                 class="program-chip add-a"
-                >{{ titleFor(p) }}</span
+                >{{ auditStore.programTitle(p) }}</span
               >
             </div>
             <div class="diff-col">
@@ -73,7 +73,7 @@
                 v-for="p in programDiff.onlyInB"
                 :key="p"
                 class="program-chip add-b"
-                >{{ titleFor(p) }}</span
+                >{{ auditStore.programTitle(p) }}</span
               >
             </div>
           </div>
@@ -175,7 +175,6 @@ import {
   diffTermLoads,
   totalUnits,
 } from "../../lib/compare";
-import { programTitle } from "../../lib/audit";
 import { bucketName, semesterType } from "../../lib/offering";
 import { useAuditStore } from "../../stores/audit";
 import { useCourseDataStore } from "../../stores/courseData";
@@ -261,10 +260,6 @@ const maxHours = computed(() =>
 
 function barWidth(hours: number): string {
   return `${(hours / maxHours.value) * 100}%`;
-}
-
-function titleFor(key: string): string {
-  return programTitle(auditStore.reqList, key);
 }
 </script>
 

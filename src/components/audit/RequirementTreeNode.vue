@@ -335,7 +335,7 @@ import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseNumberField from "../../design/components/BaseNumberField.vue";
 import BaseProgress from "../../design/components/BaseProgress.vue";
 import BasePopover from "../../design/components/BasePopover.vue";
-import { REQUIREMENT_TOKENS } from "../../lib/paletteTokens";
+import { REQUIREMENT_TOKENS } from "../../lib/commandTokens";
 import {
   dominantDepartment,
   isIgnored,

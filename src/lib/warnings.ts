@@ -13,6 +13,7 @@ import {
   lateSchedule,
   noLongerOffered,
   notCurrentlyOffered,
+  offeredInSemesterType,
   semesterType,
 } from "./offering";
 import {
@@ -208,7 +209,6 @@ export function subjectWarnings(
     subj = catalog.genericCourses[catalog.genericIndex[subjID]];
   }
   if (subj !== undefined) {
-    const semType = (index - 1) % 3;
     // WARNING: warning strings embed catalog info and are rendered as HTML;
     // never inject user input here (see module docstring).
     if (noLongerOffered(subj, index, ctx.baseYear)) {
@@ -224,21 +224,14 @@ export function subjectWarnings(
           subj.not_offered_year,
         )} school year.`,
       );
-    } else if (semType >= 0) {
-      const isUsuallyOffered = [
-        subj.offered_fall,
-        subj.offered_IAP,
-        subj.offered_spring,
-      ][semType];
-      if (!isUsuallyOffered) {
-        warnings.push(
-          "<b>Not offered</b>: According to the subject catalog, " +
-            escapeHtml(subjID) +
-            " is not usually offered in " +
-            semesterType(index) +
-            ".",
-        );
-      }
+    } else if (!offeredInSemesterType(subj, index)) {
+      warnings.push(
+        "<b>Not offered</b>: According to the subject catalog, " +
+          escapeHtml(subjID) +
+          " is not usually offered in " +
+          semesterType(index) +
+          ".",
+      );
     }
   }
   return warnings;

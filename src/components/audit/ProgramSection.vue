@@ -155,11 +155,7 @@ import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseTooltip from "../../design/components/BaseTooltip.vue";
 import RequirementTreeNode from "./RequirementTreeNode.vue";
 import type { RequirementNode } from "../../lib/types";
-import {
-  dominantDepartment,
-  programSubtitle,
-  programTitle,
-} from "../../lib/audit";
+import { dominantDepartment, programSubtitle } from "../../lib/audit";
 import { safeHref } from "../../lib/courseLinks";
 import { announce } from "../../design/announce";
 import { prefersReducedMotion } from "../../design/tokens";
@@ -178,9 +174,7 @@ const emit = defineEmits<{
 
 const auditStore = useAuditStore();
 
-const title = computed(() =>
-  programTitle(auditStore.reqList, props.programKey),
-);
+const title = computed(() => auditStore.programTitle(props.programKey));
 /** For text-only electives directly under the program; see RequirementTreeNode. */
 const department = computed(() =>
   props.tree === null ? undefined : dominantDepartment(props.tree),

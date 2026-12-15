@@ -1,29 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createPinia, setActivePinia } from "pinia";
-import { toast } from "../../../src/design/toast";
 import { useConnectionsStore } from "../../../src/stores/connections";
-import { useCourseDataStore } from "../../../src/stores/courseData";
-import { makeCatalog, makeSubject, placed } from "../lib/fixtures";
-
-/** 1.001 ↔ 2.002 ↔ 3.003, so expanding grows the graph past its seed. */
-function loadCatalog() {
-  const courseData = useCourseDataStore();
-  const catalog = makeCatalog([
-    makeSubject({ subject_id: "1.001" }),
-    makeSubject({ subject_id: "2.002", prerequisites: "1.001" }),
-    makeSubject({ subject_id: "3.003", prerequisites: "2.002" }),
-  ]);
-  courseData.subjectsInfo = catalog.subjectsInfo;
-  courseData.subjectsIndex = catalog.subjectsIndex;
-  return courseData;
-}
-
-function freshPinia(): void {
-  setActivePinia(createPinia());
-  for (const t of [...toast.state.toasts]) {
-    toast.dismiss(t.id);
-  }
-}
+import { placed } from "../lib/fixtures";
+import { freshPinia, loadCatalog } from "./helpers";
 
 describe("connections store: placing a node onto the road relayouts it", () => {
   beforeEach(freshPinia);

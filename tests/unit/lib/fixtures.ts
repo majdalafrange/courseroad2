@@ -165,6 +165,33 @@ export function makeCatalog(
   };
 }
 
+/** 1.001 - 2.002 - 3.003, each requiring the one before. */
+export function chainCatalog(): CatalogView {
+  return makeCatalog([
+    makeSubject({ subject_id: "1.001" }),
+    makeSubject({ subject_id: "2.002", prerequisites: "1.001" }),
+    makeSubject({ subject_id: "3.003", prerequisites: "2.002" }),
+  ]);
+}
+
+/** A stored value as appStorage writes it: `{ v, e }`, never expiring. */
+export function storedEntry(v: unknown): string {
+  return JSON.stringify({ v, e: 0 });
+}
+
+/** A cancelable Escape keydown, returned so tests can check whether a
+ *  layer consumed it. Dispatched on window it never reaches document
+ *  listeners, so pick the target the code under test listens on. */
+export function pressEscape(target: EventTarget = document): KeyboardEvent {
+  const event = new KeyboardEvent("keydown", {
+    key: "Escape",
+    bubbles: true,
+    cancelable: true,
+  });
+  target.dispatchEvent(event);
+  return event;
+}
+
 export function placed(
   subject_id: string,
   semester: number,

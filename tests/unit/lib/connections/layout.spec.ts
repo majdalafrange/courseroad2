@@ -14,15 +14,7 @@ import {
   tidyLayout,
   type Point,
 } from "../../../../src/lib/connections/layout";
-import { makeCatalog, makeSubject } from "../fixtures";
-
-function chainCatalog() {
-  return makeCatalog([
-    makeSubject({ subject_id: "1.001" }),
-    makeSubject({ subject_id: "2.002", prerequisites: "1.001" }),
-    makeSubject({ subject_id: "3.003", prerequisites: "2.002" }),
-  ]);
-}
+import { chainCatalog, makeCatalog, makeSubject } from "../fixtures";
 
 const engine = new EdgeEngine(chainCatalog());
 

@@ -16,7 +16,7 @@ import type {
 } from "./types";
 import { semesterInformation, subjectTotalHours } from "./hours";
 import { NUM_SEMESTERS, scheduledSemester, semesterType } from "./offering";
-import { REQUIREMENT_TOKENS } from "./paletteTokens";
+import { REQUIREMENT_TOKENS } from "./commandTokens";
 
 /** An attribute requirement we know how to suggest classes for. */
 interface AttributeGap {

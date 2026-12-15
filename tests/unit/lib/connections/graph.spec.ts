@@ -11,16 +11,7 @@ import {
   revealNeighbor,
   seedGraph,
 } from "../../../../src/lib/connections/graph";
-import { makeCatalog, makeSubject } from "../fixtures";
-
-/** A-N-M prerequisite chain (each link is one undirected edge). */
-function chainCatalog() {
-  return makeCatalog([
-    makeSubject({ subject_id: "1.001" }),
-    makeSubject({ subject_id: "2.002", prerequisites: "1.001" }),
-    makeSubject({ subject_id: "3.003", prerequisites: "2.002" }),
-  ]);
-}
+import { chainCatalog, makeCatalog, makeSubject } from "../fixtures";
 
 describe("collapse never orphans", () => {
   it("collects an introducer CYCLE, the case ref-counting strands", () => {

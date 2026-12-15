@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
 import BaseSheet from "../../../src/design/components/BaseSheet.vue";
+import { pressEscape } from "../lib/fixtures";
 
 /**
  * The modal keyboard contract: Escape closes one layer, Tab stays
@@ -58,16 +59,6 @@ function panel(): HTMLElement {
 
 /** Reka's DismissableLayer listens for Escape on window (VueUse's
  *  onKeyStroke default target), not document. */
-function pressEscape(): KeyboardEvent {
-  const event = new KeyboardEvent("keydown", {
-    key: "Escape",
-    cancelable: true,
-    bubbles: true,
-  });
-  window.dispatchEvent(event);
-  return event;
-}
-
 /** FocusScope's Tab trap is a plain @keydown on the panel itself, so it
  *  only fires for a keydown that bubbles up from something inside it. */
 function pressTabFromFocused(shiftKey = false): KeyboardEvent {
@@ -109,7 +100,7 @@ describe("BaseSheet", () => {
   it("closes on Escape and marks the event consumed", async () => {
     const { openRef } = mountHost();
     await flushPromises();
-    const event = pressEscape();
+    const event = pressEscape(window);
     await flushPromises();
     expect(openRef.value).toBe(false);
     expect(event.defaultPrevented).toBe(true);
@@ -199,7 +190,7 @@ describe("BaseSheet", () => {
       { attachTo: document.body },
     );
     await flushPromises();
-    const event = pressEscape();
+    const event = pressEscape(window);
     await flushPromises();
     expect(openRef.value).toBe(true);
     expect(event.defaultPrevented).toBe(true);
@@ -212,10 +203,10 @@ describe("BaseSheet", () => {
   it("stops listening after close (no ghost Escape handling)", async () => {
     const { openRef } = mountHost();
     await flushPromises();
-    pressEscape();
+    pressEscape(window);
     await flushPromises();
     expect(openRef.value).toBe(false);
-    const second = pressEscape();
+    const second = pressEscape(window);
     expect(second.defaultPrevented).toBe(false);
   });
 });

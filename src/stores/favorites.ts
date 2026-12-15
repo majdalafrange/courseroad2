@@ -12,7 +12,7 @@
 
 import { defineStore } from "pinia";
 import { STORAGE_KEYS, readValue } from "../lib/appStorage";
-import { createCloudSync, type SyncedState } from "./cloudSync";
+import { createCloudSync, expectSuccess, type SyncedState } from "./cloudSync";
 import { fireroad } from "./fireroadClient";
 
 function readLocalFavorites(): string[] {
@@ -36,19 +36,13 @@ const sync = createCloudSync<string[], boolean, FavoritesState>({
     store.ids = ids;
   },
   async fetchCloud() {
-    const response = await fireroad.getFavorites();
-    if (!response.data.success) {
-      throw new Error(response.data.error ?? "favorites failed");
-    }
-    return (response.data.favorites ?? []).filter(
+    const data = expectSuccess(await fireroad.getFavorites(), "favorites");
+    return (data.favorites ?? []).filter(
       (id): id is string => typeof id === "string",
     );
   },
   async saveCloud(ids) {
-    const response = await fireroad.setFavorites(ids);
-    if (!response.data.success) {
-      throw new Error(response.data.error ?? "set_favorites failed");
-    }
+    expectSuccess(await fireroad.setFavorites(ids), "set_favorites");
   },
   // Favorites made logged out are appended, in their order; toggles made
   // while the fetch was in flight win.

@@ -1,25 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { useConnectionsStore } from "../../../src/stores/connections";
-import { useCourseDataStore } from "../../../src/stores/courseData";
-import { makeCatalog, makeSubject } from "../lib/fixtures";
+import { loadCatalog } from "./helpers";
 
 /**
  * An exploration is stored per tab, but only once the student has actually
  * said yes. Consent must be granted, not merely unrefused: leaving the
  * banner alone is not an answer, so nothing is written until it is.
  */
-function loadCatalog() {
-  const courseData = useCourseDataStore();
-  const catalog = makeCatalog([
-    makeSubject({ subject_id: "1.001" }),
-    makeSubject({ subject_id: "2.002", prerequisites: "1.001" }),
-  ]);
-  courseData.subjectsInfo = catalog.subjectsInfo;
-  courseData.subjectsIndex = catalog.subjectsIndex;
-  return courseData;
-}
-
 beforeEach(() => {
   setActivePinia(createPinia());
   sessionStorage.clear();

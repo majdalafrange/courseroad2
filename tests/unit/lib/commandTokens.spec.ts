@@ -7,7 +7,7 @@ import {
   chosenFiltersFor,
   genericTokens,
   TOKEN_DEFS,
-} from "../../../src/lib/paletteTokens";
+} from "../../../src/lib/commandTokens";
 import { SearchIndex } from "../../../src/lib/search";
 import { GENERIC_COURSES, SUBJECTS, makeSubject } from "./fixtures";
 

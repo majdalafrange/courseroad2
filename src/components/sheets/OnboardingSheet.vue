@@ -71,10 +71,10 @@
             v-for="key in chosenPrograms"
             :key="key"
             class="chosen-chip"
-            :aria-label="`Remove ${titleFor(key)}`"
+            :aria-label="`Remove ${auditStore.programTitle(key)}`"
             @click="toggleProgram(key)"
           >
-            {{ titleFor(key) }}
+            {{ auditStore.programTitle(key) }}
             <BaseIcon name="close" :size="9" />
           </button>
         </div>
@@ -157,7 +157,7 @@ import {
 import BaseSheet from "../../design/components/BaseSheet.vue";
 import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseWordmark from "../../design/components/BaseWordmark.vue";
-import { entrySubtitle, programTitle, sortCoursesList } from "../../lib/audit";
+import { entrySubtitle, sortCoursesList } from "../../lib/audit";
 import { seedCoursesOfStudy, seedSelectedSubjects } from "../../lib/onboarding";
 import { YEAR_OPTIONS } from "../../lib/offering";
 import { useReqListQuery } from "../../queries/catalog";
@@ -214,10 +214,6 @@ const programResults = computed(() => {
         entry["title-no-degree"].toLowerCase().includes(query),
     );
 });
-
-function titleFor(key: string): string {
-  return programTitle(auditStore.reqList, key);
-}
 
 function toggleProgram(key: string) {
   if (chosenPrograms.value.includes(key)) {

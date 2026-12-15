@@ -7,6 +7,7 @@ import { STORAGE_KEYS } from "../../../src/lib/appStorage";
 import { newRoad } from "../../../src/lib/roads";
 import { useAuthStore } from "../../../src/stores/auth";
 import { useCourseDataStore } from "../../../src/stores/courseData";
+import { storedEntry } from "../lib/fixtures";
 
 /**
  * The consent flush. Every road save before the banner is answered is
@@ -18,10 +19,6 @@ describe("CookieConsent accept", () => {
     setActivePinia(createPinia());
     localStorage.clear();
   });
-
-  function entry(v: unknown): string {
-    return JSON.stringify({ v, e: 0 });
-  }
 
   it("writes the roads held in memory when consent is granted", async () => {
     const store = useCourseDataStore();
@@ -50,9 +47,9 @@ describe("CookieConsent accept", () => {
     // that saves.
     localStorage.setItem(
       STORAGE_KEYS.newRoads,
-      entry({ $0$: newRoad("Kept") }),
+      storedEntry({ $0$: newRoad("Kept") }),
     );
-    localStorage.setItem(STORAGE_KEYS.consent, entry("true"));
+    localStorage.setItem(STORAGE_KEYS.consent, storedEntry("true"));
     const store = useCourseDataStore();
     useAuthStore();
 

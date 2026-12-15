@@ -13,7 +13,7 @@
 import { defineStore } from "pinia";
 import { STORAGE_KEYS, readValue } from "../lib/appStorage";
 import type { SubjectNotes } from "../lib/fireroad";
-import { createCloudSync, type SyncedState } from "./cloudSync";
+import { createCloudSync, expectSuccess, type SyncedState } from "./cloudSync";
 import { useCourseDataStore } from "./courseData";
 import { fireroad } from "./fireroadClient";
 import { history } from "./history";
@@ -40,17 +40,10 @@ const sync = createCloudSync<SubjectNotes, string | null, NotesState>({
     store.notes = notes;
   },
   async fetchCloud() {
-    const response = await fireroad.getNotes();
-    if (!response.data.success) {
-      throw new Error(response.data.error ?? "notes failed");
-    }
-    return response.data.notes ?? {};
+    return expectSuccess(await fireroad.getNotes(), "notes").notes ?? {};
   },
   async saveCloud(notes) {
-    const response = await fireroad.setNotes(notes);
-    if (!response.data.success) {
-      throw new Error(response.data.error ?? "set_notes failed");
-    }
+    expectSuccess(await fireroad.setNotes(notes), "set_notes");
   },
   // On a subject with both, the cloud note wins over the logged-out one,
   // and an edit made this session wins over both.

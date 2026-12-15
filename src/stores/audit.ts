@@ -6,6 +6,7 @@
 
 import { defineStore } from "pinia";
 import type { ReqListEntry, RequirementNode } from "../lib/types";
+import { programTitle } from "../lib/audit";
 import { formatRoadContents } from "../lib/roads";
 import { fireroad } from "./fireroadClient";
 import { useCourseDataStore } from "./courseData";
@@ -52,6 +53,11 @@ export const useAuditStore = defineStore("audit", {
       (state) =>
       (key: string): boolean =>
         state.expanded[key] ?? false,
+    /** A program's display title, or its raw key if the list lacks it. */
+    programTitle:
+      (state) =>
+      (key: string): string =>
+        programTitle(state.reqList, key),
   },
   actions: {
     /** Record one expansion entry. Key: programKey + "/" + list-id. */
