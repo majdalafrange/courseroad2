@@ -140,11 +140,7 @@
           @click="toggleYear(year)"
         >
           <span class="year-name">{{ YEAR_NAMES[year] }}</span>
-          <BaseIcon
-            :name="yearFolded(year) ? 'chevronRight' : 'chevronDown'"
-            :size="14"
-            class="year-toggle-icon"
-          />
+          <BaseIcon name="chevronDown" :size="14" class="year-toggle-icon" />
         </button>
         <span class="year-span">’{{ yearSpan(year) }}</span>
       </h2>
@@ -801,7 +797,12 @@ void dragState;
 .year-toggle-icon {
   flex-shrink: 0;
   color: var(--base-ink-3);
-  transition: opacity var(--motion-quick) var(--ease-out);
+  transition:
+    opacity var(--motion-quick) var(--ease-out),
+    transform var(--motion-standard) var(--ease-out);
+}
+.year-toggle[aria-expanded="false"] .year-toggle-icon {
+  transform: rotate(-90deg);
 }
 .year-toggle:hover .year-toggle-icon {
   color: var(--base-ink);

@@ -52,7 +52,7 @@
               >Now</span
             >
           </template>
-          <BaseIcon name="chevronRight" :size="12" class="term-toggle-icon" />
+          <BaseIcon name="chevronDown" :size="12" class="term-toggle-icon" />
         </button>
       </component>
       <span v-if="subjects.length" class="fold-stats" data-cy="semesterUnits"
@@ -379,6 +379,80 @@ const classesId = computed(
   () => `road-${props.roadID}-term-${props.index}-classes`,
 );
 
+/* Animates the height between the two layouts (measure, patch, measure).
+   Reduced motion zeroes the tokens, which skips it. */
+let foldAnimations: Animation[] = [];
+/** A CSS time in ms; the build may minify "220ms" to ".22s". */
+function durationMs(value: string): number {
+  const trimmed = value.trim();
+  const amount = parseFloat(trimmed);
+  return trimmed.endsWith("ms") ? amount : amount * 1000;
+}
+let heightBeforeFold = 0;
+watch(
+  folded,
+  () => {
+    if (!rootEl) return;
+    heightBeforeFold = rootEl.getBoundingClientRect().height;
+    for (const animation of foldAnimations) animation.cancel();
+    foldAnimations = [];
+  },
+  { flush: "pre" },
+);
+watch(
+  folded,
+  (isFolded) => {
+    if (!rootEl) return;
+    const heightAfter = rootEl.getBoundingClientRect().height;
+    const tokens = getComputedStyle(rootEl);
+    const standard = durationMs(tokens.getPropertyValue("--motion-standard"));
+    const quick = durationMs(tokens.getPropertyValue("--motion-quick"));
+    if (!(standard > 1)) return;
+    const easing = tokens.getPropertyValue("--ease-out").trim() || "ease-out";
+
+    if (Math.abs(heightAfter - heightBeforeFold) >= 1) {
+      foldAnimations.push(
+        rootEl.animate(
+          [
+            {
+              height: `${heightBeforeFold}px`,
+              minHeight: "0px",
+              overflow: "hidden",
+            },
+            {
+              height: `${heightAfter}px`,
+              minHeight: "0px",
+              overflow: "hidden",
+            },
+          ],
+          { duration: standard, easing },
+        ),
+      );
+    }
+    for (const el of rootEl.querySelectorAll<HTMLElement>(
+      ":scope > .term-fold, :scope > .term-head, :scope > .term-classes",
+    )) {
+      foldAnimations.push(
+        el.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: quick,
+          easing,
+        }),
+      );
+    }
+    const icon = rootEl.querySelector<HTMLElement>(".term-toggle-icon");
+    if (icon) {
+      const [from, to] = isFolded ? ["0deg", "-90deg"] : ["-90deg", "0deg"];
+      foldAnimations.push(
+        icon.animate(
+          [{ transform: `rotate(${from})` }, { transform: `rotate(${to})` }],
+          { duration: standard, easing },
+        ),
+      );
+    }
+  },
+  { flush: "post" },
+);
+
 /** The folded and open headers are different buttons, so focus follows
  *  the toggle across the swap. */
 function toggleFold() {
@@ -686,6 +760,9 @@ const placementAriaLabel = computed(() => {
   flex-shrink: 0;
   color: var(--base-ink-3);
   transition: opacity var(--motion-quick) var(--ease-out);
+}
+.term-fold .term-toggle-icon {
+  transform: rotate(-90deg);
 }
 @media (hover: hover) {
   .term-cell:not(.is-folded):not(:hover):not(:focus-within) .term-toggle-icon {
