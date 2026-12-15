@@ -1,12 +1,7 @@
 <template>
   <DialogRoot v-model:open="open" modal>
     <DialogPortal>
-      <DialogOverlay
-        class="base-sheet-scrim"
-        :class="{ opaque: scrim === 'opaque' }"
-      >
-        <slot name="scrim" />
-      </DialogOverlay>
+      <DialogOverlay class="base-sheet-scrim" />
       <DialogContent
         class="base-sheet-panel"
         :class="{ top: placement === 'top' }"
@@ -64,7 +59,6 @@ const {
   width = "560px",
   closeButton = true,
   dismissible = true,
-  scrim = "default",
   autoFocus = true,
   initialFocus = undefined,
   placement = "center",
@@ -80,8 +74,6 @@ const {
    * and focus restore still apply.
    */
   dismissible?: boolean;
-  /** "opaque" for full takeovers (first-run onboarding). */
-  scrim?: "default" | "opaque";
   /**
    * false keeps the focus trap but lands initial focus on the panel
    * itself, so a sheet opening on page load does not draw a ring
@@ -166,16 +158,8 @@ function onOpenAutoFocus(event: Event) {
   background: var(--base-scrim);
   z-index: 100;
 }
-.base-sheet-scrim.opaque {
-  background: var(--base-bg);
-}
 .base-sheet-scrim[data-state="open"] {
   animation: base-sheet-fade-in var(--motion-standard) var(--ease-out);
-}
-/* An opaque scrim is a full takeover; it skips the fade so nothing shows
-   through on the first frame. */
-.base-sheet-scrim.opaque[data-state="open"] {
-  animation: none;
 }
 .base-sheet-scrim[data-state="closed"] {
   animation: base-sheet-fade-out var(--motion-quick) var(--ease-in);

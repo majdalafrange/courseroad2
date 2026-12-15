@@ -13,9 +13,11 @@ test("first visit: consent, onboarding, then the shell", async ({
   await mockFireroad(context);
   await page.goto("/");
 
-  // A fresh, logged-out visitor gets the first-run wizard, whose scrim
-  // covers the shell; Skip is always in reach.
-  await page.getByRole("button", { name: "Skip" }).click();
+  // A fresh, logged-out visitor is asked for their year on the road
+  // itself; the shell is already there, and Not now is always in reach.
+  await expect(cy(page, "yearPrompt")).toBeVisible();
+  await page.getByRole("button", { name: "Not now" }).click();
+  await expect(cy(page, "yearPrompt")).toHaveCount(0);
 
   // The consent banner is the only thing that grants storage.
   await cy(page, "acceptCookies").click();
@@ -33,22 +35,53 @@ test("skipping onboarding sticks across reloads, consent answered or not", async
 }) => {
   await mockFireroad(context);
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Not now" }).click();
   await expect(cy(page, "roadSwitcher")).toBeVisible();
 
-  // First reload with the consent banner still unanswered: on a true
-  // first run the banner sits behind the wizard's scrim, so the
-  // dismissal must not depend on it.
+  // First reload with the consent banner still unanswered: the dismissal
+  // must not depend on it.
   await page.reload();
   await cy(page, "roadSwitcher").waitFor();
-  await expect(page.getByRole("button", { name: "Skip" })).toHaveCount(0);
+  await expect(cy(page, "yearPrompt")).toHaveCount(0);
 
   // Now answer consent and reload again: the first consented boot stamps
   // the version number and must not wipe the dismissal while doing so.
   await cy(page, "acceptCookies").click();
   await page.reload();
   await cy(page, "roadSwitcher").waitFor();
-  await expect(page.getByRole("button", { name: "Skip" })).toHaveCount(0);
+  await expect(cy(page, "yearPrompt")).toHaveCount(0);
+});
+
+test("a first-year picks their row and gets the GIR starting plan", async ({
+  context,
+  page,
+}) => {
+  await mockFireroad(context);
+  await page.goto("/");
+  await page.getByRole("button", { name: "I'm a freshman" }).click();
+
+  await expect(cy(page, "yearPrompt")).toHaveCount(0);
+  await expect(cy(page, "semester_title")).toContainText("Freshman");
+  // the seed lays catalog subjects into the first year
+  await expect(
+    page.locator('[data-cy$="__semester_1"] .card-id').first(),
+  ).toBeVisible();
+});
+
+test("a junior picks their row: the year is set, the road stays empty", async ({
+  context,
+  page,
+}) => {
+  await mockFireroad(context);
+  await page.goto("/");
+  await page.getByRole("button", { name: "I'm a junior" }).click();
+
+  await expect(cy(page, "semester_title")).toContainText("Junior");
+  await expect(page.locator(".card-id")).toHaveCount(0);
+
+  await page.reload();
+  await cy(page, "roadSwitcher").waitFor();
+  await expect(cy(page, "yearPrompt")).toHaveCount(0);
 });
 
 test("a persisted road's audit computes on load (one request per program)", async ({

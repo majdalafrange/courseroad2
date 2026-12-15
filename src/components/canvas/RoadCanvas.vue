@@ -55,7 +55,18 @@
       </Transition>
     </div>
 
-    <div class="canvas-toolbar">
+    <!-- First run: the road asks for the visitor's own year row in place
+         of the toolbar, whose year control would ask the same thing. -->
+    <div v-if="choosingYear" class="year-prompt" data-cy="yearPrompt">
+      <h2 class="year-prompt-title">Which year are you?</h2>
+      <p class="year-prompt-text">
+        Pick your row below to put dates on every term. You can change it later.
+        <BaseButton variant="link" size="sm" @click="skipChoosingYear">
+          Not now
+        </BaseButton>
+      </p>
+    </div>
+    <div v-else class="canvas-toolbar">
       <BasePopover v-model="settingsOpen" align="start" label="Class year">
         <template #anchor="{ triggerProps }">
           <button
@@ -144,7 +155,18 @@
           <span class="year-name">{{ YEAR_NAMES[year] }}</span>
           <BaseIcon name="chevronDown" :size="14" class="year-toggle-icon" />
         </button>
-        <span class="year-span">’{{ yearSpan(year) }}</span>
+        <BaseButton
+          v-if="choosingYear"
+          size="sm"
+          class="year-pick"
+          :data-cy="`pickYear${year}`"
+          :aria-label="yearPickLabel(year)"
+          @click="chooseYear(year)"
+        >
+          That's me
+        </BaseButton>
+        <!-- Until a row is picked, the span would date the wrong row. -->
+        <span v-else class="year-span">’{{ yearSpan(year) }}</span>
       </h2>
       <TermCell
         v-for="termIndex in yearBuckets(year)"
@@ -220,6 +242,11 @@ import {
   setTermsCollapsed,
 } from "../../stores/collapsedTerms";
 import { useCourseDataStore } from "../../stores/courseData";
+import {
+  chooseYear,
+  choosingYear,
+  skipChoosingYear,
+} from "../../stores/onboarding";
 
 const props = defineProps<{
   selectedSubjects: SelectedSubject[][];
@@ -282,6 +309,13 @@ function toggleYear(year: number) {
   const name = YEAR_NAMES[year];
   const label = name.endsWith("Year") ? name : `${name} year`;
   announce(`${label} ${fold ? "collapsed" : "expanded"}`);
+}
+
+/** The pick button's name on its own, e.g. "I'm a junior". */
+function yearPickLabel(year: number): string {
+  return year === 4
+    ? "I'm in my fifth year"
+    : `I'm a ${YEAR_OPTIONS[year].label.toLowerCase()}`;
 }
 
 function changeYear(year: number) {
@@ -643,6 +677,27 @@ void dragState;
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+/* The first-run question, left-aligned over the year column it points
+   at. It stands in for the page's empty state until it is answered. */
+.year-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) 0 var(--space-2);
+}
+.year-prompt-title {
+  font: var(--text-title);
+  letter-spacing: var(--tracking-tight);
+  margin: 0;
+}
+.year-prompt-text {
+  margin: 0;
+  font: var(--text-body);
+  color: var(--base-ink-2);
+}
+.year-pick {
+  align-self: flex-start;
 }
 /* A disclosure control: ringed, no shadow. */
 .year-pill {

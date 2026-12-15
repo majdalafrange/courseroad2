@@ -40,7 +40,6 @@
     <SettingsSheet v-model="settingsOpen" />
     <ShareSheet v-model="shareOpen" />
     <CompareRoads v-model="compareOpen" />
-    <OnboardingSheet v-model="onboardingOpen" @seed="seedFromOnboarding" />
     <CookieConsent />
   </div>
   <BaseToastHost />
@@ -88,9 +87,6 @@ const ConflictDialog = defineAsyncComponent(
 const ImportDialog = defineAsyncComponent(
   () => import("../components/sheets/ImportDialog.vue"),
 );
-const OnboardingSheet = defineAsyncComponent(
-  () => import("../components/sheets/OnboardingSheet.vue"),
-);
 const SettingsSheet = defineAsyncComponent(
   () => import("../components/sheets/SettingsSheet.vue"),
 );
@@ -100,16 +96,13 @@ const ShareSheet = defineAsyncComponent(
 
 import { announce } from "../design/announce";
 import { toast } from "../design/toast";
-import { shortcutLabel } from "../lib/platform";
-import { STORAGE_KEYS, writeValue } from "../lib/appStorage";
 import { DEMO_ROAD, DEMO_ROAD_NAME } from "../lib/demoRoad";
 import { savePersistedStore } from "../lib/persistedStore";
 import { releaseTabID } from "../lib/agent";
 import { useGlobalShortcuts } from "../composables/useGlobalShortcuts";
 import { useIsMobile } from "../composables/useIsMobile";
 import { shouldOpenOnboarding, useAppBootLoader } from "../loaders/appBoot";
-import { DEFAULT_ROAD_NAME, newRoad, parseRoadFile } from "../lib/roads";
-import type { SelectedSubject } from "../lib/types";
+import { parseRoadFile } from "../lib/roads";
 import { useAuditStore } from "../stores/audit";
 import { useAuthStore } from "../stores/auth";
 import { onRoadChange, useCourseDataStore } from "../stores/courseData";
@@ -117,6 +110,7 @@ import { onDragBegin } from "../stores/dragdrop";
 import { history } from "../stores/history";
 import { paletteRequest } from "../stores/palette";
 import { markSettingsSeen } from "../stores/settingsHint";
+import { startChoosingYear } from "../stores/onboarding";
 import {
   addRoad,
   createRoad,
@@ -152,7 +146,6 @@ watch(settingsOpen, (open) => open && markSettingsSeen());
 const importOpen = ref(false);
 const shareOpen = ref(false);
 const compareOpen = ref(false);
-const onboardingOpen = ref(false);
 const paletteOpen = ref(false);
 const paletteRef = useTemplateRef("paletteRef");
 const customClassRef = useTemplateRef("customClassRef");
@@ -205,7 +198,7 @@ watch(
   shouldOpenOnboarding,
   (open) => {
     if (open) {
-      onboardingOpen.value = true;
+      startChoosingYear();
     }
   },
   { immediate: true },
@@ -355,42 +348,6 @@ watch(paletteRequest, (request) => {
     paletteRequest.value = null;
   });
 });
-
-/* ---- onboarding ---- */
-
-// Skip and Finish both close the wizard, and either counts as having seen
-// it. Not gated on consent: on a first run the cookie banner is still
-// unanswered behind the wizard, and gating reopened it on every load.
-watch(onboardingOpen, (open) => {
-  if (!open) {
-    writeValue(STORAGE_KEYS.hasOnboarded, "true");
-  }
-});
-
-function seedFromOnboarding(payload: {
-  year: number;
-  coursesOfStudy: string[];
-  selectedSubjects: SelectedSubject[][];
-}) {
-  // Best-effort; changeSemester also syncs the server when logged in.
-  auth.changeSemester(payload.year);
-  // Seed the active (default) road in place so we don't fork an extra road.
-  const id = store.activeRoad;
-  const road = newRoad(
-    store.roads[id]?.name ?? DEFAULT_ROAD_NAME,
-    payload.coursesOfStudy,
-    payload.selectedSubjects,
-  );
-  store.setRoad({ id, road, ignoreSet: false });
-  store.fulfillmentNeeded = "all";
-  history.clear();
-  toast.ok(
-    payload.year === 0 ? "Starting plan added" : "Road set up",
-    payload.year === 0
-      ? "Freshman GIRs are in place. Move or swap them as you like."
-      : `Terms start empty. Press ${shortcutLabel("K")} to add subjects.`,
-  );
-}
 
 function doUndo() {
   const label = history.undo();

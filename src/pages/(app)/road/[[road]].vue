@@ -103,7 +103,12 @@
           Loading this road...
         </div>
 
-        <div v-if="showEmptyState && !subjectsError" class="empty-state">
+        <!-- On a first run the canvas asks for the year first; adding
+             subjects is the step after. -->
+        <div
+          v-if="showEmptyState && !subjectsError && !choosingYear"
+          class="empty-state"
+        >
           <h2 class="empty-title">Add your first subject</h2>
           <!-- On a phone the panel is the Progress tab, not a side. -->
           <p class="empty-copy">
@@ -172,6 +177,7 @@ import {
   clearAuditOrigin,
   returnToAuditOrigin,
 } from "../../../stores/auditFocus";
+import { choosingYear } from "../../../stores/onboarding";
 import { requestPalette } from "../../../stores/palette";
 import { useAuthStore } from "../../../stores/auth";
 import { useCourseDataStore } from "../../../stores/courseData";
