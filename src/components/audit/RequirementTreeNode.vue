@@ -248,9 +248,7 @@
                     Save
                   </BaseButton>
                 </div>
-                <p class="info-desc">
-                  Or enter how many you've completed.
-                </p>
+                <p class="info-desc">Or enter how many you've completed.</p>
               </template>
               <template v-else>
                 <p class="info-desc">

@@ -49,7 +49,9 @@
                   >{{ percent }}% complete</template
                 >
                 <template v-else-if="failed">Progress didn't load</template>
-                <template v-else-if="tree === null">Loading progress...</template>
+                <template v-else-if="tree === null"
+                  >Loading progress...</template
+                >
               </span>
             </span>
           </button>

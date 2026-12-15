@@ -897,7 +897,9 @@ export const useConnectionsStore = defineStore("connections", () => {
     const e = ensureEngine();
     if (e === undefined || atCeiling.value) {
       if (atCeiling.value) {
-        announce("The graph is full. Remove or collapse a subject to add more.");
+        announce(
+          "The graph is full. Remove or collapse a subject to add more.",
+        );
       }
       return;
     }

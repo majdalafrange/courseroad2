@@ -90,7 +90,8 @@
       </div>
     </BasePopover>
     <span :id="hintId" hidden>
-      Arrow keys go to the next subject. Press M to move it to another term, N to
+      Arrow keys go to the next subject. Press M to move it to another term, N
+      to
       {{ note !== undefined ? "edit its note" : "add a note" }}, Delete to
       remove it.
     </span>

@@ -45,8 +45,8 @@
         <BaseKbd class="palette-kbd" :keys="['esc']" aria-hidden="true" />
       </div>
       <span id="paletteHelp" hidden>
-        Up and down arrows move through the results. Enter opens a subject or runs
-        a command; Tab places the subject on your road.
+        Up and down arrows move through the results. Enter opens a subject or
+        runs a command; Tab places the subject on your road.
       </span>
       <div class="sr-only" role="status">{{ resultSummary }}</div>
 

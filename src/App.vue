@@ -3,8 +3,8 @@
     <div v-if="fatalError" class="fatal-error" role="alert">
       <h1 class="fatal-title">CourseRoad hit an error</h1>
       <p class="fatal-copy">
-        Anything saved before the error is still there. Reload to pick up
-        where you left off.
+        Anything saved before the error is still there. Reload to pick up where
+        you left off.
       </p>
       <BaseButton variant="primary" @click="reload">
         Reload CourseRoad

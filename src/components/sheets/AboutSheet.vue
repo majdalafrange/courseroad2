@@ -6,8 +6,8 @@
         <p class="about-lede">
           CourseRoad is a student-run academic planner for MIT students. It
           allows students to plan out their degrees, test out paths for
-          different majors, and view subject information. CourseRoad is maintained
-          by the
+          different majors, and view subject information. CourseRoad is
+          maintained by the
           <BaseLink href="https://sipb.mit.edu" external
             >Student Information Processing Board</BaseLink
           >.
@@ -36,8 +36,8 @@
           This version of CourseRoad has a rebuilt interface. Generative AI has
           been used in the development of the user interface, but it has not
           been used for any of the logic or data processing. Course data comes
-          from MIT's subject catalog, and requirements are based on MIT's
-          degree charts.
+          from MIT's subject catalog, and requirements are based on MIT's degree
+          charts.
         </p>
         <!-- TODO: change url before launch -->
         <p>

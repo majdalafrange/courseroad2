@@ -13,9 +13,7 @@
           >
             <BaseIcon name="plus" :size="13" />
             <span>{{
-              selectedReqs.length
-                ? "Add a program"
-                : "Pick your programs"
+              selectedReqs.length ? "Add a program" : "Pick your programs"
             }}</span>
           </BaseButton>
         </template>
