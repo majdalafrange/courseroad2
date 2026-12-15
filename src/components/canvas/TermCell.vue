@@ -7,6 +7,7 @@
       {
         'is-prior-credit': index === 0,
         'is-collapsed-prior': collapsedPrior,
+        'is-folded': folded,
         'is-empty': subjects.length === 0,
         'is-iap': isIAP,
         'is-current': isCurrentTerm,
@@ -29,14 +30,20 @@
       <BaseIcon name="plus" :size="13" class="prior-plus" />
     </button>
 
-    <header v-if="!collapsedPrior" class="term-head">
-      <div class="term-title-row">
-        <!-- Prior credit sits above every year, so it is a year-level
-             heading itself; the terms are h3 under their year's h2. -->
-        <component
-          :is="index === 0 ? 'h2' : 'h3'"
-          class="term-name"
-          :class="{ 'is-prior': index === 0 }"
+    <!-- Folded to one line; the label's hit area (::after) is the whole cell. -->
+    <header v-if="folded" class="term-fold">
+      <component
+        :is="index === 0 ? 'h2' : 'h3'"
+        class="term-name"
+        :class="{ 'is-prior': index === 0 }"
+      >
+        <button
+          class="term-fold-open"
+          aria-expanded="false"
+          title="Expand this term"
+          data-cy="termCollapseToggle"
+          @pointerdown.stop
+          @click.stop="toggleFold"
         >
           <template v-if="index === 0">Prior credit</template>
           <template v-else>
@@ -45,6 +52,73 @@
               >Now</span
             >
           </template>
+          <BaseIcon name="chevronRight" :size="12" class="term-toggle-icon" />
+        </button>
+      </component>
+      <span v-if="subjects.length" class="fold-stats" data-cy="semesterUnits"
+        ><span aria-hidden="true">{{ info.totalUnits }}u</span
+        ><span class="sr-only">{{ info.totalUnits }} units, </span
+        ><span class="term-hours" :class="loadTone"
+          ><span aria-hidden="true"
+            >{{ info.totalExpectedHours.toFixed(0) }}h</span
+          ><span class="sr-only"
+            >{{ info.totalExpectedHours.toFixed(0) }} expected hours per week{{
+              loadToneLabel
+            }}</span
+          ></span
+        ></span
+      >
+      <ul v-if="subjects.length" class="fold-chips">
+        <li
+          v-for="(subject, subjIndex) in subjects"
+          :key="subjectKeys[subjIndex]"
+          class="fold-chip"
+          :style="courseColorStyle(subject)"
+        >
+          {{ subject.subject_id }}
+        </li>
+      </ul>
+      <span
+        v-if="subjects.length && index !== 0"
+        class="fold-load"
+        :class="loadTone"
+        :style="{ width: `${loadPercent}%` }"
+        aria-hidden="true"
+      />
+    </header>
+
+    <header v-if="!collapsedPrior && !folded" class="term-head">
+      <div class="term-title-row">
+        <!-- Prior credit sits above every year, so it is a year-level
+             heading itself; the terms are h3 under their year's h2. -->
+        <component
+          :is="index === 0 ? 'h2' : 'h3'"
+          class="term-name"
+          :class="{ 'is-prior': index === 0 }"
+        >
+          <template v-if="index === 0 && !subjects.length"
+            >Prior credit</template
+          >
+          <button
+            v-else
+            class="term-toggle"
+            aria-expanded="true"
+            :aria-controls="classesId"
+            title="Collapse this term"
+            data-cy="termCollapseToggle"
+            @pointerdown.stop
+            @click.stop="toggleFold"
+          >
+            <template v-if="index === 0">Prior credit</template>
+            <template v-else>
+              {{ termSeason
+              }}<span class="term-year">’{{ termYearShort }}</span>
+              <span v-if="isCurrentTerm" class="now-flag" aria-hidden="true"
+                >Now</span
+              >
+            </template>
+            <BaseIcon name="chevronDown" :size="12" class="term-toggle-icon" />
+          </button>
         </component>
         <BaseTooltip
           v-if="subjects.length && index !== 0"
@@ -147,7 +221,7 @@
       </BaseTooltip>
     </header>
 
-    <div v-if="!collapsedPrior" class="term-classes">
+    <div v-if="!collapsedPrior && !folded" :id="classesId" class="term-classes">
       <ClassCard
         v-for="(subject, subjIndex) in subjects"
         :key="subjectKeys[subjIndex]"
@@ -205,7 +279,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, watch } from "vue";
 import ClassCard from "./ClassCard.vue";
 import BaseIcon from "../../design/components/BaseIcon.vue";
 import BaseButton from "../../design/components/BaseButton.vue";
@@ -224,9 +298,14 @@ import {
   type PlacementStatus,
 } from "../../lib/offering";
 import { semesterWarnings } from "../../lib/warnings";
+import { courseColorStyle } from "../../lib/colors";
 import type { SelectedSubject } from "../../lib/types";
 import { dragState, registerTermElement } from "../../stores/dragdrop";
 import { requestPalette } from "../../stores/palette";
+import {
+  isTermCollapsed,
+  toggleTermCollapsed,
+} from "../../stores/collapsedTerms";
 import { useCourseDataStore } from "../../stores/courseData";
 
 const props = defineProps<{
@@ -251,8 +330,10 @@ const emit = defineEmits<{
 
 const store = useCourseDataStore();
 
+let rootEl: HTMLElement | null = null;
 function setTermRef(el: unknown) {
-  registerTermElement(props.index, (el as HTMLElement) ?? null);
+  rootEl = (el as HTMLElement) ?? null;
+  registerTermElement(props.index, rootEl);
 }
 
 onBeforeUnmount(() => {
@@ -283,6 +364,34 @@ const collapsedPrior = computed(
     props.moveSource === null &&
     !dragState.active,
 );
+
+/* Opens while a placement or move could land here; a drag keeps it folded
+   so the drop targets don't reflow under the pointer. */
+const folded = computed(
+  () =>
+    !collapsedPrior.value &&
+    isTermCollapsed(props.index) &&
+    props.placementStatusKind === null &&
+    !props.moveEligible &&
+    props.moveSource?.semester !== props.index,
+);
+const classesId = computed(
+  () => `road-${props.roadID}-term-${props.index}-classes`,
+);
+
+/** The folded and open headers are different buttons, so focus follows
+ *  the toggle across the swap. */
+function toggleFold() {
+  const hadFocus = rootEl?.contains(document.activeElement) ?? false;
+  toggleTermCollapsed(props.index);
+  if (hadFocus) {
+    void nextTick(() =>
+      rootEl
+        ?.querySelector<HTMLElement>('[data-cy="termCollapseToggle"]')
+        ?.focus(),
+    );
+  }
+}
 
 /** Open the add palette scoped to this term's season. Prior credit has
  *  no season, so it opens the palette unscoped. */
@@ -551,6 +660,157 @@ const placementAriaLabel = computed(() => {
 }
 .term-name.is-prior {
   font-weight: 400;
+}
+/* The season label is the disclosure control. Its chevron shows on hover
+   or focus like the Hydrant link, and always on a folded term. */
+.term-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  padding: 0;
+  cursor: pointer;
+}
+.term-toggle:hover {
+  color: var(--base-ink);
+}
+.term-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--base-focus-ring);
+}
+.term-toggle-icon {
+  flex-shrink: 0;
+  color: var(--base-ink-3);
+  transition: opacity var(--motion-quick) var(--ease-out);
+}
+@media (hover: hover) {
+  .term-cell:not(.is-folded):not(:hover):not(:focus-within) .term-toggle-icon {
+    opacity: 0;
+  }
+}
+/* Touch: a 44px hit area that grows into the cell's top padding, so it
+   neither changes the layout nor reaches the hours or Add slot below. */
+@media (max-width: 859px) and (pointer: coarse) {
+  .term-toggle {
+    position: relative;
+  }
+  .term-toggle::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: -8px;
+    right: -8px;
+    height: 44px;
+  }
+}
+
+/* Label and totals left, chips right, load gauge along the bottom edge.
+   In a grid row it keeps its own height rather than stretching. */
+.term-cell.is-folded {
+  min-height: 0;
+  overflow: hidden;
+}
+.year-row > .term-cell.is-folded {
+  align-self: start;
+}
+.term-cell.is-folded:hover {
+  border-color: var(--base-line-strong);
+}
+.term-fold {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+}
+@media (max-width: 859px) and (pointer: coarse) {
+  .term-fold {
+    min-height: 44px;
+  }
+}
+.term-fold .term-name {
+  flex-shrink: 0;
+}
+.term-fold-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+/* The whole cell is the hit area. */
+.term-fold-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.term-fold-open:focus-visible {
+  outline: none;
+}
+/* Inset: the folded cell clips overflow (for the load gauge's corners), so
+   an outer ring would be cut off. */
+.term-fold-open:focus-visible::after {
+  box-shadow: inset 0 0 0 2px var(--base-focus);
+  border-radius: var(--radius-md);
+}
+.fold-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.fold-chip {
+  font: var(--text-id-micro);
+  color: var(--dept-on);
+  background: var(--dept-color, var(--base-line-strong));
+  border-radius: var(--radius-xs);
+  padding: 1px var(--space-1);
+  white-space: nowrap;
+}
+.fold-stats {
+  display: inline-flex;
+  gap: var(--space-2);
+  font: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--base-ink-2);
+}
+.fold-load {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--base-ink-3);
+  transition: width var(--motion-standard) var(--ease-out);
+}
+.fold-load.load-warn {
+  background: var(--base-warn);
+}
+.fold-load.load-danger {
+  background: var(--base-danger);
+}
+/* An empty folded term recedes to its label. */
+.term-cell.is-folded.is-empty {
+  background: transparent;
+  border-color: transparent;
+}
+.term-cell.is-folded.is-empty:hover {
+  border-color: var(--base-line);
 }
 .is-current .term-name {
   color: var(--base-ink);

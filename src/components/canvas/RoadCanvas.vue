@@ -128,7 +128,24 @@
     >
       <!-- Each year heads its terms (h3) in the outline. -->
       <h2 class="year-label">
-        <span class="year-name">{{ YEAR_NAMES[year] }}</span>
+        <button
+          class="year-toggle"
+          :aria-expanded="!yearFolded(year)"
+          :title="
+            yearFolded(year)
+              ? 'Expand every term this year'
+              : 'Collapse every term this year'
+          "
+          data-cy="yearCollapseToggle"
+          @click="toggleYear(year)"
+        >
+          <span class="year-name">{{ YEAR_NAMES[year] }}</span>
+          <BaseIcon
+            :name="yearFolded(year) ? 'chevronRight' : 'chevronDown'"
+            :size="14"
+            class="year-toggle-icon"
+          />
+        </button>
         <span class="year-span">’{{ yearSpan(year) }}</span>
       </h2>
       <TermCell
@@ -199,6 +216,11 @@ import {
   type DragSource,
 } from "../../stores/dragdrop";
 import { clearHighlight, highlightSubject } from "../../stores/highlight";
+import {
+  expandTerm,
+  isTermCollapsed,
+  setTermsCollapsed,
+} from "../../stores/collapsedTerms";
 import { useCourseDataStore } from "../../stores/courseData";
 
 const props = defineProps<{
@@ -252,6 +274,18 @@ function yearSpan(year: number): string {
   return `${fallYear}–’${springYear}`;
 }
 
+/** A year reads as folded once every term it shows is folded. */
+function yearFolded(year: number): boolean {
+  return yearBuckets(year).every(isTermCollapsed);
+}
+function toggleYear(year: number) {
+  const fold = !yearFolded(year);
+  setTermsCollapsed(yearBuckets(year), fold);
+  const name = YEAR_NAMES[year];
+  const label = name.endsWith("Year") ? name : `${name} year`;
+  announce(`${label} ${fold ? "collapsed" : "expanded"}`);
+}
+
 function changeYear(year: number) {
   emit("change-year", year);
   settingsOpen.value = false;
@@ -279,6 +313,7 @@ function placementKind(index: number): PlacementStatus["kind"] | null {
 
 function placeHere(index: number) {
   const subjectId = itemAdding.value?.subject_id;
+  expandTerm(index);
   store.addAtPlaceholder(index);
   if (subjectId !== undefined) {
     announce(`Added ${subjectId} to ${bucketName(index)}`);
@@ -487,6 +522,7 @@ function commitMove() {
     currentClass !== undefined &&
     currentClass.subject_id === moveSourceSubjectId.value
   ) {
+    expandTerm(target);
     store.moveClass({
       currentClass,
       classIndex: source.index,
@@ -530,6 +566,7 @@ watch(
 /* ---- pointer drag wiring ---- */
 function handleDrop(termIndex: number, source: DragSource) {
   clearHighlight();
+  expandTerm(termIndex);
   if (source.isNew) {
     const subject = source.subject;
     store.addClass({
@@ -744,6 +781,49 @@ void dragState;
 .year-name {
   font: var(--text-heading);
   color: var(--base-ink);
+}
+.year-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.year-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--base-focus-ring);
+}
+.year-toggle-icon {
+  flex-shrink: 0;
+  color: var(--base-ink-3);
+  transition: opacity var(--motion-quick) var(--ease-out);
+}
+.year-toggle:hover .year-toggle-icon {
+  color: var(--base-ink);
+}
+/* Shown while the year is hovered or focused, and always once folded. */
+@media (hover: hover) {
+  .year-row:not(:hover)
+    .year-toggle[aria-expanded="true"]:not(:focus-visible)
+    .year-toggle-icon {
+    opacity: 0;
+  }
+}
+/* Touch: a 44px target without growing the heading. */
+@media (max-width: 859px) and (pointer: coarse) {
+  .year-toggle {
+    position: relative;
+  }
+  .year-toggle::before {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
 }
 .year-span {
   font: var(--text-small);
