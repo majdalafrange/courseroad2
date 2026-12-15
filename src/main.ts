@@ -34,6 +34,7 @@ import {
 } from "./lib/legacyStorage";
 import { persistedThemeMode } from "./lib/persistedStore";
 import { trackVisibleViewport } from "./lib/platform";
+import { prefetchUserData } from "./stores/userPrefetch";
 
 // Move any legacy cookie state into origin-isolated storage before
 // anything reads it. After these three the app never reads document.cookie.
@@ -90,6 +91,19 @@ router.onError((error) => {
     recoverFromChunkLoadError();
   }
 });
+
+// Only (app) pages prefetch: their boot loader takes or drops the reads.
+// history.location omits the /dev base; resolve() skips catch-all redirects.
+let initialRoute = router.resolve(router.options.history.location);
+const initialRedirect = initialRoute.matched.at(-1)?.redirect;
+if (initialRedirect !== undefined && typeof initialRedirect !== "function") {
+  initialRoute = router.resolve(initialRedirect);
+}
+if (initialRoute.matched.some((record) => record.name === "/(app)")) {
+  prefetchUserData(
+    "road" in initialRoute.params ? initialRoute.params.road : undefined,
+  );
+}
 
 // The catalog fetch starts once the persisted cache is restored, without
 // waiting for router.isReady() (route chunks and the boot loader).

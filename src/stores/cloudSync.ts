@@ -11,8 +11,7 @@ import { useCourseDataStore } from "./courseData";
 
 const CLOUD_SAVE_DELAY_MS = 600;
 
-/** A /prefs/ response's body, or a throw on FireRoad's `success: false`
- *  (its error, else "<endpoint> failed"). */
+/** A /prefs/ body, or FireRoad's error thrown on `success: false`. */
 export function expectSuccess<T extends { success: boolean; error?: string }>(
   response: HttpResponse<T>,
   endpoint: string,

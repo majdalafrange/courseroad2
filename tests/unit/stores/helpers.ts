@@ -1,5 +1,4 @@
-/** Setup shared by the store specs. Not a spec: vitest only collects
- *  *.spec.ts. */
+/** Store-spec setup; vitest skips it, as it is not a *.spec.ts. */
 
 import { createPinia, setActivePinia } from "pinia";
 import { toast } from "../../../src/design/toast";
@@ -7,8 +6,7 @@ import type { CatalogView } from "../../../src/lib/types";
 import { useCourseDataStore } from "../../../src/stores/courseData";
 import { chainCatalog } from "../lib/fixtures";
 
-/** A new Pinia, and no toasts left over from the last test: the toast
- *  state is module-level, so a new Pinia alone does not clear it. */
+/** Toast state is module-level, so a new Pinia alone keeps old toasts. */
 export function freshPinia(): void {
   setActivePinia(createPinia());
   for (const t of [...toast.state.toasts]) {
@@ -16,8 +14,7 @@ export function freshPinia(): void {
   }
 }
 
-/** Puts a catalog into the course data store (the chain by default) and
- *  returns the store. */
+/** Loads a catalog (the chain by default) into the course data store. */
 export function loadCatalog(
   catalog: CatalogView = chainCatalog(),
 ): ReturnType<typeof useCourseDataStore> {

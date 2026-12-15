@@ -179,9 +179,8 @@ export function storedEntry(v: unknown): string {
   return JSON.stringify({ v, e: 0 });
 }
 
-/** A cancelable Escape keydown, returned so tests can check whether a
- *  layer consumed it. Dispatched on window it never reaches document
- *  listeners, so pick the target the code under test listens on. */
+/** Returned so a test can see whether a layer consumed it. A window
+ *  dispatch never reaches document listeners. */
 export function pressEscape(target: EventTarget = document): KeyboardEvent {
   const event = new KeyboardEvent("keydown", {
     key: "Escape",

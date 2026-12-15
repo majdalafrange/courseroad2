@@ -14,6 +14,7 @@ import { defineStore } from "pinia";
 import { STORAGE_KEYS, readValue } from "../lib/appStorage";
 import { createCloudSync, expectSuccess, type SyncedState } from "./cloudSync";
 import { fireroad } from "./fireroadClient";
+import { fetchUser } from "./userPrefetch";
 
 function readLocalFavorites(): string[] {
   const stored = readValue<string[]>(STORAGE_KEYS.favorites);
@@ -36,7 +37,7 @@ const sync = createCloudSync<string[], boolean, FavoritesState>({
     store.ids = ids;
   },
   async fetchCloud() {
-    const data = expectSuccess(await fireroad.getFavorites(), "favorites");
+    const data = expectSuccess(await fetchUser("favorites"), "favorites");
     return (data.favorites ?? []).filter(
       (id): id is string => typeof id === "string",
     );

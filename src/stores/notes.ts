@@ -17,6 +17,7 @@ import { createCloudSync, expectSuccess, type SyncedState } from "./cloudSync";
 import { useCourseDataStore } from "./courseData";
 import { fireroad } from "./fireroadClient";
 import { history } from "./history";
+import { fetchUser } from "./userPrefetch";
 
 /** Longest note kept; the editor stops typing there too. */
 export const NOTE_MAX_LENGTH = 280;
@@ -40,7 +41,7 @@ const sync = createCloudSync<SubjectNotes, string | null, NotesState>({
     store.notes = notes;
   },
   async fetchCloud() {
-    return expectSuccess(await fireroad.getNotes(), "notes").notes ?? {};
+    return expectSuccess(await fetchUser("notes"), "notes").notes ?? {};
   },
   async saveCloud(notes) {
     expectSuccess(await fireroad.setNotes(notes), "set_notes");

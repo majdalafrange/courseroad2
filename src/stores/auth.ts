@@ -43,6 +43,7 @@ import { useAuditStore } from "./audit";
 import { useCourseDataStore } from "./courseData";
 import { useFavoritesStore } from "./favorites";
 import { useNotesStore } from "./notes";
+import { discardUserPrefetch, fetchRoad, fetchUser } from "./userPrefetch";
 
 const SAVE_DEBOUNCE_MS = 600;
 
@@ -157,7 +158,7 @@ export const useAuthStore = defineStore("auth", {
     async verify() {
       let verifyResponse;
       try {
-        verifyResponse = await fireroad.verify();
+        verifyResponse = await fetchUser("verify");
       } catch (err) {
         if (isAuthFailure(err)) {
           this.logoutUser();
@@ -203,7 +204,7 @@ export const useAuthStore = defineStore("auth", {
       }
       const fetchPromise = (async () => {
         try {
-          const roadData = await fireroad.getRoad(roadID);
+          const roadData = await fetchRoad(roadID);
           if (!(
             roadData.status === 200 &&
             roadData.data.success &&
@@ -259,7 +260,7 @@ export const useAuthStore = defineStore("auth", {
       void useNotesStore().loadFromCloud();
       void useFavoritesStore().loadFromCloud();
       try {
-        const response = await fireroad.getRoads();
+        const response = await fetchUser("roads");
         if (!(response.status === 200 && response.data.success)) {
           throw new Error("sync request not successful in getUserData");
         }
@@ -818,7 +819,11 @@ export const useAuthStore = defineStore("auth", {
             // Offline or FireRoad down: stay logged in locally and skip
             // cloud sync. Auth failures already logged out inside verify.
             console.warn("Login verification failed; skipping sync:", err);
-          });
+          })
+          // Drop what boot sync left unused (a failed verify, a deleted road).
+          .finally(discardUserPrefetch);
+      } else {
+        discardUserPrefetch();
       }
 
       this.setTabID();
