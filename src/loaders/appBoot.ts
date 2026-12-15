@@ -28,8 +28,6 @@ import { useCourseDataStore } from "../stores/courseData";
 /** The shell watches this rather than calling the loader itself, which
  * only gets a resolved `to` by being attached to a route. */
 export const shouldOpenOnboarding = ref(false);
-/** The one-time pointer to Settings, shown by the shell. */
-export const shouldShowSettingsNotice = ref(false);
 
 // route.params is a union across every page (only /road and /explore
 // carry a road segment), so "road" narrows it rather than reading it
@@ -132,9 +130,6 @@ export const useAppBootLoader = defineBasicLoader(async (to) => {
     !(import.meta.env.DEV && window.location.search.includes("demo"))
   ) {
     shouldOpenOnboarding.value = true;
-  }
-  if (readValue<boolean>(STORAGE_KEYS.seenSettingsNotice) !== true) {
-    shouldShowSettingsNotice.value = true;
   }
 
   auth.attemptLogin();

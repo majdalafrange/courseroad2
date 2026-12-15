@@ -104,23 +104,6 @@ function selectedDetail(setting: Setting): string {
 
 const settings = computed<Setting[]>(() => [
   {
-    id: "theme",
-    label: "Theme",
-    value: store.themeMode,
-    // useTheme persists the theme itself.
-    set: (value) => setThemeMode(value as ThemeMode),
-    options: [
-      {
-        value: "system",
-        label: "System",
-        detail: "Matches your device",
-        icon: "monitor",
-      },
-      { value: "light", label: "Light", detail: "Always light", icon: "sun" },
-      { value: "dark", label: "Dark", detail: "Always dark", icon: "moon" },
-    ],
-  },
-  {
     id: "roadLayout",
     label: "Plan layout",
     value: store.roadLayout,
@@ -138,6 +121,23 @@ const settings = computed<Setting[]>(() => [
         detail: "One row per term, like the original CourseRoad",
         icon: "rows",
       },
+    ],
+  },
+  {
+    id: "theme",
+    label: "Theme",
+    value: store.themeMode,
+    // useTheme persists the theme itself.
+    set: (value) => setThemeMode(value as ThemeMode),
+    options: [
+      {
+        value: "system",
+        label: "System",
+        detail: "Matches your device",
+        icon: "monitor",
+      },
+      { value: "light", label: "Light", detail: "Always light", icon: "sun" },
+      { value: "dark", label: "Dark", detail: "Always dark", icon: "moon" },
     ],
   },
   {

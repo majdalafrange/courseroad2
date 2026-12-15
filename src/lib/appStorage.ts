@@ -25,7 +25,7 @@ export const STORAGE_KEYS = {
   /** Schema version; a mismatch resets local state. */
   versionNumber: "versionNumber",
   hasOnboarded: "hasOnboarded",
-  /** Set once the "you can configure this in Settings" toast has shown. */
+  /** Set once Settings has been opened; clears its button's dot. */
   seenSettingsNotice: "seenSettingsNotice",
   dismissedMobileNotice: "dismissedMobileNotice",
   hideIAP: "hideIAP",
@@ -161,7 +161,7 @@ export function hasRawValue(key: StorageKey): boolean {
 /**
  * Keys that survive every clear, including opt-out. Clearing the migration
  * or old-app marker would re-read a domain cookie this origin cannot
- * delete. Consent and the settings notice are answered once per browser.
+ * delete. Consent and the Settings dot are answered once per browser.
  */
 const DURABLE_KEYS: readonly StorageKey[] = [
   STORAGE_KEYS.migrated,

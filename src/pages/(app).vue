@@ -107,11 +107,7 @@ import { savePersistedStore } from "../lib/persistedStore";
 import { releaseTabID } from "../lib/agent";
 import { useGlobalShortcuts } from "../composables/useGlobalShortcuts";
 import { useIsMobile } from "../composables/useIsMobile";
-import {
-  shouldOpenOnboarding,
-  shouldShowSettingsNotice,
-  useAppBootLoader,
-} from "../loaders/appBoot";
+import { shouldOpenOnboarding, useAppBootLoader } from "../loaders/appBoot";
 import { DEFAULT_ROAD_NAME, newRoad, parseRoadFile } from "../lib/roads";
 import type { SelectedSubject } from "../lib/types";
 import { useAuditStore } from "../stores/audit";
@@ -120,6 +116,7 @@ import { onRoadChange, useCourseDataStore } from "../stores/courseData";
 import { onDragBegin } from "../stores/dragdrop";
 import { history } from "../stores/history";
 import { paletteRequest } from "../stores/palette";
+import { markSettingsSeen } from "../stores/settingsHint";
 import {
   addRoad,
   createRoad,
@@ -151,6 +148,7 @@ const router = useRouter();
 const aboutOpen = ref(false);
 const shortcutsOpen = ref(false);
 const settingsOpen = ref(false);
+watch(settingsOpen, (open) => open && markSettingsSeen());
 const importOpen = ref(false);
 const shareOpen = ref(false);
 const compareOpen = ref(false);
@@ -211,38 +209,6 @@ watch(
     }
   },
   { immediate: true },
-);
-
-// Once per browser; held back while onboarding is open.
-watch(
-  [shouldShowSettingsNotice, onboardingOpen],
-  ([show, onboarding]) => {
-    if (!show || onboarding || demo.value) {
-      return;
-    }
-    shouldShowSettingsNotice.value = false;
-    writeValue(STORAGE_KEYS.seenSettingsNotice, true);
-    const classic = store.roadLayout === "classic";
-    const id = toast.show(
-      classic
-        ? "Your road uses the classic layout"
-        : "Layout and theme are in Settings",
-      {
-        detail: classic
-          ? "You've used the original CourseRoad in this browser. Switch to the year grid in Settings."
-          : "Settings also has a classic layout with one row per term, like the original CourseRoad.",
-        duration: 12000,
-        action: {
-          label: "Open settings",
-          handler: () => {
-            settingsOpen.value = true;
-            toast.dismiss(id);
-          },
-        },
-      },
-    );
-  },
-  { flush: "post", immediate: true },
 );
 
 /* ---- Plan / Explore mode ---- */

@@ -153,17 +153,23 @@
         Log in
       </BaseButton>
 
-      <BaseTooltip class="header-settings" text="Settings">
+      <BaseTooltip class="header-settings" :text="settingsLabel">
         <BaseButton
           variant="ghost"
           size="sm"
           icon-only
-          class="header-icon-btn"
-          aria-label="Settings"
+          class="header-icon-btn settings-btn"
+          :aria-label="settingsLabel"
           data-cy="settingsButton"
           @click="emit('open-settings')"
         >
           <BaseIcon name="settings" :size="15" />
+          <span
+            v-if="showSettingsHint"
+            class="settings-dot"
+            data-cy="settingsHintDot"
+            aria-hidden="true"
+          />
         </BaseButton>
       </BaseTooltip>
 
@@ -242,6 +248,7 @@ import { isMac, shortcutKeys } from "../../lib/platform";
 import { history } from "../../stores/history";
 import { useAuthStore } from "../../stores/auth";
 import { useCourseDataStore } from "../../stores/courseData";
+import { showSettingsHint } from "../../stores/settingsHint";
 
 defineProps<{
   /** "Plan: <road name>" or "Explore: <road name>". */
@@ -270,6 +277,10 @@ const auth = useAuthStore();
 const route = useRoute();
 
 const isExplore = computed(() => route.meta.mode === "explore");
+/* Until Settings is first opened, the button says what's in there. */
+const settingsLabel = computed(() =>
+  showSettingsHint.value ? "Settings (layout and theme)" : "Settings",
+);
 const homeLink = computed(() => ({
   name: "/(app)/road/[[road]]" as const,
   params: { road: store.activeRoad || undefined },
@@ -459,6 +470,19 @@ const saveState = computed<SaveState>(() => {
 .search-trigger-text {
   flex: 1;
   text-align: left;
+}
+.settings-btn {
+  position: relative;
+}
+.settings-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--base-brand);
+  box-shadow: 0 0 0 2px var(--base-bg);
 }
 /* Plan/Explore is a mode, so it reads as a segmented control. */
 .mode-switch {
