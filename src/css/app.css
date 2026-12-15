@@ -22,12 +22,8 @@ body {
   margin: 0;
 }
 
-/* A run of short details ("12 units", "Fall, Spring", "14 h/wk"). Items
-   sit apart by space alone, never a drawn dot or bullet: the details
-   are already short phrases, and space is enough to tell them apart.
-   Each later item carries a comma in its alt text, so a screen reader
-   still pauses between them. Children must be elements (spans), written
-   one per line so Vue drops the whitespace between them. */
+/* Details set apart by space alone; later items carry a comma alt text for
+   screen readers. Children are spans, one per line, so Vue drops the gaps. */
 .meta-list > * {
   white-space: nowrap;
 }
@@ -38,11 +34,8 @@ body {
   content: "" / ", ";
 }
 
-/* Pointer target at least 24px (WCAG 2.5.8) for a control drawn smaller:
-   an invisible ::before grows the hit area around the drawn box, so a
-   20px icon button keeps its look. A component that positions the
-   control itself keeps its own position (scoped rules win on
-   specificity); relative only applies where nothing else is set. */
+/* A 24px pointer target (WCAG 2.5.8) around a smaller control, via an
+   invisible ::before. Scoped rules that position the control still win. */
 .base-hit {
   position: relative;
 }

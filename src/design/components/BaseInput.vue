@@ -95,7 +95,7 @@ function onShellMousedown(event: MouseEvent) {
   cursor: text;
 }
 .base-input[data-disabled] .base-input-shell {
-  cursor: default;
+  cursor: not-allowed;
 }
 .base-input-field {
   font: var(--text-body);

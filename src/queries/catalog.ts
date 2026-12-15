@@ -15,7 +15,7 @@ import {
   type DefineQueryOptionsTagged,
 } from "@pinia/colada";
 import { del } from "idb-keyval";
-import { watch } from "vue";
+import { computed, watch } from "vue";
 import { fireroad } from "../stores/fireroadClient";
 import { useAuditStore } from "../stores/audit";
 import { useCourseDataStore } from "../stores/courseData";
@@ -68,6 +68,20 @@ function defineCatalogQuery<Data>(
 export const useSubjectsQuery = defineCatalogQuery(subjectsQuery, (subjects) =>
   useCourseDataStore().applyCatalog(subjects),
 );
+
+/** Catalog state for the UI: loading and failed count only while no
+ *  subjects are in yet, so a failed background refresh stays quiet. */
+export function useCatalogState(
+  query: ReturnType<typeof useSubjectsQuery> = useSubjectsQuery(),
+) {
+  const store = useCourseDataStore();
+  const empty = computed(() => store.subjectsInfo.length === 0);
+  return {
+    loading: computed(() => empty.value && query.status.value === "pending"),
+    failed: computed(() => empty.value && query.error.value !== null),
+    refetch: () => query.refetch(),
+  };
+}
 
 export const useReqListQuery = defineCatalogQuery(reqListQuery, (data) =>
   useAuditStore().applyReqList(data),

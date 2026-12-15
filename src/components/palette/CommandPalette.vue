@@ -153,15 +153,29 @@
           </BaseComboboxItem>
         </BaseComboboxGroup>
 
+        <div v-if="catalog.failed.value" class="palette-empty" role="alert">
+          The subject catalog didn't load.
+          <BaseButton variant="link" size="sm" @click="catalog.refetch()">
+            Try again
+          </BaseButton>
+        </div>
         <div
-          v-if="
+          v-else-if="catalog.loading.value && query.trim().length"
+          class="palette-empty"
+          role="status"
+        >
+          Loading the subject catalog...
+        </div>
+        <div
+          v-else-if="
             !classResults.length &&
             !actionResults.length &&
             !showAuditSuggestions
           "
           class="palette-empty"
         >
-          Nothing matches.<template v-if="tokenSuggestions.length">
+          No subjects match. Check the subject number, or remove a
+          filter.<template v-if="tokenSuggestions.length">
             <BaseKbd :keys="['Tab']" /> applies the suggested filter.</template
           >
         </div>
@@ -176,7 +190,13 @@
         class="palette-hint"
         data-cy="paletteGrammarHint"
       >
-        Type to search {{ catalogSize }} subjects, or compose filters:
+        <template v-if="catalog.loading.value"
+          >Loading the subject catalog. You can compose filters
+          meanwhile:</template
+        ><template v-else
+          >Type to search {{ catalogSize }} subjects, or compose
+          filters:</template
+        >
         <code>hass-a</code> then <BaseKbd :keys="['Tab']" />,
         <code>spring</code> then <BaseKbd :keys="['Tab']" />.
       </div>
@@ -200,6 +220,7 @@ import {
   BaseComboboxList,
   BaseComboboxRoot,
 } from "../../design/components/BaseCombobox";
+import BaseButton from "../../design/components/BaseButton.vue";
 import BaseChip from "../../design/components/BaseChip.vue";
 import BaseIcon, { type IconName } from "../../design/components/BaseIcon.vue";
 import BaseKbd from "../../design/components/BaseKbd.vue";
@@ -219,6 +240,7 @@ import type { Subject } from "../../lib/types";
 import { useAuditStore } from "../../stores/audit";
 import { useCourseDataStore } from "../../stores/courseData";
 import { useFavoritesStore } from "../../stores/favorites";
+import { useCatalogState } from "../../queries/catalog";
 import PaletteClassRow from "./PaletteClassRow.vue";
 import { getSubject } from "../../lib/types";
 import { pointerDown } from "../../stores/dragdrop";
@@ -231,6 +253,7 @@ const emit = defineEmits<{
 }>();
 
 const store = useCourseDataStore();
+const catalog = useCatalogState();
 const auditStore = useAuditStore();
 const isMobile = useIsMobile();
 
@@ -238,7 +261,7 @@ const inputEl = useTemplateRef("inputEl");
 const comboRoot = useTemplateRef("comboRoot");
 const query = ref("");
 
-/* ---- tokens ---- */
+/* Tokens */
 
 const activeTokenKeys = ref<string[]>([]);
 
@@ -291,7 +314,7 @@ const tokenSuggestions = computed(() => {
   ).slice(0, 5);
 });
 
-/* ---- search ---- */
+/* Search */
 
 const searchIndex = new SearchIndex();
 
@@ -317,7 +340,7 @@ const resultOverflow = computed(() =>
   Math.max(0, fullResults.value.length - MAX_RESULTS),
 );
 
-/* ---- actions ---- */
+/* Actions */
 
 interface PaletteAction {
   label: string;
@@ -455,7 +478,7 @@ function runAction(action: PaletteAction) {
   }
 }
 
-/* ---- requirement-aware suggestions ---- */
+/* Requirement-aware suggestions */
 
 interface AuditSuggestion {
   label: string;
@@ -507,7 +530,7 @@ function applyAuditSuggestion(suggestion: AuditSuggestion) {
   inputEl.value?.focus();
 }
 
-/* ---- selection model ---- */
+/* Selection model */
 
 // The highlighted item's value ("class:6.006", "action:...", "audit:..."),
 // from the combobox. It is the input's aria-activedescendant.
@@ -530,7 +553,7 @@ watch(
   { deep: true },
 );
 
-/* ---- favorites: the student's list, before any search ---- */
+/* Favorites: the student's list, before any search */
 const favoritesStore = useFavoritesStore();
 const favoriteSubjects = computed<Subject[]>(() => {
   if (query.value.length > 0 || hasActiveFilters.value) {
@@ -585,11 +608,8 @@ function onInputKeydown(event: KeyboardEvent) {
     activeTokenKeys.value.pop();
     return;
   }
-  // Tab completes a filter or places the highlighted class. Only when
-  // there is one to act on, and never Shift+Tab: otherwise Tab moves focus
-  // as usual, to the filter chips and suggestions around the input. A
-  // consumed Tab stops here, or the dialog's focus trap would move focus
-  // on the same keypress.
+  // Tab completes a filter or places the highlighted class when there is one
+  // (never Shift+Tab); consumed, so the dialog's focus trap skips it.
   if (event.key === "Tab" && !event.shiftKey) {
     if (tokenSuggestions.value.length > 0) {
       event.preventDefault();
@@ -617,8 +637,8 @@ function onEscape(event: KeyboardEvent) {
   dismiss();
 }
 
-/* ---- result count, spoken: settles for a beat so typing isn't read
-   letter by letter ---- */
+/* Result count, spoken: settles for a beat so typing isn't read
+   letter by letter */
 const resultSummary = ref("");
 let summaryTimer: ReturnType<typeof setTimeout> | undefined;
 watch(
@@ -670,7 +690,7 @@ function describeResults(): string {
   return parts.join(", ");
 }
 
-/* ---- behaviors ---- */
+/* Behaviors */
 
 /* Click and Tab arm canvas placement; Enter opens the detail. The
    pointerdown that precedes every click runs dragStartClass first, which
@@ -695,11 +715,8 @@ function rowPointerDown(event: PointerEvent, subject: Subject) {
   pointerDown(event, { subject, isNew: true });
 }
 
-/* ---- closing and focus return ----
-   The dialog puts focus back where it came from when the palette is
-   dismissed (Escape, the scrim, the shortcut). After opening a class,
-   placing one, or running a command, focus belongs to whatever that
-   opened, so the return is skipped. */
+/* The dialog returns focus on dismiss, but not after opening a class,
+   placing one, or running a command: focus belongs to what that opened. */
 let returnFocus = true;
 
 function dismiss() {

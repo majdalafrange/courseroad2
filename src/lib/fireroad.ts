@@ -182,7 +182,7 @@ export class FireRoadClient {
     }
   }
 
-  /* ---- public, unauthenticated ---- */
+  /* Public, unauthenticated */
 
   getFullCatalog(): Promise<HttpResponse<Subject[]>> {
     return httpGet<Subject[]>(this.baseUrl + "/courses/all?full=true");
@@ -227,7 +227,7 @@ export class FireRoadClient {
     );
   }
 
-  /* ---- authenticated ---- */
+  /* Authenticated */
 
   verify(): Promise<HttpResponse<VerifyResponse>> {
     return this.getSecure<VerifyResponse>("/verify/");

@@ -54,11 +54,8 @@
           >
         </div>
       </div>
-      <!-- A pointer shortcut, so not a control: Enter on the card does the
-           same and its label says so, and a control inside a role="button"
-           card is nested interactive content. dblclick.stop: two fast
-           clicks here mean two toggles, not a third from the card's own
-           double-click handler. -->
+      <!-- A pointer shortcut only: Enter on the card does the same, and a nested
+           control would break role="button". dblclick.stop: not the card's. -->
       <span
         class="node-expand"
         :title="expandTitle"

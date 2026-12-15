@@ -85,11 +85,8 @@ export function isSameYear(index: number, currentSemester: number): boolean {
   return Math.floor((index - 1) / 3) === Math.floor((currentSemester - 1) / 3);
 }
 
-/*
- * Bucket labels. Two fixed formats, one per surface: the canvas headers
- * carry a calendar year, everything else spells the year out. The strings
- * are pinned. Change a format only with its surface.
- */
+/* Bucket labels: canvas headers carry the calendar year, other surfaces
+   spell it out. Pinned; change a format only with its surface. */
 
 /** "Prior credit" / "Freshman Fall"; undo labels, detail copy, compare. */
 export function bucketName(index: number): string {

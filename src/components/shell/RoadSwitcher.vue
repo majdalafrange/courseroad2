@@ -198,7 +198,7 @@ function pick(roadId: string) {
   emit("switch-road", roadId);
 }
 
-/* ---- rename: a small dialog, opened once the menu has closed ----
+/* Rename: a small dialog, opened once the menu has closed.
    The menu returns focus to its trigger as it closes; opening the dialog
    after that makes the trigger the dialog's focus-restore target too. */
 const pendingRename = ref<string | null>(null);
@@ -246,7 +246,7 @@ function startRename(roadId: string) {
   renamingId.value = roadId;
 }
 
-/* ---- creation: offer the rename right away ---- */
+/* Creation: offer the rename right away */
 const awaitingNewRoad = ref(false);
 
 function createRoad() {

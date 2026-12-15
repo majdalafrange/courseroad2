@@ -304,7 +304,7 @@ const totalUnits = computed(() => {
   );
 });
 
-/* ---- save state: icon + one line; detail in the tooltip ---- */
+/* Save state: icon + one line; detail in the tooltip */
 interface SaveState {
   label: string;
   icon: IconName;

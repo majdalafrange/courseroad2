@@ -231,11 +231,8 @@ export function reqsFulfilled(
   let skipNumber: number | undefined;
   for (let i = 0; i < splitReq.length; i++) {
     if (splitReq[i].indexOf('"') >= 0 && i !== skipNumber) {
-      // if the requirement is a string instead of a class ID:
-      // If the string is "One subject in X", check for any subject with X
-      // in their ID. Other strings (like "permission of instructor") are
-      // automatically false. (Known-imperfect cases: 21M.283, 24.280,
-      // 21L.709/.715/.S96/.S97.)
+      // String requirement: "One subject in X" matches ids containing X, any
+      // other string is false (misses 21M.283, 24.280, 21L.709/.715/.S96/.S97).
       const req = splitReq[i];
       let idCategory: RegExp | string;
       let numRequired: number;

@@ -59,11 +59,8 @@ export function getSimpleSelectedSubjects(
   const simpless = emptySelectedSubjects();
   for (let i = 0; i < selectedSubjects.length; i++) {
     const s = selectedSubjects[i];
-    // Canonicalize to an integer bucket index in [0,15] and always write it
-    // back: Number() maps null, "", "03", false and [] to in-range integers,
-    // and left in place they index a missing array property. Missing,
-    // negative or NaN → Prior Credit; out of range or fractional → the last
-    // bucket.
+    // Write back an integer bucket in [0, 15] (Number() lets null, "" and []
+    // through): missing, negative or NaN is prior credit, other junk the last.
     const n = Number(s.semester);
     const sem = !Number.isFinite(n) || n < 0 ? 0 : Math.min(15, Math.floor(n));
     s.semester = sem;

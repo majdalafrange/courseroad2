@@ -509,7 +509,7 @@ watch(subject, () => {
   });
 });
 
-/* ---- placement ---- */
+/* Placement */
 const placing = computed(() => store.addingFromCard);
 
 const selectedSubjects = computed(
@@ -642,7 +642,7 @@ function placeInTerm(index: number) {
   jumpToBucket(index);
 }
 
-/* ---- stats ---- */
+/* Stats */
 const isGeneric = computed(
   () =>
     subject.value !== undefined &&
@@ -827,7 +827,7 @@ const openGradesUrl = computed(
     "?utm_source=courseroad",
 );
 
-/* ---- prereq trees ---- */
+/* Prereq trees */
 const classFirstAppearance = computed(() =>
   subject.value === undefined
     ? -1
@@ -863,7 +863,7 @@ const parsedCoreqs = computed(() =>
     : EMPTY_PARSED,
 );
 
-/* ---- unlocks + related ---- */
+/* Unlocks + related */
 const unlocks = computed(() =>
   subject.value === undefined
     ? []
@@ -930,14 +930,8 @@ function onKeydown(event: KeyboardEvent) {
 onMounted(() => window.addEventListener("keydown", onKeydown));
 onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 
-/* The panel covers the audit, so focus has to come with it: without this
-   the click leaves focus on a row that is now inert. A new class also
-   replaces the shown one without a remount, and the control that chose
-   it may leave with the old class, such as a prerequisite chip. Focus
-   that is still live, such as a canvas card the student clicked, stays
-   where it is, and below 860px the sheet's own focus trap moves focus in
-   and back out. Focus lands on the scrolling body, not the panel root,
-   so Space, PageDown and the arrows still scroll it. */
+/* Focus stranded by the panel (an inert audit row, a chip that left with
+   the old class) moves to the scrolling body, so keys still scroll it. */
 function takeStrandedFocus() {
   const active = document.activeElement;
   const stranded =
@@ -1219,7 +1213,7 @@ watch(
   margin: 0 0 var(--space-2);
 }
 
-/* ---------- sections ---------- */
+/* Sections */
 .explore-link,
 .inline-place {
   margin-top: var(--space-3);
@@ -1335,7 +1329,7 @@ watch(
   box-shadow: inset 0 0 0 1px var(--base-danger);
 }
 
-/* ---------- chips ---------- */
+/* Chips */
 .chip-wrap {
   display: flex;
   flex-wrap: wrap;
@@ -1368,7 +1362,8 @@ watch(
   background: var(--base-surface-sunken);
 }
 @media (max-width: 859px) and (pointer: coarse) {
-  .subject-chip {
+  .subject-chip,
+  .term-fit {
     height: auto;
     min-height: 44px;
   }

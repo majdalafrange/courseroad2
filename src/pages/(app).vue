@@ -152,7 +152,7 @@ const customClassRef = useTemplateRef("customClassRef");
 
 const isMobile = useIsMobile();
 
-/* ---- page identity: title, heading, skip link (from route meta) ---- */
+/* Page identity: title, heading, skip link (from route meta) */
 const modeLabels: Record<NonNullable<RouteMeta["mode"]>, string> = {
   plan: "Plan",
   explore: "Explore",
@@ -204,7 +204,7 @@ watch(
   { immediate: true },
 );
 
-/* ---- Plan / Explore mode ---- */
+/* Plan / Explore mode */
 function navigateMode(mode: "plan" | "explore") {
   // Every entry point already hides itself on mobile; this is the backstop.
   void router.push({
@@ -216,7 +216,7 @@ function navigateMode(mode: "plan" | "explore") {
   });
 }
 
-/* ---- road-change orchestration ---- */
+/* Road-change orchestration */
 onRoadChange((event) => {
   auth.justLoaded = false;
   if (store.activeRoad !== "") {
@@ -231,7 +231,7 @@ onRoadChange((event) => {
   }
 });
 
-/* ---- active road switching ---- */
+/* Active road switching */
 watch(
   () => store.activeRoad,
   (newRoad) => {
@@ -249,7 +249,7 @@ watch(
   },
 );
 
-/* ---- URL and active road stay in step ---- */
+/* URL and active road stay in step */
 const routeRoad = computed(() =>
   "road" in route.params ? route.params.road : undefined,
 );
@@ -395,8 +395,8 @@ function seedDemoRoad() {
   }
 }
 
-/* ---- boot: what needs the route resolved lives in useAppBootLoader;
-   this is the unload listener and the demo seed ---- */
+/* Boot: what needs the route resolved lives in useAppBootLoader;
+   this is the unload listener and the demo seed */
 onMounted(() => {
   window.addEventListener("beforeunload", onBeforeUnload);
   window.addEventListener("pagehide", onPageHide);

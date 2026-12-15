@@ -149,14 +149,14 @@
           ><span class="sr-only">{{ info.totalUnits }} units</span></span
         >
         <BaseTooltip placement="bottom" tap>
-          <span class="term-hours" :class="loadTone" tabindex="0"
-            ><span aria-hidden="true"
+          <button type="button" class="term-hours" :class="loadTone">
+            <span aria-hidden="true"
               >{{ info.totalExpectedHours.toFixed(0) }}h</span
             ><span class="sr-only"
               >{{ info.totalExpectedHours.toFixed(0) }} expected hours per
               week{{ loadToneLabel }}</span
-            ></span
-          >
+            >
+          </button>
           <template #content>
             <div class="hours-detail">
               <template v-if="info.anyClassInSingleQuarter">
@@ -786,6 +786,24 @@ const placementAriaLabel = computed(() => {
     right: -8px;
     height: 44px;
   }
+  /* The hours tap area starts below the label's and runs down over the
+     gauge, whose note the hours tooltip repeats; the head grows 4px so it
+     stops short of the first card. */
+  button.term-hours {
+    position: relative;
+  }
+  button.term-hours::before {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translateX(-50%);
+  }
+  .term-head:has(button.term-hours) {
+    padding-bottom: calc(var(--space-1) + 4px);
+  }
 }
 
 /* Label and totals left, chips right, load gauge along the bottom edge.
@@ -938,9 +956,21 @@ const placementAriaLabel = computed(() => {
   color: var(--base-ink-2);
   margin-top: var(--space-05);
 }
-.term-hours {
-  cursor: default;
+/* Reads as text, not a button. Hover underlines rather than recolors: the
+   hours carry the load tone's color. */
+button.term-hours {
+  appearance: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   border-radius: var(--radius-xs);
+}
+button.term-hours:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 .term-hours:focus-visible {
   outline: none;
@@ -1176,11 +1206,15 @@ const placementAriaLabel = computed(() => {
   box-shadow: var(--shadow-2);
 }
 
+/* A narrow card: the tooltip is nowrap, so the gauge note would set its width. */
 .hours-detail {
   display: flex;
   flex-direction: column;
   gap: var(--space-05);
   font: var(--text-small);
+  width: max-content;
+  max-width: 200px;
+  white-space: normal;
 }
 .hours-detail em {
   color: inherit;

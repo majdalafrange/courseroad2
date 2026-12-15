@@ -102,11 +102,17 @@
           <span class="road-loading-spinner" aria-hidden="true" />
           Loading this road...
         </div>
+        <div v-else-if="catalogLoading" class="road-loading" role="status">
+          <span class="road-loading-spinner" aria-hidden="true" />
+          Loading the subject catalog...
+        </div>
 
         <!-- On a first run the canvas asks for the year first; adding
              subjects is the step after. -->
         <div
-          v-if="showEmptyState && !subjectsError && !choosingYear"
+          v-if="
+            showEmptyState && !subjectsError && !catalogLoading && !choosingYear
+          "
           class="empty-state"
         >
           <h2 class="empty-title">Add your first subject</h2>
@@ -171,7 +177,7 @@ import BaseLink from "../../../design/components/BaseLink.vue";
 import BaseIcon from "../../../design/components/BaseIcon.vue";
 import BasePopover from "../../../design/components/BasePopover.vue";
 import { useIsMobile } from "../../../composables/useIsMobile";
-import { useSubjectsQuery } from "../../../queries/catalog";
+import { useCatalogState, useSubjectsQuery } from "../../../queries/catalog";
 import { flatten } from "../../../lib/types";
 import {
   clearAuditOrigin,
@@ -189,7 +195,9 @@ definePage({
 const store = useCourseDataStore();
 const auth = useAuthStore();
 const isMobile = useIsMobile();
-const { error: subjectsError, refetch: refetchSubjects } = useSubjectsQuery();
+const subjectsQuery = useSubjectsQuery();
+const { error: subjectsError, refetch: refetchSubjects } = subjectsQuery;
+const { loading: catalogLoading } = useCatalogState(subjectsQuery);
 
 const footLinksOpen = ref(false);
 /** Which pane shows below 860px; MobileNav switches it. */
@@ -229,7 +237,7 @@ const showEmptyState = computed(() => {
   return flatten(road.contents.selectedSubjects).length === 0;
 });
 
-/* ---- detail over the audit ---- */
+/* Detail over the audit */
 watch(detailOpen, (open) => {
   if (!open) {
     // after the patch that clears inert, or the control cannot take focus
@@ -252,7 +260,7 @@ watch(
 // it detached.
 onBeforeUnmount(clearAuditOrigin);
 
-/* ---- network ---- */
+/* Network */
 const offline = ref(!navigator.onLine);
 function onOnline() {
   offline.value = false;
@@ -323,7 +331,8 @@ function focusSearch() {
   }
 }
 
-/* The disclaimer holds one line; the rest lives behind “more”. */
+/* The disclaimer wraps rather than clip its link; the other links live
+   behind More links. */
 .progress-foot {
   display: flex;
   align-items: center;
@@ -336,9 +345,6 @@ function focusSearch() {
 }
 .foot-line {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .foot-links {
   display: flex;

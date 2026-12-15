@@ -26,11 +26,11 @@ function reload() {
   window.location.reload();
 }
 
-/* ---- theme: keep the applied attribute in sync with "system" ---- */
+/* Theme: keep the applied attribute in sync with "system" */
 useSystemThemeSync();
 
-/* ---- catalog + requirements list: shared across every route, so the
-   root kicks them off (Pinia Colada queries, see queries/catalog.ts) ---- */
+/* Catalog + requirements list: shared across every route, so the
+   root kicks them off (Pinia Colada queries, see queries/catalog.ts) */
 useSubjectsQuery();
 const { error: reqListError } = useReqListQuery();
 watch(reqListError, (e) => {

@@ -162,7 +162,7 @@ const roadEmpty = computed(() => {
   );
 });
 
-/* ---------- cold-start seed search ---------- */
+/* Cold-start seed search */
 const seedQuery = ref("");
 const seedCombo = ref<InstanceType<typeof BaseComboboxRoot>>();
 const seedInput = ref<InstanceType<typeof BaseComboboxInput>>();
@@ -199,7 +199,7 @@ watch(
   { immediate: true },
 );
 
-/* ---------- narrow-screen panel gating ---------- */
+/* Narrow-screen panel gating */
 const narrow = ref(false);
 let narrowQuery: MediaQueryList | undefined;
 function onNarrowChange(event: MediaQueryListEvent) {
@@ -231,7 +231,7 @@ const showPanel = computed(() => {
   );
 });
 
-/* ---------- actions reuse the road's existing flows ---------- */
+/* Actions reuse the road's existing flows */
 /** Opening leaves the exploration: the route change lands on the plan,
     which renders the stack this push created. */
 function onOpen(id: string) {

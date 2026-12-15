@@ -1,10 +1,23 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import CommandPalette from "../../../src/components/palette/CommandPalette.vue";
 import { useAuditStore } from "../../../src/stores/audit";
 import { pressEscape, reqTree } from "../lib/fixtures";
+
+// The catalog query needs the Pinia Colada plugin; tests set its state.
+const catalogState = vi.hoisted(() => ({ loading: false, failed: false }));
+vi.mock("../../../src/queries/catalog", async () => {
+  const { computed } = await import("vue");
+  return {
+    useCatalogState: () => ({
+      loading: computed(() => catalogState.loading),
+      failed: computed(() => catalogState.failed),
+      refetch: () => {},
+    }),
+  };
+});
 
 /**
  * The palette's Escape contract: closes it wherever focus is (clicking a
@@ -25,6 +38,8 @@ function closeEmissions(): boolean[] {
 }
 
 beforeEach(() => {
+  catalogState.loading = false;
+  catalogState.failed = false;
   setActivePinia(createPinia());
   Element.prototype.scrollIntoView = () => {};
 });
@@ -124,7 +139,7 @@ describe("CommandPalette filter-grammar hint", () => {
     await flushPromises();
 
     const empty = document.querySelector(".palette-empty");
-    expect(empty?.textContent).toContain("Nothing matches");
+    expect(empty?.textContent).toContain("No subjects match");
     expect(empty?.textContent).toContain("Tab applies the suggested filter");
 
     // Without a pending suggestion the plain sentence stands alone.
@@ -160,5 +175,30 @@ describe("CommandPalette audit suggestions", () => {
     const text = document.body.textContent ?? "";
     expect(text).toContain("HASS-A still needed");
     expect(text).not.toContain("CI-HW still needed");
+  });
+});
+
+describe("CommandPalette catalog state", () => {
+  async function typeQuery(text: string): Promise<string | undefined> {
+    await mountPalette();
+    const input = document.querySelector<HTMLInputElement>(".palette-input");
+    input!.value = text;
+    input!.dispatchEvent(new Event("input", { bubbles: true }));
+    await flushPromises();
+    return document.querySelector(".palette-empty")?.textContent ?? undefined;
+  }
+
+  it("says the catalog is loading rather than that nothing matches", async () => {
+    catalogState.loading = true;
+    const text = await typeQuery("6.006");
+    expect(text).toContain("Loading the subject catalog");
+    expect(text).not.toContain("No subjects match");
+  });
+
+  it("offers a retry when the catalog failed", async () => {
+    catalogState.failed = true;
+    const text = await typeQuery("6.006");
+    expect(text).toContain("The subject catalog didn't load");
+    expect(text).toContain("Try again");
   });
 });

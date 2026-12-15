@@ -92,7 +92,7 @@ const classes = computed(() => [
   transform: translateY(0.5px) scale(0.99);
 }
 .base-button:disabled {
-  cursor: default;
+  cursor: not-allowed;
 }
 .base-button.is-loading {
   pointer-events: none;
@@ -286,6 +286,7 @@ const classes = computed(() => [
   .v-link,
   .v-quiet {
     min-height: 44px;
+    min-width: 44px;
   }
 }
 /* BaseLink's inline tone: ink and underlined at rest, so cardinal stays for

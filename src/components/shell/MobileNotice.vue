@@ -2,8 +2,8 @@
   <div v-if="!dismissed" class="mobile-notice" role="status">
     <BaseIcon name="info" :size="14" class="notice-icon" />
     <span class="notice-text">
-      CourseRoad works best on a laptop or desktop. Some features are hidden on
-      small screens.
+      The Connections graph needs a wider screen. Open CourseRoad on a laptop or
+      desktop to use it.
     </span>
     <BaseButton
       variant="ghost"

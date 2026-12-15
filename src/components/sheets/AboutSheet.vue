@@ -39,7 +39,8 @@
           from MIT's subject catalog, and requirements are based on MIT's degree
           charts.
         </p>
-        <!-- TODO: change url before launch -->
+        <!-- TODO: once this app moves from /dev to the root, point this
+             at the old app's new address. -->
         <p>
           If you would like to access the old version of CourseRoad, you can
           find it at

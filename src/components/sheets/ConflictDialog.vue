@@ -117,7 +117,7 @@ function dateFor(side: string): string {
   return isNaN(parsed.getTime()) ? raw : parsed.toLocaleString();
 }
 
-/* ---- change highlighting ---- */
+/* Change highlighting */
 function count(arr: string[], elem: string): number {
   return arr.reduce((n, e) => (e === elem ? n + 1 : n), 0);
 }

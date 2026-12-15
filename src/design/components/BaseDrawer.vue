@@ -18,11 +18,8 @@
 </template>
 
 <script setup lang="ts">
-/*
- * A bottom sheet (mobile panels): swipe-to-dismiss, the drag handle, and
- * the focus trap are Reka UI's Drawer. Escape closes one layer, as in
- * BaseSheet.
- */
+/* A bottom sheet (mobile panels) on Reka's Drawer, which brings swipe to
+   dismiss, the handle and the focus trap. Escape closes one layer. */
 import {
   DrawerContent,
   DrawerHandle,

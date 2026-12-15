@@ -360,7 +360,7 @@ export class ArrayFilter extends Filter<never> {
   }
 }
 
-/* ---- concrete search filters ---- */
+/* Concrete search filters */
 
 export const textFilter = new RegexFilter(
   "Subject ID",

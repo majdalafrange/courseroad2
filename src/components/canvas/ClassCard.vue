@@ -294,12 +294,8 @@ function openClass() {
   }
 }
 
-/* ---- click vs double-click ----
-   A double-click opens the note, but its first click arrives as a plain
-   click. A pointer click therefore waits out the double-click window
-   before opening the class; a second click inside it opens the note
-   instead. A keyboard click (Enter, Space: detail 0) can't be the start
-   of a double-click, so it opens the class at once. */
+/* A pointer click waits out the double-click window (a second click opens
+   the note); a keyboard click (detail 0) opens the class at once. */
 const DOUBLE_CLICK_MS = 250;
 let clickTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -330,8 +326,8 @@ function fixByOpening() {
   openClass();
 }
 
-/* ---- the note: a draft while open, saved when it closes (Done, Enter,
-   Escape, or a click away), since it is a jotting, not a form ---- */
+/* The note: a draft while open, saved when it closes (Done, Enter,
+   Escape, or a click away), since it is a jotting, not a form */
 const notesStore = useNotesStore();
 // One note per subject (FireRoad keeps them by subject id), so every card
 // for this subject shows the same one.
@@ -415,6 +411,7 @@ function onHoverEnd() {
   min-height: 44px;
   transition:
     box-shadow var(--motion-quick) var(--ease-out),
+    background-color var(--motion-quick) var(--ease-out),
     opacity var(--motion-quick) var(--ease-out);
 }
 @keyframes card-settle {
@@ -450,8 +447,20 @@ function onHoverEnd() {
 .class-card.is-dragging {
   opacity: 0.35;
 }
+/* Dimmed fades the fill, and the text steps down to ink-2 with it: full
+   ink glowed on the muted fill, opacity fell under 2:1; ink-2 keeps 6:1. */
 .class-card.is-dimmed {
-  opacity: 0.45;
+  background: color-mix(
+    in srgb,
+    var(--dept-color, var(--base-line-strong)) 22%,
+    var(--base-cell)
+  );
+  box-shadow: none;
+}
+.class-card.is-dimmed > * {
+  --dept-on: var(--base-ink-2);
+  --dept-on-2: var(--base-ink-2);
+  --dept-on-3: var(--base-ink-2);
 }
 /* Relation rings sit past a cell-colored gap, like the audit ring below,
    so they read on every department fill. */

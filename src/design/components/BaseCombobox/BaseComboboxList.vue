@@ -42,11 +42,8 @@ const emit = defineEmits<{
   /* A swipe past either end stays in the list, not the page behind it. */
   overscroll-behavior: contain;
 }
-/* The viewport is what scrolls. Reka injects a style hiding its scrollbar
-   (made for dropdowns that scroll by arrow buttons); in a list that is
-   always open that leaves no sign there is more below. The app's own thin
-   scrollbar comes back here: the attribute selector outranks Reka's
-   [data-reka-combobox-viewport] rule whichever loads last. */
+/* Bring the scrollbar back: Reka hides it, which in an always-open list
+   hides that more is below. The attribute selector outranks Reka's rule. */
 .base-combobox-viewport[data-reka-combobox-viewport] {
   scrollbar-width: thin;
   scrollbar-color: var(--base-line-strong) transparent;

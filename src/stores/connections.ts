@@ -265,7 +265,7 @@ export const useConnectionsStore = defineStore("connections", () => {
     return engine;
   }
 
-  /* ---- derived context ---- */
+  /* Derived context */
 
   /** Subjects on the active road → planned/taken by their earliest bucket. */
   const roadStatus = computed(() => {
@@ -439,7 +439,7 @@ export const useConnectionsStore = defineStore("connections", () => {
     return undefined;
   }
 
-  /* ---- view models ---- */
+  /* View models */
 
   /**
    * The emphasized node (debounced hover, else selection) and everything
@@ -593,7 +593,7 @@ export const useConnectionsStore = defineStore("connections", () => {
   const overBudget = computed(() => nodeCount.value > SOFT_NODE_BUDGET);
   const atCeiling = computed(() => nodeCount.value >= HARD_NODE_CEILING);
 
-  /* ---- mutations ---- */
+  /* Mutations */
 
   function relayout(): void {
     layout.value = reconcileLayout(layout.value, graph.value, termOf.value);
@@ -1073,7 +1073,7 @@ export const useConnectionsStore = defineStore("connections", () => {
     }
   }
 
-  /* ---- inline placement ---- */
+  /* Inline placement */
 
   /** Begin an inline "add to road"; the term picker opens on this. */
   function requestPlacement(id: string): void {

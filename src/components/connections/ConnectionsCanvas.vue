@@ -268,7 +268,7 @@ const latticeStyle = computed(() => {
   };
 });
 
-/* ---- expand toggle ---- */
+/* Expand toggle */
 
 function toggle(node: NodeView) {
   if (!node.expanded || node.hasMore) {
@@ -278,7 +278,7 @@ function toggle(node: NodeView) {
   }
 }
 
-/* ---- edge hover card ---- */
+/* Edge hover card */
 
 const edgeCard = ref<{ edge: EdgeView; x: number; y: number } | undefined>();
 
@@ -329,7 +329,7 @@ function onEdgeLeave() {
   edgeCard.value = undefined;
 }
 
-/* ---- pan + zoom ---- */
+/* Pan + zoom */
 
 /* Programmatic camera moves (fit, framing new nodes) animate; any direct
    input cancels the animation so the camera answers the hand instantly. */
@@ -359,11 +359,8 @@ function animateViewportTo(viewport: Viewport): void {
   }, 380);
 }
 
-/*
- * Background pointers, one map for both gestures: one finger (or mouse
- * button) pans, two fingers pinch-zoom about their midpoint. The anchor is
- * re-taken whenever the finger count changes, so a gesture never jumps between finger counts.
- */
+/* One pointer map for both gestures: one finger pans, two pinch-zoom about
+   their midpoint. The anchor resets when the finger count changes. */
 const bgPointers = new Map<number, { x: number; y: number }>();
 let gestureAnchor:
   { x: number; y: number; dist: number; viewport: Viewport } | undefined;
@@ -535,7 +532,7 @@ function fit() {
   frameNodes();
 }
 
-/* ---- framing ---- */
+/* Framing */
 
 /**
  * Serve a frame request: fit everything when no ids are named, otherwise
@@ -665,7 +662,7 @@ watch(
   () => store.requestFrame(),
 );
 
-/* ---- node drag/select ---- */
+/* Node drag/select */
 
 function onNodePointerDown(event: PointerEvent, node: NodeView) {
   const pointerId = event.pointerId;
@@ -696,7 +693,7 @@ function onNodePointerDown(event: PointerEvent, node: NodeView) {
   window.addEventListener("pointerup", up);
 }
 
-/* ---- lifecycle ---- */
+/* Lifecycle */
 
 /**
  * Escape backs out one layer: an open term picker first, then the

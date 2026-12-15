@@ -57,7 +57,7 @@ const model = defineModel<boolean>({ required: true });
   cursor: pointer;
 }
 .base-checkbox.disabled {
-  cursor: default;
+  cursor: not-allowed;
   color: var(--base-ink-disabled);
 }
 .base-checkbox-box {

@@ -293,11 +293,8 @@ export const useAuthStore = defineStore("auth", {
           };
           store.setRoad({ id: fileKeys[i], road: blankRoad, ignoreSet: true });
         }
-        // Remove the pre-login placeholder only if it is still the untouched
-        // default. Keyed on content, not `justLoaded`, which a mutation
-        // earlier in this sync already flipped. A default road carrying real
-        // work is migrated to a server id by the saveRemote loop above;
-        // deleting it here would race that save.
+        // Drop the pre-login placeholder only if still the untouched default, by
+        // content (justLoaded flipped earlier); real work migrates in the loop above.
         const defaultRoad = store.roads[DEFAULT_ROAD_ID];
         const defaultIsPristine =
           defaultRoad !== undefined &&

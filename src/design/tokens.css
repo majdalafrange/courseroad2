@@ -110,7 +110,7 @@
      interaction state is plain var(--dept-color). */
   --dept-rest-mix: 70%;
 
-  /* ---------- type ---------- */
+  /* Type */
   /* --font-display and --font-text are the same stack on purpose (see the
      TYPE note above): one voice for headings, body and ids. --font-mono is
      for key caps and pasted data only. */
@@ -121,7 +121,7 @@
   /* Overpass opens up slightly at display sizes; tighten anything ≥22px */
   --tracking-tight: -0.01em;
 
-  /* ---------- radius ---------- */
+  /* Radius */
 
   /* Corners cut like paper, not app icons. Chips/pills keep --radius-full
      for contrast. Radius by role (locked, don't flatten to one value):
@@ -136,11 +136,8 @@
   --radius-lg: 10px;
   --radius-full: 999px;
 
-  /* The phone bottom nav's height, not counting the home-indicator inset
-     (env(safe-area-inset-bottom)) it adds below. Everything that has to
-     clear the nav (panel and canvas padding, toasts, floating controls)
-     reserves this plus that inset, so nothing hides under it or leaves
-     a gap above it. */
+  /* Phone bottom nav height, without the safe-area inset it adds below;
+     whatever must clear the nav reserves both. */
   --mobile-nav-height: 56px;
 
   /* Side panel beside the canvas (Plan and Explore): 320px on a small
@@ -153,7 +150,7 @@
      <body> stay unzoomed. */
   --app-zoom: 1;
 
-  /* ---------- motion ---------- */
+  /* Motion */
   /* Choreography rules:
      1. Things come from where they were and go where they're going;
         never fade in from nowhere when an origin exists.
@@ -216,7 +213,7 @@
   --space-16: calc(64px * var(--ui-scale, 1));
 }
 
-/* ---------- light: drafting paper ---------- */
+/* Light: drafting paper */
 :root,
 [data-theme="light"] {
   color-scheme: light;
@@ -251,11 +248,8 @@
     var(--base-line-strong)
   );
 
-  /* Graph canvas material: a dot lattice sized/offset from the viewport so
-     it pans and zooms with the graph. Dots, not lines: a background stroke
-     near an edge would read as a phantom edge. The dot sits at the tile
-     origin, so halving the tile drops alternate dots instead of sliding
-     the field. */
+  /* Graph dot lattice, panned and zoomed with the graph. Dots, not lines (a
+     line reads as an edge); a dot at the tile origin survives tile halving. */
   --canvas-lattice: radial-gradient(
     circle at 0 0,
     color-mix(in srgb, var(--base-line-strong) 62%, transparent) 0 1.1px,
@@ -348,7 +342,7 @@
   --base-scrim: rgba(26, 28, 31, 0.4);
 }
 
-/* ---------- dark: blueprint ---------- */
+/* Dark: blueprint */
 [data-theme="dark"] {
   color-scheme: dark;
 

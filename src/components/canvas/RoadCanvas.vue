@@ -323,7 +323,7 @@ function changeYear(year: number) {
   settingsOpen.value = false;
 }
 
-/* ---- click-to-place mode ---- */
+/* Click-to-place mode */
 const placing = computed(() => store.addingFromCard);
 const itemAdding = computed(() => store.itemAdding);
 
@@ -352,7 +352,7 @@ function placeHere(index: number) {
   }
 }
 
-/* ---- keyboard move mode ---- */
+/* Keyboard move mode */
 const moveSource = ref<{ semester: number; index: number } | null>(null);
 const moveTarget = ref<number | null>(null);
 // Captured at move start, so a later index shift cannot swap in a
@@ -595,7 +595,7 @@ watch(
   { immediate: true, deep: true },
 );
 
-/* ---- pointer drag wiring ---- */
+/* Pointer drag wiring */
 function handleDrop(termIndex: number, source: DragSource) {
   clearHighlight();
   expandTerm(termIndex);
@@ -932,6 +932,19 @@ void dragState;
   }
   .road-canvas {
     gap: var(--space-2);
+  }
+}
+/* Tablets: from 720px a year's terms sit side by side again, the year
+   above them. Below that, the 44px card end zones starve the IAP ids. */
+@media (min-width: 720px) and (max-width: 859px) {
+  .year-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 1fr);
+  }
+  .year-row.no-iap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .year-label {
+    grid-column: 1 / -1;
   }
 }
 

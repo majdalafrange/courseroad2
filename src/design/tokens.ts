@@ -26,6 +26,12 @@ export function applyThemeAttribute(theme: ThemeName): void {
     }, 320);
   }
   root.setAttribute("data-theme", theme);
+  // The browser bar follows the in-app theme, which can override the
+  // system scheme the meta tags in index.html key on.
+  const bar = getComputedStyle(root).getPropertyValue("--base-bg").trim();
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    meta.setAttribute("content", bar);
+  }
 }
 
 export function prefersReducedMotion(): boolean {

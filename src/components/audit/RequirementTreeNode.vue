@@ -457,7 +457,7 @@ const leafName = computed(
   () => props.node.req ?? props.node.title ?? "this requirement",
 );
 
-/* ---- manual progress (plain-string leaves) ---- */
+/* Manual progress (plain-string leaves) */
 const manualCutoff = computed(() => props.node.threshold?.cutoff ?? 1);
 const manualValue = computed(() => {
   const listID = props.node["list-id"];
@@ -477,7 +477,7 @@ watch(petitionOpen, (openNow) => {
   }
 });
 
-/* ---- chosen subjects (plain-string leaves counted in subjects) ---- */
+/* Chosen subjects (plain-string leaves counted in subjects) */
 /** Counted in subjects, so they can be picked from the road. */
 const choosable = computed(
   () =>
@@ -513,7 +513,7 @@ function saveManual() {
   petitionOpen.value = false;
 }
 
-/* ---- petitions ---- */
+/* Petitions */
 const planSubjectIds = computed(() => {
   const road = store.roads[store.activeRoad];
   if (road === undefined) {
@@ -560,7 +560,7 @@ function resetPetition() {
   petitionOpen.value = false;
 }
 
-/* ---- leaf interactions ---- */
+/* Leaf interactions */
 function onLeafClick() {
   const req = props.node.req;
   if (req === undefined) {
@@ -622,7 +622,7 @@ function findClasses() {
   }
 }
 
-/* ---- bidirectional highlighting ---- */
+/* Bidirectional highlighting */
 function onLeafHover() {
   const courses = props.node.sat_courses ?? [];
   if (courses.length) {

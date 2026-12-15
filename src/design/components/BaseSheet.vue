@@ -33,13 +33,8 @@
 </template>
 
 <script setup lang="ts">
-/*
- * The modal sheet primitive. Focus trapping, body-scroll locking, and
- * focus restore are Reka UI's Dialog (it captures `document.activeElement`
- * itself when content mounts, since there is no `DialogTrigger` here).
- * Added here: Escape closes one layer and is marked consumed for
- * window-level listeners.
- */
+/* The modal sheet, on Reka's Dialog (focus trap, scroll lock, focus
+   restore). Added: Escape closes one layer and is marked consumed. */
 import {
   DialogContent,
   DialogOverlay,
