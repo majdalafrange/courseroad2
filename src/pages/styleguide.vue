@@ -83,9 +83,9 @@
     <section class="sg-section">
       <h2 class="sg-h2">Type</h2>
       <p class="sg-body sg-note">
-        Overpass Variable for display and interface, Overpass Mono Variable for
-        subject ids and numeric data. The fixed advance keeps ids made of
-        letters and ids made of digits aligned down a list.
+        Overpass Variable for everything, subject ids included: ids lead by
+        weight, and tabular figures keep them aligned down a list. Overpass
+        Mono Variable is only for key caps and pasted data.
       </p>
       <div class="sg-type-ramp sg-block">
         <div class="sg-type-row">

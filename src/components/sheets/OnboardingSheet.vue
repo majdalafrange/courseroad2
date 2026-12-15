@@ -10,9 +10,6 @@
     :auto-focus="false"
     scrim="opaque"
   >
-    <template #scrim>
-      <CanvasGlyphs />
-    </template>
     <div class="onboard">
       <!-- step 1: welcome + year -->
       <div v-if="step === 0" class="onboard-step">
@@ -143,7 +140,6 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
-import CanvasGlyphs from "../canvas/CanvasGlyphs.vue";
 import {
   BaseToggleGroupItem,
   BaseToggleGroupRoot,

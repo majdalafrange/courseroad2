@@ -17,6 +17,8 @@ body {
   background: var(--base-bg);
   color: var(--base-ink);
   font-family: var(--font-text);
+  /* Tabular figures everywhere, so ids and counts line up down a list. */
+  font-feature-settings: "tnum";
   margin: 0;
 }
 

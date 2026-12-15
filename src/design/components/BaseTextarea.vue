@@ -76,6 +76,6 @@ defineExpose({
   resize: vertical;
 }
 .base-textarea.monospace .base-textarea-field {
-  font: var(--text-id-small);
+  font: var(--text-code);
 }
 </style>

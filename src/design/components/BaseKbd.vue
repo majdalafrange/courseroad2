@@ -29,7 +29,7 @@ const { keys, joiner = "+" } = defineProps<{
 
 <style scoped>
 .base-kbd {
-  font: var(--text-id-small);
+  font: var(--text-code);
   color: var(--base-ink-3);
   border: 1px solid var(--base-line-strong);
   border-radius: var(--radius-xs);

@@ -83,10 +83,7 @@
     }"
   >
     <main id="canvasScroll" class="canvas" tabindex="-1" aria-label="Road">
-      <!-- The glyph field sizes to the plan, not the viewport, so it
-           scrolls with the cards instead of sitting still behind them. -->
       <div class="canvas-sheet">
-        <CanvasGlyphs />
         <div v-if="subjectsError" class="catalog-error" role="alert">
           <div>
             <strong>The subject catalog didn't load.</strong>
@@ -163,7 +160,6 @@ import AuditPanel from "../../../components/audit/AuditPanel.vue";
 import ClassDetail from "../../../components/detail/ClassDetail.vue";
 import DetailSheet from "../../../components/detail/DetailSheet.vue";
 import MobileNav from "../../../components/shell/MobileNav.vue";
-import CanvasGlyphs from "../../../components/canvas/CanvasGlyphs.vue";
 import RoadCanvas from "../../../components/canvas/RoadCanvas.vue";
 import BaseButton from "../../../design/components/BaseButton.vue";
 import BaseLink from "../../../design/components/BaseLink.vue";
@@ -361,25 +357,17 @@ function focusSearch() {
 .canvas {
   flex: 1;
   overflow-y: auto;
-  /* The padding is named so the glyph field can stretch back across it
-     (see CanvasGlyphs.vue); keep the two declarations together. */
   --canvas-pad-top: var(--space-4);
   --canvas-pad-x: var(--space-5);
   --canvas-pad-bottom: var(--space-16);
   padding: var(--canvas-pad-top) var(--canvas-pad-x) var(--canvas-pad-bottom);
 }
-/* Holds the plan and the glyph field. The field is absolute against this
-   sheet, so it spans the whole plan. */
+/* Holds the plan. */
 .canvas-sheet {
-  position: relative;
   min-height: 100%;
   /* Contain child margins: the empty state's top margin collapsed through
      the sheet and shifted it down. */
   display: flow-root;
-}
-.canvas-sheet > *:not(.glyph-field) {
-  position: relative;
-  z-index: 1;
 }
 
 .empty-state {

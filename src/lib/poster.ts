@@ -19,7 +19,6 @@ import {
 } from "./offering";
 import { saveFile, type SaveFileOutcome } from "./download";
 import overpassUrl from "@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url";
-import overpassMonoUrl from "@fontsource-variable/overpass-mono/files/overpass-mono-latin-wght-normal.woff2?url";
 
 let fontFaceCss = "";
 let fontFacesPromise: Promise<void> | undefined;
@@ -37,14 +36,10 @@ async function toBase64(url: string): Promise<string> {
 export function preparePosterFonts(): Promise<void> {
   fontFacesPromise ??= (async () => {
     try {
-      const [sans, mono] = await Promise.all([
-        toBase64(overpassUrl),
-        toBase64(overpassMonoUrl),
-      ]);
+      const sans = await toBase64(overpassUrl);
       fontFaceCss =
         `<style>` +
         `@font-face{font-family:'Overpass Variable';font-weight: 100 900;src:url(data:font/woff2;base64,${sans}) format('woff2');}` +
-        `@font-face{font-family:'Overpass Mono Variable';font-weight: 300 700;src:url(data:font/woff2;base64,${mono}) format('woff2');}` +
         `</style>`;
     } catch {
       // Offline or blocked: renders with the system font instead.
@@ -347,7 +342,7 @@ function termBlock(
     // malformed import) must not take down the whole poster.
     const subjectId = subj.subject_id ?? "?";
     parts.push(
-      `<text x="${x + 14}" y="${cy + 13}" font-family="'Overpass Mono Variable',monospace" font-size="11" font-weight="600" fill="${on}">${esc(subjectId)}</text>`,
+      `<text x="${x + 14}" y="${cy + 13}" font-family="'Overpass Variable',sans-serif" font-size="11" font-weight="700" fill="${on}">${esc(subjectId)}</text>`,
     );
     const rawTitle = subj.title ?? "";
     const title =

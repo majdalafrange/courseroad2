@@ -5,10 +5,11 @@
  * is used sparingly, for the one mark that matters (the current term's
  * flag, the primary action), never as wallpaper.
  *
- * TYPE, self-hosted: Overpass Variable for display and body, and Overpass
- * Mono Variable for subject ids, numbers, counts and shortcuts. Both share
- * one skeleton, so a mono id sits comfortably inside a sans row, and the
- * fixed advance keeps "5.602" and "GIR:REST" aligned down a list.
+ * TYPE, self-hosted: Overpass Variable for everything a student reads,
+ * subject ids included. Ids are set heavier than the text around them and
+ * every figure is tabular (body sets "tnum"), so "5.602" and "18.01" still
+ * line up down a list. Overpass Mono Variable is only for key caps and
+ * pasted data (--text-code).
  *
  * Light is paper, garnet-led; dark is blueprint, blue-black rather than
  * neutral charcoal, where MIT silver carries every interactive state and
@@ -75,7 +76,7 @@
  *
  *   Structural labels (command-palette section heads, term-cell season
  *     labels) are sentence case, never caps: a coordinate-like label
- *     (a subject id) reads as --text-id-small mono; a season or term label
+ *     (a subject id) reads as --text-id-small; a season or term label
  *     is --text-small sans at weight 500 with tabular figures.
  *
  * TOUCH TIER: under @media (max-width: 859px) and (pointer: coarse) every
@@ -111,8 +112,8 @@
 
   /* ---------- type ---------- */
   /* --font-display and --font-text are the same stack on purpose (see the
-     TYPE note above): one voice for headings and body. --font-mono is for
-     ids, figures, counts and key caps. */
+     TYPE note above): one voice for headings, body and ids. --font-mono is
+     for key caps and pasted data only. */
   --font-display: "Overpass Variable", "Helvetica Neue", Arial, sans-serif;
   --font-text: "Overpass Variable", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Overpass Mono Variable", ui-monospace, Consolas, monospace;
@@ -191,12 +192,14 @@
     var(--font-text); /* 12.5px */
   --text-micro: 500 calc(0.6875rem * var(--ui-scale, 1)) / 1.4 var(--font-text); /* 11px */
   /* ids sit one notch above the body scale so they lead the rows they head */
-  --text-id-lg: 600 calc(1.25rem * var(--ui-scale, 1)) / 1.3 var(--font-mono); /* 20px, detail-panel subject id */
-  --text-id: 550 calc(0.875rem * var(--ui-scale, 1)) / 1.4 var(--font-mono); /* 14px, subject ids */
-  --text-id-small: 550 calc(0.78125rem * var(--ui-scale, 1)) / 1.35
-    var(--font-mono); /* 12.5px */
-  --text-id-micro: 550 calc(0.6875rem * var(--ui-scale, 1)) / 1.3
-    var(--font-mono); /* 11px */
+  --text-id-lg: 700 calc(1.25rem * var(--ui-scale, 1)) / 1.3 var(--font-text); /* 20px, detail-panel subject id */
+  --text-id: 650 calc(0.875rem * var(--ui-scale, 1)) / 1.4 var(--font-text); /* 14px, subject ids */
+  --text-id-small: 650 calc(0.78125rem * var(--ui-scale, 1)) / 1.35
+    var(--font-text); /* 12.5px */
+  --text-id-micro: 650 calc(0.6875rem * var(--ui-scale, 1)) / 1.3
+    var(--font-text); /* 11px */
+  /* key caps and pasted data: the one place a fixed advance helps */
+  --text-code: 500 calc(0.78125rem * var(--ui-scale, 1)) / 1.35 var(--font-mono); /* 12.5px */
 
   /* --space-05 is for optical nudges only (icon baselines, rail gaps);
      layout stays on the 4px grid */
@@ -247,13 +250,6 @@
     var(--base-ink-3) 70%,
     var(--base-line-strong)
   );
-
-  /* Plan canvas material (after the Alchemist character lattice on the
-     Stratton lawn), drawn by CanvasGlyphs.vue as an SVG pattern. Hairline
-     weight only. The Connections graph uses --canvas-lattice. */
-  /* a step off the paper, not a pattern on it: the term cells are opaque,
-     so the field shows only in the gutters */
-  --canvas-glyph: #e4e7ea;
 
   /* Graph canvas material: a dot lattice sized/offset from the viewport so
      it pans and zooms with the graph. Dots, not lines: a background stroke
@@ -376,11 +372,6 @@
     var(--base-ink-3) 55%,
     var(--base-line-strong)
   );
-
-  /* Glyph field on blueprint: lifted just off the background, never up to
-     the hairline, so the field stays behind the cards rather than beside
-     them. */
-  --canvas-glyph: #1a1f28;
 
   /* silver workhorse: MIT gray carries every interactive state in dark,
      so the brand red is never mistaken for an alert */
