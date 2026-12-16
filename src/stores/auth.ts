@@ -369,6 +369,12 @@ export const useAuthStore = defineStore("auth", {
     async getAuthorizationToken(code: string) {
       const response = await fireroad.fetchToken(code);
       if (response.data.success) {
+        // Logging in with the consent banner still unanswered counts as
+        // consent, as it did in the old app
+        const courseData = useCourseDataStore();
+        if (courseData.cookiesAllowed === undefined) {
+          courseData.allowCookies();
+        }
         this.loginExpiresAt = Date.now() + ACCESS_INFO_TTL_MS;
         this.setAccessInfo(response.data.access_info);
         this.persistLogin();

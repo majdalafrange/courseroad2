@@ -57,6 +57,10 @@ export const useAppBootLoader = defineBasicLoader(async (to) => {
     store.allowCookies();
   } else if (consent === "optout") {
     store.disallowCookies();
+  } else if (hasValue(STORAGE_KEYS.accessInfo)) {
+    // A stored login implies consent (see getAuthorizationToken); applied
+    // here so the snapshot below restores too.
+    store.allowCookies();
   }
 
   // A stored version that differs resets local state. An absent one is

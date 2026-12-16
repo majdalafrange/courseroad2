@@ -107,7 +107,7 @@ describe("auth.attemptLogin (OAuth callback)", () => {
     expect(readValue(STORAGE_KEYS.accessInfo)).toBeUndefined();
   });
 
-  it("keeps a login made before consent once consent is given", async () => {
+  it("keeps a login made with the consent banner unanswered", async () => {
     window.history.replaceState({}, "", "/?code=abc123");
     mocks.fetchToken.mockResolvedValue({
       data: { success: true, access_info: { access_token: "tok" } },
@@ -124,12 +124,9 @@ describe("auth.attemptLogin (OAuth callback)", () => {
 
     auth.attemptLogin();
     await vi.waitFor(() => expect(auth.loggedIn).toBe(true));
-    expect(readValue(STORAGE_KEYS.accessInfo)).toBeUndefined();
 
-    // The banner's accept()
-    store.allowCookies();
-    auth.persistLogin();
-
+    // Only an explicit opt-out declines; logging in counts as consent.
+    expect(store.cookiesAllowed).toBe(true);
     expect(readValue(STORAGE_KEYS.accessInfo)).toEqual({
       access_token: "tok",
     });

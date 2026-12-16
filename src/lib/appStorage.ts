@@ -32,6 +32,8 @@ export const STORAGE_KEYS = {
   showFifthYear: "showFifthYear",
   /** Term indices the student folded to a one-line summary. */
   collapsedTerms: "collapsedTerms",
+  /** Whether the progress panel is folded to a rail (desktop only). */
+  panelCollapsed: "panelCollapsed",
   /** Subject notes taken while logged out; merged into FireRoad on login. */
   notes: "subjectNotes",
   /** Favorite subjects saved while logged out; merged into FireRoad on login. */
